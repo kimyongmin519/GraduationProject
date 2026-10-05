@@ -1,7 +1,7 @@
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
-namespace CombatSystem
+namespace Member.KYM.Scripts.CombatSystem
 {
     public class ActionDataModule : MonoBehaviour, IModule
     {

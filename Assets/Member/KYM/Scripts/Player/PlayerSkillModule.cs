@@ -1,16 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Agents;
-using Agents.StatSystem;
-using CombatSystem;
-using CoreSystem.AnimationSystem;
 using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
-using Player.FSM;
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.Agents.StatSystem;
+using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
-namespace Player
+namespace Member.KYM.Scripts.Player
 {
     public class PlayerSkillModule : MonoBehaviour, IModule, ISkillModule, IAfterInitModule
     {
@@ -74,7 +73,7 @@ namespace Player
         {
             if (CanUseSkill(1))
             {
-                Player.ChangeState(PlayerState.SKILL, 0);
+                Player.ChangeState(FSM.PlayerState.SKILL, 0);
                 UseSkill(1);
             }
         }
@@ -83,7 +82,7 @@ namespace Player
         {
             if (CanUseSkill(0))
             {
-                Player.ChangeState(PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절
+                Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절
                 UseSkill(0);
             }
         }

@@ -1,12 +1,10 @@
-using System;
-using System.Net.NetworkInformation;
-using Agents.StatSystem;
-using CoreSystem.DataSystem;
-using CoreSystem.EffectSystem;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Agents.StatSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 
-namespace Player
+namespace Member.KYM.Scripts.Player
 {
     
 

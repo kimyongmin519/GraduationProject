@@ -1,7 +1,7 @@
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
-namespace Agents
+namespace Member.KYM.Scripts.Agents
 {
     [RequireComponent(typeof(Animator))]
     public class AgentRenderer : MonoBehaviour, IModule, IRenderer

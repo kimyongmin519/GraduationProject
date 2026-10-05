@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Player
+namespace Member.KYM.Scripts.Player
 {
     public interface IControlMovement
     {

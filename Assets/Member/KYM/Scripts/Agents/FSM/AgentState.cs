@@ -1,4 +1,4 @@
-namespace Agents.FSM
+namespace Member.KYM.Scripts.Agents.FSM
 {
     public abstract class AgentState
     {

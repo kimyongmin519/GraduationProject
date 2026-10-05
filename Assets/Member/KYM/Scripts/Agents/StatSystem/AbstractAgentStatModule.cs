@@ -1,10 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
-using CombatSystem;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
-namespace Agents.StatSystem
+namespace Member.KYM.Scripts.Agents.StatSystem
 {
     public abstract class AbstractAgentStatModule : MonoBehaviour, IModule, IStatModule
     {

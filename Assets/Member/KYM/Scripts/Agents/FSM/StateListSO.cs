@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Agents.FSM
+namespace Member.KYM.Scripts.Agents.FSM
 {
     [CreateAssetMenu(fileName = "State list data", menuName = "Agent/State list", order = 21)]
     public class StateListSO : ScriptableObject

@@ -1,7 +1,7 @@
-using CoreSystem.DataSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem;
 using UnityEngine;
 
-namespace CoreSystem.EffectSystem
+namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 {
     public interface IPlayableVfx
     {

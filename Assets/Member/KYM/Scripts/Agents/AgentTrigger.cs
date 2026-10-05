@@ -2,7 +2,7 @@ using System;
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
-namespace Agents
+namespace Member.KYM.Scripts.Agents
 {
     public class AgentTrigger : MonoBehaviour, IModule
     {

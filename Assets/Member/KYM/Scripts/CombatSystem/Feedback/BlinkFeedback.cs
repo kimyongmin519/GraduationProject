@@ -1,9 +1,8 @@
-using System;
 using System.Collections;
 using GGMLib.CoreLibrary;
 using UnityEngine;
 
-namespace CombatSystem.Feedback
+namespace Member.KYM.Scripts.CombatSystem.Feedback
 {
     public class BlinkFeedback : AbstractFeedback
     {

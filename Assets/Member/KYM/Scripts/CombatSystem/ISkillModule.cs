@@ -2,7 +2,7 @@ using System;
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
-namespace CombatSystem
+namespace Member.KYM.Scripts.CombatSystem
 {
     public interface ISkillModule
     {

@@ -1,6 +1,6 @@
-using CombatSystem;
+using Member.KYM.Scripts.CombatSystem;
 
-namespace Agents.StatSystem
+namespace Member.KYM.Scripts.Agents.StatSystem
 {
     public interface IStatModule
     {

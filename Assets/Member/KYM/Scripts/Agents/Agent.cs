@@ -1,9 +1,8 @@
-using System;
-using CombatSystem;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine.Events;
 
-namespace Agents
+namespace Member.KYM.Scripts.Agents
 {
     public abstract class Agent : ModuleOwner, IDamageable
     {

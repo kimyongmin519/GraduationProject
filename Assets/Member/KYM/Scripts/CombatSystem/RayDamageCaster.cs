@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace CombatSystem
+namespace Member.KYM.Scripts.CombatSystem
 {
     public class RayDamageCaster : AbstractDamageCaster
     {

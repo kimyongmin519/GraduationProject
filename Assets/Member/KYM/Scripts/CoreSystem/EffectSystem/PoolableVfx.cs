@@ -3,7 +3,7 @@ using System.Collections;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
 
-namespace CoreSystem.EffectSystem
+namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 {
     public class PoolableVfx : AbstractMonoPoolable
     {

@@ -1,13 +1,12 @@
 using System.Collections;
-using Agents;
-using CombatSystem;
-using CoreSystem.AnimationSystem;
-using CoreSystem.DataSystem;
-using CoreSystem.EffectSystem;
-
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 
-namespace Player.Combat
+namespace Member.KYM.Scripts.Player.Combat
 {
     public class PlayerRollingSkill : AbstractPlayerSkill
     {

@@ -1,8 +1,8 @@
-using CoreSystem.DataSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem;
 using UnityEngine;
 using UnityEngine.VFX;
 
-namespace CoreSystem.EffectSystem
+namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 {
     public class PlayGraphVfx : MonoBehaviour, IPlayableVfx
     {

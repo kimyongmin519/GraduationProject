@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Agents
+namespace Member.KYM.Scripts.Agents
 {
     public interface IRenderer
     {

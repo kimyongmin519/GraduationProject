@@ -3,7 +3,7 @@ using System.Linq;
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
-namespace CoreSystem.EffectSystem
+namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 {
     public class VfxModule : MonoBehaviour, IModule
     {

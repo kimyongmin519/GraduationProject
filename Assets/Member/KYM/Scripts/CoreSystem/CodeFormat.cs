@@ -1,4 +1,4 @@
-namespace CoreSystem
+namespace Member.KYM.Scripts.CoreSystem
 {
     public static class CodeFormat
     {

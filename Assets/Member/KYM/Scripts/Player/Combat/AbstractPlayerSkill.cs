@@ -1,9 +1,9 @@
 using System;
-using Agents;
-using CombatSystem;
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
-namespace Player.Combat
+namespace Member.KYM.Scripts.Player.Combat
 {
     public abstract class AbstractPlayerSkill : MonoBehaviour, ISkill
     {

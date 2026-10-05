@@ -1,10 +1,8 @@
-using System;
-using Agents;
-using Agents.FSM;
-using Player.FSM;
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.Agents.FSM;
 using UnityEngine;
 
-namespace Player
+namespace Member.KYM.Scripts.Player
 {
     public class PlayerController : Agent
     {
@@ -26,7 +24,7 @@ namespace Player
 
         private void Start()
         {
-            ChangeState(PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
+            ChangeState(FSM.PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
         }
 
         private void Update()
@@ -34,7 +32,7 @@ namespace Player
             _stateMachine.UpdateMachine();
         }
         
-        public void ChangeState(PlayerState newState, float transitionDuration)
+        public void ChangeState(FSM.PlayerState newState, float transitionDuration)
             => _stateMachine.ChangeState((int)newState, transitionDuration);
     }
 }

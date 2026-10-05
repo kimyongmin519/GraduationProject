@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace CoreSystem.DataSystem
+namespace Member.KYM.Scripts.CoreSystem.DataSystem
 {
     [CreateAssetMenu(fileName = "AssetName", menuName = "SO/AssetName", order = 10)]
     public class AssetNameSO : ScriptableObject

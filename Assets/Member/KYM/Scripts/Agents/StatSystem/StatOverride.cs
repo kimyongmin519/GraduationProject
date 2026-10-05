@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Agents.StatSystem
+namespace Member.KYM.Scripts.Agents.StatSystem
 {
     [Serializable]
     public class StatOverride

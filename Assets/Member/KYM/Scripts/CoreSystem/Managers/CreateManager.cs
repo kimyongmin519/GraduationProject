@@ -1,11 +1,10 @@
-using System;
-using CoreSystem.EffectSystem;
-using CoreSystem.Events;
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
-namespace CoreSystem.Managers
+namespace Member.KYM.Scripts.CoreSystem.Managers
 {
     public class CreateManager : MonoBehaviour
     {

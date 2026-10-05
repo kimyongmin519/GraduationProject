@@ -1,5 +1,5 @@
 
-namespace Player.FSM
+namespace Member.KYM.Scripts.Player.FSM
 {
     public enum PlayerState
     {

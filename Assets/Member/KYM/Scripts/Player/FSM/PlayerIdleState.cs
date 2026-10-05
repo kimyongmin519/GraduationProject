@@ -1,8 +1,7 @@
-using Agents;
-using Agents.FSM;
+using Member.KYM.Scripts.Agents;
 using UnityEngine;
 
-namespace Player.FSM
+namespace Member.KYM.Scripts.Player.FSM
 {
     public class PlayerIdleState : AbstractPlayerState
     {

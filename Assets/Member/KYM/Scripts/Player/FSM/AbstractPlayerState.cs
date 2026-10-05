@@ -1,7 +1,7 @@
-using Agents;
-using Agents.FSM;
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.Agents.FSM;
 
-namespace Player.FSM
+namespace Member.KYM.Scripts.Player.FSM
 {
     public abstract class AbstractPlayerState : AgentState
     {

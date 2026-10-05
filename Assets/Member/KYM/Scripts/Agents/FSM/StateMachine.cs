@@ -1,9 +1,8 @@
 using System;
 using System.Collections.Generic;
-
 using UnityEngine;
 
-namespace Agents.FSM
+namespace Member.KYM.Scripts.Agents.FSM
 {
     public class StateMachine
     {

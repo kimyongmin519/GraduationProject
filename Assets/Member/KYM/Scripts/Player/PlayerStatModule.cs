@@ -1,11 +1,10 @@
-using System;
-using Agents.StatSystem;
-using CombatSystem;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Agents.StatSystem;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
-namespace Player
+namespace Member.KYM.Scripts.Player
 {
     public class PlayerStatModule : AbstractAgentStatModule
     {

@@ -1,7 +1,7 @@
-using CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
-namespace Agents.FSM
+namespace Member.KYM.Scripts.Agents.FSM
 {
     [CreateAssetMenu(fileName = "State data", menuName = "Agent/StateData", order = 10)]
     public class StateSO : ScriptableObject

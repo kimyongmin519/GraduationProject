@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace CombatSystem
+namespace Member.KYM.Scripts.CombatSystem
 {
     public interface ISkill
     {

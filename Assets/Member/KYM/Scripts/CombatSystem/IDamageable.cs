@@ -1,4 +1,4 @@
-namespace CombatSystem
+namespace Member.KYM.Scripts.CombatSystem
 {
     public interface IDamageable
     {

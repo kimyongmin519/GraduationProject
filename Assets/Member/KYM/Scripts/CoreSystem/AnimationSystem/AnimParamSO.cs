@@ -1,7 +1,6 @@
-using System;
 using UnityEngine;
 
-namespace CoreSystem.AnimationSystem
+namespace Member.KYM.Scripts.CoreSystem.AnimationSystem
 {
     [CreateAssetMenu(fileName = "Anim param so", menuName = "System/Animator param", order = 20)]
     public class AnimParamSO : ScriptableObject

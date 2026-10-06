@@ -13,7 +13,6 @@ namespace Member.KYM.Scripts.Player
 {
     public class PlayerSkillModule : MonoBehaviour, IModule, ISkillModule, IAfterInitModule
     {
-        [field: SerializeField] public GameEventChannelSO CreateChannel { get; private set; }
         [SerializeField] private AnimParamSO attackSpeedParam;
         [SerializeField] private StatSO attackSpeedStat;
         public ModuleOwner Owner { get; private set; }

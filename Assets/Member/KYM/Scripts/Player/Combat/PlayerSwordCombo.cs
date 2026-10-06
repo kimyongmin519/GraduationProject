@@ -97,14 +97,6 @@ namespace Member.KYM.Scripts.Player.Combat
         {
             Vector3 position = _damageCaster.transform.position;
             bool isHit = _damageCaster.CastDamage(position, transform.forward, SkillData);
-
-            if (isHit)
-            {
-                _skillModule.CreateChannel.RaiseEvent(
-                    CreateEvents.ShowPoolingEffect.InitData(slashVfxItem, _damageCaster.LastHitPosition, Quaternion.identity));
-                _skillModule.CreateChannel.RaiseEvent(
-                    CreateEvents.ShowPoolingEffect.InitData(impactVfxItem, _damageCaster.LastHitPosition, Quaternion.identity));
-            }
             //위쪽에서 poolManager도 지워주세요.
         }
 

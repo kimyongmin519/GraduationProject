@@ -12,7 +12,7 @@ namespace Member.KYM.Scripts.Player
     {
         [SerializeField] private StatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
-        [SerializeField] private AssetNameSO footStepEffect;
+        //[SerializeField] private AssetNameSO footStepEffect;
         
         private Vector3 _velocity;
         private float _verticalVelocity;
@@ -39,7 +39,7 @@ namespace Member.KYM.Scripts.Player
         
         public void AfterInit()
         {
-            if (footStepEffect != null) _vfxModule?.StopVfx(footStepEffect.AssetHash);
+            //if (footStepEffect != null) _vfxModule?.StopVfx(footStepEffect.AssetHash);
             _moveSpeed 
                 = _statModule.SubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange, moveSpeedStat.BaseValue);
         }
@@ -62,13 +62,13 @@ namespace Member.KYM.Scripts.Player
         public void SetMovementDirection(Vector2 movementInput)
         {
             Vector3 newMovement = new Vector3(movementInput.x, 0, movementInput.y).normalized;
-            if (_vfxModule != null && footStepEffect != null)
+            /*if (_vfxModule != null && footStepEffect != null)
             {
                 if(newMovement.magnitude > 0.01f && _movementDirection.magnitude <= 0.01f)
                     _vfxModule.PlayVfx(footStepEffect.AssetHash);
                 else if(newMovement.magnitude <= 0.01f && _movementDirection.magnitude > 0.01f)
                     _vfxModule.StopVfx(footStepEffect.AssetHash);
-            }
+            }*/
             _movementDirection = newMovement;
         }
 

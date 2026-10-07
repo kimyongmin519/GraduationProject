@@ -79,10 +79,11 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackKeyPressed()
         {
-            if (CanUseSkill(0))
+            int skillIndex = Player.IsRunning ? 2: 0;
+            if (CanUseSkill(skillIndex))
             {
                 Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절
-                UseSkill(0);
+                UseSkill(skillIndex);
             }
         }
 

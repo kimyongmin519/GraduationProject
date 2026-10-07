@@ -4,12 +4,15 @@ using UnityEngine.InputSystem;
 
 namespace Member.KYM.Scripts.Player
 {
-    [CreateAssetMenu(fileName = "Player Input", menuName = "SO/PlayerInput", order = 0)]
+    [CreateAssetMenu(fileName = "Player Input", menuName = "KymSO/SO/PlayerInput", order = 0)]
     public class PlayerInputSO : ScriptableObject, Controls.IPlayerActions
     {
         public event Action<Vector2> OnMovementChange;
+        public Vector2 Movement {get; private set;}
         public event Action OnAttackKeyPressed;
         public event Action OnSlideKeyPressed;
+        public event Action<bool> OnSprintKeyPressed;
+        public bool IsSprintPressed { get; private set; }
         
         public delegate void SkillKeyPress(int keyCode, bool isPressed);
         public event SkillKeyPress OnSkillKeyPressed;
@@ -49,8 +52,22 @@ namespace Member.KYM.Scripts.Player
 
         public void OnMove(InputAction.CallbackContext context)
         {
-            Vector2 movement = context.ReadValue<Vector2>();
-            OnMovementChange?.Invoke(movement);
+            Movement = context.ReadValue<Vector2>();
+            OnMovementChange?.Invoke(Movement);
+        }
+
+        public void OnSprint(InputAction.CallbackContext context)
+        {
+            if (context.performed)
+            {
+                IsSprintPressed = true;
+                OnSprintKeyPressed?.Invoke(true);
+            }
+            else if (context.canceled)
+            {
+                IsSprintPressed = false;
+                OnSprintKeyPressed?.Invoke(false);
+            }
         }
 
         public void OnAttack(InputAction.CallbackContext context)

@@ -14,6 +14,8 @@ namespace Member.KYM.Scripts.Player.FSM
             base.Enter(transitionDuration, layerIndex);
             _player.PlayerInput.OnMovementChange += HandleMovementChange;
             _controlMovement.SetMovementDirection(Vector2.zero);
+            
+            HandleMovementChange(_player.PlayerInput.Movement);
         }
 
         public override void Exit()
@@ -26,7 +28,10 @@ namespace Member.KYM.Scripts.Player.FSM
         {
             if (movementKey.magnitude > INPUT_DEADZONE)
             {
-                _player.ChangeState(PlayerState.RUN, transitionDuration: 0.1f); // RUN상태로 전환
+                PlayerState nextState = _player.PlayerInput.IsSprintPressed
+                    ? PlayerState.RUN : PlayerState.WALK;
+                _player.ChangeState(nextState, transitionDuration: 0.15f);
+                _controlMovement.SetMovementDirection(movementKey);
             }
         }
     }

@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
 {
+    public enum CastType {Ray, Sphere, Box}
     public abstract class AbstractDamageCaster : MonoBehaviour
     {
         [SerializeField] protected LayerMask whatIsEnemy;

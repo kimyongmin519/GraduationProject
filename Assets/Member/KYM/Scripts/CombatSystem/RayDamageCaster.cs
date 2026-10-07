@@ -4,7 +4,6 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class RayDamageCaster : AbstractDamageCaster
     {
-        public enum CastType {Ray, Sphere, Box}
         
         [SerializeField] private CastType castType = CastType.Sphere;
         

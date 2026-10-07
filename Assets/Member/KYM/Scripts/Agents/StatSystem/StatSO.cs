@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Agents.StatSystem
 {
-    [CreateAssetMenu(fileName = "Stat data", menuName = "Agent/Stat data", order = 15)]
+    [CreateAssetMenu(fileName = "Stat data", menuName = "KymSO/Agent/Stat data", order = 15)]
     public class StatSO : IndexedAsset, ICloneable
     {
         public delegate void ValueChangeHandler(StatSO stat, float currentValue, float prevValue);

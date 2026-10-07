@@ -8,7 +8,7 @@ namespace Member.KYM.Scripts.CombatSystem
         Magical,
     }
     
-    [CreateAssetMenu(fileName = "Skill data", menuName = "Agent/Skill data", order = 25)]
+    [CreateAssetMenu(fileName = "Skill data", menuName = "KymSO/Agent/Skill data", order = 25)]
     public class SkillDataSO : ScriptableObject
     {
         public int skillIndex;

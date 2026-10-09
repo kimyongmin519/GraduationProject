@@ -1,5 +1,6 @@
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.FSM;
+using Member.KYM.Scripts.Player.FSM.Interface;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player
@@ -10,11 +11,35 @@ namespace Member.KYM.Scripts.Player
         [SerializeField] private StateListSO playerStates;
         
         private StateMachine _stateMachine;
+        public bool IsRunning => _stateMachine?.CurrentState is FSM.PlayerRunState;
+        public bool IsLocomotionState => _stateMachine?.CurrentState is FSM.PlayerIdleState
+            || _stateMachine?.CurrentState is FSM.PlayerWalkState;
 
         protected override void InitializeModules()
         {
             base.InitializeModules();
             _stateMachine = new StateMachine(this, playerStates.states);
+        }
+
+        protected override void AfterInitializeModules()
+        {
+            base.AfterInitializeModules();
+            PlayerInput.OnSprintKeyPressed += HandleSprintKeyPressed;
+        }
+
+        protected override void OnDestroy()
+        {
+            if (PlayerInput != null)
+                PlayerInput.OnSprintKeyPressed -= HandleSprintKeyPressed;
+            base.OnDestroy();
+        }
+
+        private void HandleSprintKeyPressed(bool isPressed)
+        {
+            if (_stateMachine.CurrentState is not ICanSprintState
+                || PlayerInput.Movement.sqrMagnitude <= 0.01f) return;
+
+            ChangeState(isPressed ? FSM.PlayerState.RUN : FSM.PlayerState.WALK, 0.15f);
         }
 
         protected override void HandleHitEvent()
@@ -26,6 +51,8 @@ namespace Member.KYM.Scripts.Player
         {
             ChangeState(FSM.PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
         }
+        
+        
 
         private void Update()
         {

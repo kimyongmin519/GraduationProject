@@ -14,9 +14,21 @@ namespace Member.KYM.Scripts.Agents
             Animator = GetComponent<Animator>();
         }
 
-        public void PlayClip(int clipHash, float normalizedTime, float crossFadeDuration, int layerIndex = 0)
+        public virtual void PlayClip(int clipHash, float normalizedTime, float crossFadeDuration, int layerIndex = 0)
         {
             Animator.CrossFadeInFixedTime(clipHash, crossFadeDuration, layerIndex, normalizedTime);
+        }
+
+        protected virtual void OnAnimatorMove()
+        {
+            if (Animator == null) return;
+            ApplyRootMotion();
+        }
+
+        protected virtual void ApplyRootMotion()
+        {
+            if (Animator.applyRootMotion)
+                Animator.ApplyBuiltinRootMotion();
         }
     }
 }

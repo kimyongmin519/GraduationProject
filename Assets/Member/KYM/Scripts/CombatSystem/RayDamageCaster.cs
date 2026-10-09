@@ -4,7 +4,6 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class RayDamageCaster : AbstractDamageCaster
     {
-        public enum CastType {Ray, Sphere, Box}
         
         [SerializeField] private CastType castType = CastType.Sphere;
         
@@ -15,7 +14,7 @@ namespace Member.KYM.Scripts.CombatSystem
 
         [SerializeField] private bool isDebug;
         
-        public override bool CastDamage(Vector3 position, Vector3 direction, SkillDataSO skillData)
+        public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
         {
             Vector3 startPosition = position - direction * casterInterpolation * 2f;
             
@@ -34,21 +33,13 @@ namespace Member.KYM.Scripts.CombatSystem
             if (isHit && hit.collider != null && hit.collider.TryGetComponent(out IDamageable damageable))
             {
                 Debug.Log($"<color=red>Hit. </color> : {hit.collider.name}");
-                float damageAmount = 5f;
-                bool isCritical = false;
-                
-                LastHitCritical = isCritical;
+                LastHitCritical = damageData.IsCritical;
                 LastHitPosition = hit.point;
                 LastHitNormal = hit.normal;
-                
-                damageable.ApplyDamage(new DamageData
-                {
-                    DamageAmount = damageAmount * skillData.damageMultiplier,
-                    Attacker = CasterOwner,
-                    HitPoint = hit.point,
-                    HitNormal = hit.normal,
-                    IsCritical = isCritical,
-                });
+                damageData.Attacker = CasterOwner;
+                damageData.HitPoint = hit.point;
+                damageData.HitNormal = hit.normal;
+                damageable.ApplyDamage(damageData);
             }
             
             return isHit;

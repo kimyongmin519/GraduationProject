@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
 {
+    public enum CastType {Ray, Sphere, Box}
     public abstract class AbstractDamageCaster : MonoBehaviour
     {
         [SerializeField] protected LayerMask whatIsEnemy;
@@ -17,6 +18,6 @@ namespace Member.KYM.Scripts.CombatSystem
             CasterOwner = owner;
         }
 
-        public abstract bool CastDamage(Vector3 position, Vector3 direction, SkillDataSO skillData);
+        public abstract bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData);
     }
 }

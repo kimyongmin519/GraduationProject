@@ -1,0 +1,64 @@
+using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using UnityEngine;
+
+namespace Member.KYM.Scripts.Player.Combat.Skills
+{
+    public class PlayerRollingSkill : AbstractPlayerSkill
+    {
+        [SerializeField] private AnimParamSO rollingParam;
+        //[SerializeField] private AssetNameSO rollingVfx;
+
+
+        private AgentTrigger _trigger;
+        private VfxModule _vfxModule;
+        
+        public override void InitializeSkill(ISkillModule skillModule)
+        {
+            base.InitializeSkill(skillModule);
+            _trigger = _player.GetModule<AgentTrigger>();
+            Debug.Assert(_trigger != null, "애니메이션 트리거가 있어야 rolling 스킬이 정상작동합니다.");
+            _vfxModule = _player.GetModule<VfxModule>();
+            Debug.Assert(_renderer is PlayerRenderer, "루트 모션 구르기는 PlayerRenderer가 필요합니다.");
+        }
+
+        public override bool CanUseSkill(GameObject target = null)
+        {
+            return NormalizedCooldown >= 1f && !IsUsing;
+        }
+
+        public override void UseSkill(GameObject target = null)
+        {
+            base.UseSkill(target);
+            /*if (rollingVfx != null)
+            {
+                _vfxModule?.PlayVfx(rollingVfx.AssetHash);
+            }*/
+            
+            Vector3 worldMousePosition = _player.PlayerInput.GetWorldMousePosition();
+            Vector3 direction = (worldMousePosition - _player.transform.position).normalized;
+            _movement.RotateTo(direction);
+            Rolling();
+        }
+
+        private void Rolling()
+        {
+            _trigger.OnAnimationEnd += HandleAnimationEnd;
+            _movement.CanManualMove = false;
+            _movement.SetMovementVelocity(Vector3.zero);
+            _renderer.PlayClip(rollingParam.ParamHash, 0f, 0.02f);
+            
+        }
+
+        private void HandleAnimationEnd()
+        {
+            _movement.CanManualMove = true;
+            _trigger.OnAnimationEnd -= HandleAnimationEnd;
+            _movement.SetMovementVelocity(Vector3.zero);
+            StopSkill();
+        }
+
+    }
+}

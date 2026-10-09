@@ -1,15 +1,19 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Interactions;
 
 namespace Member.KYM.Scripts.Player
 {
-    [CreateAssetMenu(fileName = "Player Input", menuName = "SO/PlayerInput", order = 0)]
+    [CreateAssetMenu(fileName = "Player Input", menuName = "KymSO/SO/PlayerInput", order = 0)]
     public class PlayerInputSO : ScriptableObject, Controls.IPlayerActions
     {
         public event Action<Vector2> OnMovementChange;
+        public Vector2 Movement {get; private set;}
         public event Action OnAttackKeyPressed;
         public event Action OnSlideKeyPressed;
+        public event Action<bool> OnSprintKeyPressed;
+        public bool IsSprintPressed { get; private set; }
         
         public delegate void SkillKeyPress(int keyCode, bool isPressed);
         public event SkillKeyPress OnSkillKeyPressed;
@@ -49,8 +53,13 @@ namespace Member.KYM.Scripts.Player
 
         public void OnMove(InputAction.CallbackContext context)
         {
-            Vector2 movement = context.ReadValue<Vector2>();
-            OnMovementChange?.Invoke(movement);
+            Movement = context.ReadValue<Vector2>();
+            OnMovementChange?.Invoke(Movement);
+        }
+
+        public void OnSprint(InputAction.CallbackContext context)
+        {
+            // 달리기 입력은 Slide 액션의 Hold에서 처리한다.
         }
 
         public void OnAttack(InputAction.CallbackContext context)
@@ -61,8 +70,19 @@ namespace Member.KYM.Scripts.Player
 
         public void OnSlide(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if (context.performed && context.interaction is TapInteraction)
                 OnSlideKeyPressed?.Invoke();
+            else if (context.performed && context.interaction is HoldInteraction)
+                SetSprintPressed(true);
+            else if (context.canceled)
+                SetSprintPressed(false);
+        }
+
+        private void SetSprintPressed(bool isPressed)
+        {
+            if (IsSprintPressed == isPressed) return;
+            IsSprintPressed = isPressed;
+            OnSprintKeyPressed?.Invoke(isPressed);
         }
 
         public void OnSkill(InputAction.CallbackContext context)
@@ -82,15 +102,19 @@ namespace Member.KYM.Scripts.Player
 
         public Vector3 GetWorldMousePosition()
         {
-            if(MainCam == null)
-                return _worldMousePosition;
-            
-            Ray camRay = MainCam.ScreenPointToRay(_screenMousePosition);
-            if (Physics.Raycast(camRay, out RaycastHit hit, MainCam.farClipPlane, whatIsGround))
-            {
-                _worldMousePosition = hit.point;
-            }
+            TryGetWorldMousePosition(out _);
             return _worldMousePosition;
+        }
+
+        public bool TryGetWorldMousePosition(out Vector3 position)
+        {
+            position = _worldMousePosition;
+            if (MainCam == null) return false;
+            Ray ray = MainCam.ScreenPointToRay(_screenMousePosition);
+            if (!Physics.Raycast(ray, out RaycastHit hit, MainCam.farClipPlane,
+                    whatIsGround, QueryTriggerInteraction.Ignore)) return false;
+            position = _worldMousePosition = hit.point;
+            return true;
         }
     }
 }

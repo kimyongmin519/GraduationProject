@@ -6,6 +6,7 @@ using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
@@ -24,12 +25,15 @@ namespace Member.KYM.Scripts.Player
 
         private Dictionary<int, ISkill> _skillDict;
         private ISkill _currentSkill;
+        private IWeaponAttackProvider _attackProvider;
+        public bool IsUsingSkill => _currentSkill is { IsUsing: true };
         private float _atkSpeed = 1f;
         
         public void Initialize(ModuleOwner owner)
         {
             Owner = owner;
             Player = owner as PlayerController;
+            _attackProvider = owner.GetModule<IWeaponAttackProvider>();
             Debug.Assert(Player != null, "플레이어 스킬 모듈은 플레이어의 자식으로 존재해야 합니다.");
             _statModule = Owner.GetModule<IStatModule>();
             _renderer = Owner.GetModule<IRenderer>();
@@ -79,10 +83,13 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackKeyPressed()
         {
-            if (CanUseSkill(0))
+            bool runningAttack = Player.IsRunning && _attackProvider != null
+                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
+            int skillIndex = runningAttack ? 2 : 0;
+            if (CanUseSkill(skillIndex))
             {
                 Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절
-                UseSkill(0);
+                UseSkill(skillIndex);
             }
         }
 
@@ -101,6 +108,7 @@ namespace Member.KYM.Scripts.Player
 
         public void UseSkill(int skillIndex, GameObject target = null)
         {
+            if (!CanUseSkill(skillIndex, target)) return;
             if (_skillDict.TryGetValue(skillIndex, out ISkill skill))
             {
                 if (_currentSkill != null)

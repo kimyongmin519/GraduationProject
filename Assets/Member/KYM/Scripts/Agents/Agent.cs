@@ -1,11 +1,16 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem;
+using UnityEngine;
 using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.Agents
 {
     public abstract class Agent : ModuleOwner, IDamageable
     {
+        public AgentStatus Status { get; protected set; }
+        public bool HasStatus(AgentStatus status) => (Status & status) == status;
+        public void AddStatus(AgentStatus status) => Status |= status;
+        public void RemoveStatus(AgentStatus status) => Status &= ~status;
         public bool IsDead { get; protected set; }
         public UnityEvent OnHit;
         public UnityEvent OnDeath;
@@ -35,7 +40,7 @@ namespace Member.KYM.Scripts.Agents
 
         protected abstract void HandleHitEvent();
 
-        private void HandleDeath()
+        protected virtual void HandleDeath()
         {
             IsDead = true;
             OnDeath?.Invoke();
@@ -44,6 +49,7 @@ namespace Member.KYM.Scripts.Agents
         public void ApplyDamage(DamageData damageData)
         {
             if(IsDead) return;
+            if (HasStatus(AgentStatus.Invincible)) return;
 
             if (ActionData != null)
             {

@@ -3,12 +3,13 @@ using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
+using Member.KYM.Scripts.CombatSystem;
 
 namespace Member.KYM.Scripts.Player
 {
     
 
-    public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule
+    public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable
     {
         [SerializeField] private StatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
@@ -24,6 +25,45 @@ namespace Member.KYM.Scripts.Player
         private Vector3 _autoVelocity;
         private float _moveSpeed; //변수 이름
         private PlayerRenderer _renderer;
+        private PlayerController _player;
+        private PlayerCombatModule _combat;
+        private Vector3 _knockbackVelocity;
+        private float _knockbackRemaining;
+        public bool IsKnockbackActive => _knockbackRemaining > 0f;
+
+        private void OnDisable()
+        {
+            _knockbackRemaining = 0f;
+            _knockbackVelocity = Vector3.zero;
+        }
+
+
+        public bool IsCombatLocomotion => _combat != null && _combat.IsInCombat
+            && _player != null && _player.IsLocomotionState && CanManualMove;
+        private bool IsMouseDirectedRun => _player != null && _player.IsRunning && CanManualMove;
+        private bool ShouldFaceMouse => IsCombatLocomotion || IsMouseDirectedRun;
+        public Vector3 WorldMovementDirection
+        {
+            get
+            {
+                if (IsMouseDirectedRun)
+                {
+                    if (_movementDirection.sqrMagnitude == 0f)
+                        return Vector3.zero;
+
+                    return Vector3.ProjectOnPlane(_owner.transform.forward, Vector3.up).normalized;
+                }
+
+                return Quaternion.Euler(0f, -45f, 0f) * _movementDirection;
+            }
+        }
+        public Vector3 LocalMovementDirection => _owner.transform.InverseTransformDirection(WorldMovementDirection);
+
+        public void UpdateMovementFacing()
+        {
+            if (!IsKnockbackActive && ShouldFaceMouse && _player.PlayerInput.TryGetWorldMousePosition(out Vector3 point))
+                RotateTo(point - _owner.transform.position);
+        }
 
         public bool UseRootMotion => _renderer != null && _renderer.isActiveAndEnabled
             && _renderer.UseRootMotion;
@@ -35,6 +75,8 @@ namespace Member.KYM.Scripts.Player
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
+            _player = owner as PlayerController;
+            _combat = owner.GetModule<PlayerCombatModule>();
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();
             _vfxModule = owner.GetModule<VfxModule>();
@@ -66,13 +108,15 @@ namespace Member.KYM.Scripts.Player
 
         public void ApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
         {
-            if (!isActiveAndEnabled || !UseRootMotion || _characterController == null
+            if (IsKnockbackActive || !isActiveAndEnabled || !UseRootMotion || _characterController == null
                 || !_characterController.enabled) return;
 
             // 수직 이동은 기존 중력 계산을 사용한다.
             deltaPosition.y = 0f;
+            if (ShouldFaceMouse)
+                deltaPosition = WorldMovementDirection * deltaPosition.magnitude;
             _characterController.Move(deltaPosition);
-            if (_renderer.UpdateRotationByAnimator)
+            if (_renderer.UpdateRotationByAnimator && !ShouldFaceMouse)
                 _owner.transform.rotation *= deltaRotation;
         }
 
@@ -99,21 +143,29 @@ namespace Member.KYM.Scripts.Player
 
         private void FixedUpdate()
         {
+            if (_characterController == null || !_characterController.enabled) return;
             CalculateMovement();
             ApplyGravity();
             Move();
+            _knockbackRemaining = Mathf.Max(0f, _knockbackRemaining - Time.fixedDeltaTime);
         }
 
         private void CalculateMovement()
         {
+            if (IsKnockbackActive)
+            {
+                _velocity = _knockbackVelocity * Mathf.Min(Time.fixedDeltaTime, _knockbackRemaining);
+                return;
+            }
             if(CanManualMove)
-                _velocity = Quaternion.Euler(0, -45f, 0) * _movementDirection;
+                _velocity = WorldMovementDirection;
             else 
                 _velocity = _autoVelocity;
             
             _velocity *= _moveSpeed * Time.fixedDeltaTime;
 //3명까지 - 회전에 러프를 적용시켜 보세요. 
             if (_velocity.sqrMagnitude > 0
+                && !ShouldFaceMouse
                 && !(UseRootMotion && _renderer.UpdateRotationByAnimator))
             {
                 float rotationSpeed = 8f;
@@ -141,7 +193,14 @@ namespace Member.KYM.Scripts.Player
             _characterController.Move(_velocity);
         }
 
-
+        public void ApplyKnockback(Vector3 direction, float speed, float duration)
+        {
+            direction.y = 0f;
+            if (!isActiveAndEnabled || _characterController == null || !_characterController.enabled
+                || direction.sqrMagnitude < Mathf.Epsilon || speed <= 0f || duration <= 0f) return;
+            _knockbackVelocity = direction.normalized * speed;
+            _knockbackRemaining = duration;
+        }
         
     }
 }

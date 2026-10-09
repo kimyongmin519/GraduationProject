@@ -1,4 +1,5 @@
-﻿using GGMLib.ModuleSystems;
+using System;
+using GGMLib.ModuleSystems;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
@@ -6,53 +7,67 @@ namespace Member.KYM.Scripts.CombatSystem
     public class OverlapDamageCaster : AbstractDamageCaster
     {
         [SerializeField] private float radius;
+        [SerializeField, Min(0f)] private float castingRange = 1f;
         [SerializeField] private Vector3 boxSize;
         [SerializeField] private CastType castType;
+        
+        [SerializeField] private bool isDebug;
+        
+        [Header("오버랩 캐스터 전용")]
+        [SerializeField] protected int maxHitCount;
+        private Collider[] _hitResults;
 
         public void SetRadius(float r) => radius = r;
         public void SetBoxSize(Vector2 size) => boxSize = size;
 
-        [SerializeField] protected int maxHitCount;
-        private Collider[] _hitResults;
+        private void Awake()
+        {
+            _hitResults = new Collider[maxHitCount];
+        }
 
-        [SerializeField] private bool isDebug;
 
         public override void InitCaster(ModuleOwner owner)
         {
             base.InitCaster(owner);
         }
 
-        public override bool CastDamage(Vector3 position, Vector3 direction, SkillDataSO skillData)
+        public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
         {
-            RaycastHit hit = default;
+            bool isHit = false;
 
-            bool isHit = castType switch
+            switch (castType)
             {
-                CastType.Sphere => Physics.SphereCast(position, radius, direction,
-                    out hit, whatIsEnemy),
-                CastType.Box => Physics.BoxCast(position, boxSize * 0.5f, direction,
-                    out hit, transform.rotation, whatIsEnemy),
-                _ => false
-            };
-
-            if (isHit && hit.collider != null && hit.collider.TryGetComponent(out IDamageable damageable))
-            {
-                Debug.Log($"<color=red>Hit. </color> : {hit.collider.name}");
-                float damageAmount = 5f;
-                bool isCritical = false;
-                
-                LastHitCritical = isCritical;
-                LastHitPosition = hit.point;
-                LastHitNormal = hit.normal;
-                
-                damageable.ApplyDamage(new DamageData
+                case CastType.Sphere:
                 {
-                    DamageAmount = damageAmount * skillData.damageMultiplier,
-                    Attacker = CasterOwner,
-                    HitPoint = hit.point,
-                    HitNormal = hit.normal,
-                    IsCritical = isCritical,
-                });
+                    Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsEnemy);
+                    break;
+                }
+                case CastType.Box:
+                {
+                    Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults);
+                    break;
+                }
+            };
+            
+            if (_hitResults.Length > 0)
+                isHit = true;
+
+            for (int i = 0; i < maxHitCount; i++)
+            {
+                if (isHit && _hitResults[i] != null && _hitResults[i].TryGetComponent(out IDamageable damageable))
+                {
+                    Collider hit = _hitResults[i];
+                    LastHitCritical = damageData.IsCritical;
+                    LastHitPosition = Vector3.zero;
+                    LastHitNormal = Vector3.zero;
+                    damageData.Attacker = CasterOwner;
+                    damageData.HitPoint = Vector3.zero;
+                    damageData.HitNormal = Vector3.zero;
+                    
+                    damageable.ApplyDamage(damageData);
+                    
+                    Debug.Log($"{hit.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
+                }
             }
             
             return isHit;

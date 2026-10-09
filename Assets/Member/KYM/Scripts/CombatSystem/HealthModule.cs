@@ -12,16 +12,21 @@ namespace Member.KYM.Scripts.CombatSystem
         private ModuleOwner _owner;
 
         public event Action OnDeath;
+        public event Action<float, float> OnHealthChanged;
+        public float CurrentHealth => currentHealth;
+        public float MaxHealth => maxHealth;
         
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
             currentHealth = maxHealth;
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
         }
 
         public void ApplyDamage(float damageAmount)
         {
-            currentHealth -= damageAmount;
+            currentHealth = Mathf.Clamp(currentHealth - damageAmount, 0f, maxHealth);
+            OnHealthChanged?.Invoke(currentHealth, maxHealth);
             if (currentHealth <= 0)
             {
                 currentHealth = 0;

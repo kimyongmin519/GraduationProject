@@ -1,8 +1,9 @@
-﻿using GGMLib.ModuleSystems;
+using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies
@@ -22,6 +23,7 @@ namespace Member.KYM.Scripts.Enemies
         [SerializeField] private float forceRotationSpeed;
         
         private INavMovement _navMovement;
+        private IKnockbackable _knockback;
         private NavMeshAgent _navAgent;
         private IStatModule _statModule;
         
@@ -46,6 +48,7 @@ namespace Member.KYM.Scripts.Enemies
         {
             base.Initialize(owner);
             _navMovement = owner.GetModule<INavMovement>();
+            _knockback = owner.GetModule<IKnockbackable>();
             Debug.Assert(_navMovement != null, "NavAgentRenderer는 INavMovement가 필요합니다.");
             _statModule = owner.GetModule<IStatModule>();
             Debug.Assert(_statModule != null, "NavAgentRenderer는 IStatModule 필요합니다.");
@@ -75,7 +78,7 @@ namespace Member.KYM.Scripts.Enemies
 
         protected override void ApplyRootMotion()
         {
-            if(_navAgent == null) return;
+            if(_navAgent == null || _knockback is { IsKnockbackActive: true }) return;
 
             Vector3 rootPosition = Animator.rootPosition;
             rootPosition.y = _navAgent.nextPosition.y; //다음 좌표의 y값을 가져온다.
@@ -94,6 +97,13 @@ namespace Member.KYM.Scripts.Enemies
 
         private void Update()
         {
+            if (_knockback is { IsKnockbackActive: true })
+            {
+                _smoothDeltaPosition = Vector2.zero;
+                _velocity = Vector2.zero;
+                Animator.SetFloat(speedParam.ParamHash, 0f);
+                return;
+            }
             SynchronizeAnimatorAndNavAgent();
             ForceRotationControl();
         }

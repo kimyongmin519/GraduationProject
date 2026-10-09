@@ -12,6 +12,8 @@ namespace Member.KYM.Scripts.Player
         
         private StateMachine _stateMachine;
         public bool IsRunning => _stateMachine?.CurrentState is FSM.PlayerRunState;
+        public bool IsLocomotionState => _stateMachine?.CurrentState is FSM.PlayerIdleState
+            || _stateMachine?.CurrentState is FSM.PlayerWalkState;
 
         protected override void InitializeModules()
         {

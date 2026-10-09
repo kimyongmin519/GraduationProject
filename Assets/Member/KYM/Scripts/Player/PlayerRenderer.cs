@@ -1,6 +1,7 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.Player.Combat;
 using UnityEngine;
 
@@ -11,15 +12,37 @@ namespace Member.KYM.Scripts.Player
         [field: SerializeField] public bool UseRootMotion { get; set; } = true;
         [field: SerializeField] public bool UpdateRotationByAnimator { get; set; }
 
+        [SerializeField] private AnimParamSO idleParam;
+        [SerializeField] private AnimParamSO combatModeParam;
+        [SerializeField] private AnimParamSO combatMoveXParam;
+        [SerializeField] private AnimParamSO combatMoveZParam;
+        [Tooltip("전투 이동 방향 파라미터의 감쇠 시간(초). 0이면 즉시 반영합니다.")]
+        [SerializeField, Min(0f)] private float combatDirectionSmoothTime = 0.1f;
+
         private PlayerMover _mover;
         private PlayerWeaponHolder _weaponHolder;
         private int _weaponLayerIndex;
         private int _currentClipHash;
-        private static readonly int IdleHash = Animator.StringToHash("IDLE");
+
+        private void Update()
+        {
+            if (Animator == null || _mover == null) return;
+            _mover.UpdateMovementFacing();
+            bool combatMovement = _mover.IsCombatLocomotion;
+            Vector3 direction = combatMovement ? _mover.LocalMovementDirection : Vector3.forward;
+            Animator.SetFloat(combatModeParam.ParamHash, combatMovement ? 1f : 0f);
+            Animator.SetFloat(combatMoveXParam.ParamHash, direction.x,
+                combatDirectionSmoothTime, Time.deltaTime);
+            Animator.SetFloat(combatMoveZParam.ParamHash, direction.z,
+                combatDirectionSmoothTime, Time.deltaTime);
+        }
 
         public override void Initialize(ModuleOwner owner)
         {
             base.Initialize(owner);
+            Debug.Assert(idleParam != null && combatModeParam != null
+                && combatMoveXParam != null && combatMoveZParam != null,
+                "PlayerRenderer의 애니메이션 파라미터 SO를 모두 연결해야 합니다.");
             _mover = owner.GetModule<PlayerMover>();
             Debug.Assert(_mover != null, "PlayerRenderer는 PlayerMover가 필요합니다.");
             _weaponHolder = owner.GetModule<PlayerWeaponHolder>();
@@ -53,10 +76,10 @@ namespace Member.KYM.Scripts.Player
                 AnimatorStateInfo state = Animator.IsInTransition(_weaponLayerIndex)
                     ? Animator.GetNextAnimatorStateInfo(_weaponLayerIndex)
                     : Animator.GetCurrentAnimatorStateInfo(_weaponLayerIndex);
-                int clipHash = _currentClipHash != 0 ? _currentClipHash : IdleHash;
+                int clipHash = _currentClipHash != 0 ? _currentClipHash : idleParam.ParamHash;
                 Animator.Play(clipHash, nextLayer, state.normalizedTime);
                 // 비활성 무기에서 이전 공격의 이벤트가 계속 발생하지 않게 한다.
-                Animator.Play(IdleHash, _weaponLayerIndex, 0f);
+                Animator.Play(idleParam.ParamHash, _weaponLayerIndex, 0f);
                 _weaponLayerIndex = nextLayer;
             }
             RefreshWeaponAnimWeight(type);

@@ -8,7 +8,7 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     public class AttackStepData
     {
         public AnimParamSO animationParam;
-        public float damageMultiplier;
+        [Min(0f)] public float damageMultiplier = 1f;
         public Vector2 knockbackForce;
         public float knockbackDuration;
     }
@@ -17,5 +17,15 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     public class WeaponAttackDataSO : ScriptableObject
     {
         [field: SerializeField] public AttackStepData[] AttackSteps { get; private set; }
+        public bool IsValid
+        {
+            get
+            {
+                if (AttackSteps == null || AttackSteps.Length == 0) return false;
+                foreach (AttackStepData step in AttackSteps)
+                    if (step == null || step.animationParam == null) return false;
+                return true;
+            }
+        }
     }
 }

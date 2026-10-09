@@ -10,6 +10,9 @@ namespace Member.KYM.Scripts.CombatSystem
         public Vector3 HitNormal;
         public ModuleOwner Attacker;
         public bool IsCritical;
+        public Vector2 KnockbackForce;
+        public float KnockbackDuration;
+        public Vector3 KnockbackDirection;
 
         public DamageData(float damageAmount, Vector3 hitPoint, Vector3 hitNormal, ModuleOwner attacker, bool isCritical)
         {
@@ -18,6 +21,9 @@ namespace Member.KYM.Scripts.CombatSystem
             HitNormal = hitNormal;
             Attacker = attacker;
             IsCritical = isCritical;
+            KnockbackForce = Vector2.zero;
+            KnockbackDuration = 0f;
+            KnockbackDirection = Vector3.zero;
         }
     }
 }

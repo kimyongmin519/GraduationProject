@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Interactions;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -58,16 +59,7 @@ namespace Member.KYM.Scripts.Player
 
         public void OnSprint(InputAction.CallbackContext context)
         {
-            if (context.performed)
-            {
-                IsSprintPressed = true;
-                OnSprintKeyPressed?.Invoke(true);
-            }
-            else if (context.canceled)
-            {
-                IsSprintPressed = false;
-                OnSprintKeyPressed?.Invoke(false);
-            }
+            // 달리기 입력은 Slide 액션의 Hold에서 처리한다.
         }
 
         public void OnAttack(InputAction.CallbackContext context)
@@ -78,8 +70,19 @@ namespace Member.KYM.Scripts.Player
 
         public void OnSlide(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if (context.performed && context.interaction is TapInteraction)
                 OnSlideKeyPressed?.Invoke();
+            else if (context.performed && context.interaction is HoldInteraction)
+                SetSprintPressed(true);
+            else if (context.canceled)
+                SetSprintPressed(false);
+        }
+
+        private void SetSprintPressed(bool isPressed)
+        {
+            if (IsSprintPressed == isPressed) return;
+            IsSprintPressed = isPressed;
+            OnSprintKeyPressed?.Invoke(isPressed);
         }
 
         public void OnSkill(InputAction.CallbackContext context)
@@ -99,15 +102,19 @@ namespace Member.KYM.Scripts.Player
 
         public Vector3 GetWorldMousePosition()
         {
-            if(MainCam == null)
-                return _worldMousePosition;
-            
-            Ray camRay = MainCam.ScreenPointToRay(_screenMousePosition);
-            if (Physics.Raycast(camRay, out RaycastHit hit, MainCam.farClipPlane, whatIsGround))
-            {
-                _worldMousePosition = hit.point;
-            }
+            TryGetWorldMousePosition(out _);
             return _worldMousePosition;
+        }
+
+        public bool TryGetWorldMousePosition(out Vector3 position)
+        {
+            position = _worldMousePosition;
+            if (MainCam == null) return false;
+            Ray ray = MainCam.ScreenPointToRay(_screenMousePosition);
+            if (!Physics.Raycast(ray, out RaycastHit hit, MainCam.farClipPlane,
+                    whatIsGround, QueryTriggerInteraction.Ignore)) return false;
+            position = _worldMousePosition = hit.point;
+            return true;
         }
     }
 }

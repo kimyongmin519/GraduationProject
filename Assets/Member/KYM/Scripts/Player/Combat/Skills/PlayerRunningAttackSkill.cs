@@ -1,5 +1,6 @@
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
@@ -7,7 +8,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 {
     public class PlayerRunningAttackSkill : AbstractPlayerSkill
     {
-        [SerializeField] private AnimParamSO attackParam;
+        private IWeaponAttackProvider _attackProvider;
+        private WeaponAttackSelection _attack;
+        private AttackStepData _step;
 
         private AgentTrigger _trigger;
         private AbstractDamageCaster _damageCaster;
@@ -18,6 +21,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         public override void InitializeSkill(ISkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
+            _attackProvider = _player.GetModule<IWeaponAttackProvider>();
             _trigger = _player.GetModule<AgentTrigger>();
             _damageCaster = GetComponentInChildren<AbstractDamageCaster>();
             Debug.Assert(_trigger != null, "달리기 공격은 AgentTrigger가 필요합니다.");
@@ -28,12 +32,17 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         public override bool CanUseSkill(GameObject target = null)
         {
-            return !IsUsing && NormalizedCooldown >= 1f && attackParam != null
-                && _trigger != null && _damageCaster != null;
+            return !IsUsing && NormalizedCooldown >= 1f && _attackProvider != null
+                && _trigger != null && _damageCaster != null
+                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out var attack)
+                && attack.AttackData.IsValid && attack.AttackData.AttackSteps.Length == 1;
         }
 
         public override void UseSkill(GameObject target = null)
         {
+            if (!CanUseSkill(target)) return;
+            _attackProvider.TryGetAttack(WeaponAttackType.Running, out _attack);
+            _step = _attack.AttackData.AttackSteps[0];
             base.UseSkill(target);
             _previousManualMove = _movement.CanManualMove;
             _previousRootMotion = _renderer.UseRootMotion;
@@ -45,7 +54,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             // 달리던 방향을 유지하고 애니메이션의 이동량으로 전진한다.
             _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnAnimationEnd += StopSkill;
-            _renderer.PlayWeaponClip(attackParam.ParamHash, 0f, 0.05f);
+            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
         }
 
         private void HandleDamageCast()
@@ -53,7 +62,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (!IsUsing || _hasDealtDamage) return;
             _hasDealtDamage = true;
             _damageCaster.CastDamage(_damageCaster.transform.position,
-                _player.transform.forward, SkillData);
+                _player.transform.forward, _attack.CreateDamage(_step, _player, _player.transform.forward));
         }
 
         public override void StopSkill()

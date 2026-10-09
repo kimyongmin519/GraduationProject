@@ -1,0 +1,29 @@
+using System;
+using UnityEngine;
+
+namespace Member.KYM.Scripts.Enemies
+{
+    public enum EnemyDataField
+    {
+        DetectRadius,
+        ViewAngle,
+        StopDistance,
+    }
+
+    [CreateAssetMenu(fileName = "Enemy data", menuName = "Agent/Enemy data", order = 35)]
+    public class EnemyDataSO : ScriptableObject
+    {
+        [field: SerializeField] public float DetectRadius { get; private set; } = 5f;
+        [field: SerializeField] public float ViewAngle { get; private set; } = 160f;
+        [field: SerializeField] public float StopDistance { get; private set; } = 1f;
+
+        //이걸 만든 이유가 BT에서는 리플렉션을 쓰기 까다로워서 이렇게 만들었어.
+        public float GetFieldValue(EnemyDataField fieldEnum) => fieldEnum switch
+        {
+            EnemyDataField.DetectRadius => DetectRadius,
+            EnemyDataField.ViewAngle => ViewAngle,
+            EnemyDataField.StopDistance => StopDistance,
+            _ => 0
+        };
+    }
+}

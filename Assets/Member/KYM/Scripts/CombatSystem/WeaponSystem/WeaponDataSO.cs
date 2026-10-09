@@ -15,7 +15,21 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     {
         [field:SerializeField] public WeaponType WeaponType { get; private set; }
         [field: SerializeField] public string WeaponName { get; private set; }
+        [field: SerializeField, Min(0f)] public float BaseDamage { get; private set; } = 5f;
         
         [field:SerializeField] public WeaponAttackEntry[] Attacks { get; private set; }
+
+        public bool TryGetAttack(WeaponAttackType type, out WeaponAttackDataSO attackData)
+        {
+            attackData = null;
+            if (Attacks == null) return false;
+            foreach (WeaponAttackEntry entry in Attacks)
+            {
+                if (entry == null || entry.attackType != type) continue;
+                attackData = entry.attackData;
+                return attackData != null;
+            }
+            return false;
+        }
     }
 }

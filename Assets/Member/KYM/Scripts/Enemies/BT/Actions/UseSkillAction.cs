@@ -1,5 +1,6 @@
 using System;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.Enemies.Boss;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
@@ -20,18 +21,32 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
         protected override Status OnStart()
         {
-            if (Enemy.Value == null || SkillNumber.Value < 0)
+            _skillModule = null;
+            if (Enemy?.Value == null || SkillNumber == null || SkillNumber.Value < 0)
             {
                 Debug.LogWarning("Enemy 또는 Number가 할당되지 않았습니다. 행동이 실패로 간주됩니다.");
                 return Status.Failure;
             }
 
             _skillModule = Enemy.Value.SkillModule;
+            BossPhaseModule phases = Enemy.Value.GetModule<BossPhaseModule>();
+            if (phases != null && (!phases.IsSelectionCurrent(SkillNumber.Value)
+                || !phases.AllowsSkill(SkillNumber.Value)))
+            {
+                _skillModule = null;
+                return Status.Failure;
+            }
+            if (_skillModule == null || !_skillModule.CanUseSkill(SkillNumber.Value, TargetGameObject?.Value))
+            {
+                _skillModule = null;
+                return Status.Failure;
+            }
 
             _isSkillEnd = false;
-            _skillModule.UseSkill(SkillNumber.Value, TargetGameObject.Value);
             _skillModule.OnCurrentSkillEnd += HandleSkillEnd;
-            return Status.Running;
+            _skillModule.UseSkill(SkillNumber.Value, TargetGameObject?.Value);
+            if (_isSkillEnd) return Status.Success;
+            return _skillModule.IsUsingSkill ? Status.Running : Status.Failure;
         }
 
         protected override Status OnUpdate()

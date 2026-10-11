@@ -36,8 +36,8 @@ namespace Member.KYM.Scripts.Player
             _attackProvider = owner.GetModule<IWeaponAttackProvider>();
             Debug.Assert(Player != null, "플레이어 스킬 모듈은 플레이어의 자식으로 존재해야 합니다.");
             _statModule = Owner.GetModule<IStatModule>();
-            _renderer = Owner.GetModule<IRenderer>();
             Debug.Assert(_statModule != null, "스킬 구동을 위한 필수 스탯모듈 누락");
+            _renderer = Owner.GetModule<IRenderer>();
 
             _skillDict = GetComponentsInChildren<ISkill>()
                 .ToDictionary(skill => skill.SkillData.skillIndex);

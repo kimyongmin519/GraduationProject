@@ -23,11 +23,21 @@ namespace Member.KYM.Scripts.Agents.StatSystem
 
         private Dictionary<object, float> _modifyValueByKey = new();
         private float _modifiedValue;
+        private readonly Dictionary<object, float> _multipliers = new();
+        private float Multiplier
+        {
+            get
+            {
+                float product = 1f;
+                foreach (float value in _multipliers.Values) product *= value;
+                return product;
+            }
+        }
         
         public float MaxValue => maxValue;
         public float MinValue => minValue;
         
-        public float Value => Mathf.Clamp(baseValue + _modifiedValue, MinValue, MaxValue);
+        public float Value => Mathf.Clamp((baseValue + _modifiedValue) * Multiplier, MinValue, MaxValue);
         public bool IsMax => Mathf.Approximately(Value, MaxValue);
         public bool IsMin => Mathf.Approximately(Value, MinValue);
 
@@ -70,6 +80,7 @@ namespace Member.KYM.Scripts.Agents.StatSystem
             float prevValue = Value;
             _modifyValueByKey.Clear();
             _modifiedValue = 0;
+            _multipliers.Clear();
             TryInvokeValueChangedEvent(Value, prevValue);
         }
 
@@ -79,6 +90,22 @@ namespace Member.KYM.Scripts.Agents.StatSystem
             {
                 OnValueChanged?.Invoke(this, currentValue, prevValue);
             }
+        }
+
+        public void AddMultiplier(object key, float multiplier)
+        {
+            if (float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0f)
+                throw new ArgumentOutOfRangeException(nameof(multiplier));
+            if (_multipliers.ContainsKey(key)) return;
+            float previous = Value;
+            _multipliers.Add(key, multiplier);
+            TryInvokeValueChangedEvent(Value, previous);
+        }
+
+        public void RemoveMultiplier(object key)
+        {
+            float previous = Value;
+            if (_multipliers.Remove(key)) TryInvokeValueChangedEvent(Value, previous);
         }
 
         public object Clone()

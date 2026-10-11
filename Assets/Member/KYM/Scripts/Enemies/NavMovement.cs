@@ -1,11 +1,12 @@
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Agents;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
 using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies
 {
-    public class NavMovement : MonoBehaviour, IModule, INavMovement, IKnockbackable
+    public class NavMovement : MonoBehaviour, IModule, INavMovement, IKnockbackable, ISmoothRotateMover
     {
         public NavMeshAgent NavAgent { get; private set; }
 
@@ -34,6 +35,7 @@ namespace Member.KYM.Scripts.Enemies
         public bool BeginTurn(Transform target, float tolerance)
         {
             if (!isActiveAndEnabled || !CanUseAgent || IsKnockbackActive || target == null) return false;
+            CancelSmoothRotate();
             CancelTurn();
             _turnTarget = target;
             _turnTolerance = Mathf.Clamp(tolerance, 0.1f, 45f);
@@ -73,6 +75,7 @@ namespace Member.KYM.Scripts.Enemies
             direction.y = 0f;
             if (!isActiveAndEnabled || !CanUseAgent || direction.sqrMagnitude < Mathf.Epsilon
                 || speed <= 0f || duration <= 0f) return;
+            CancelSmoothRotate();
             CancelTurn();
             if (!IsKnockbackActive) _resumeStopped = NavAgent.isStopped;
             _knockbackVelocity = direction.normalized * speed;
@@ -83,6 +86,8 @@ namespace Member.KYM.Scripts.Enemies
 
         private void LateUpdate()
         {
+            UpdateSmoothRotate();
+            
             if (IsTurning)
             {
                 if (!CanUseAgent || _turnTarget == null) CancelTurn();
@@ -111,6 +116,7 @@ namespace Member.KYM.Scripts.Enemies
 
         private void OnDisable()
         {
+            CancelSmoothRotate();
             CancelTurn();
             if (IsKnockbackActive) EndKnockback();
         }
@@ -168,5 +174,72 @@ namespace Member.KYM.Scripts.Enemies
         {
             NavAgent.SetDestination(destination);
         }
+
+        #region ISmoothRotateMover 로직
+        
+        private Transform _smoothTarget;
+        private float _smoothRotateSpeed;
+        private float _smoothEndTime;
+        private bool _smoothResumeRotation;
+
+        public bool IsSmoothRotating { get; private set; }
+
+        public bool BeginSmoothRotate(Transform target, float rotateSpeed, float duration)
+        {
+            if (!isActiveAndEnabled || !CanUseAgent || IsKnockbackActive
+                || target == null || rotateSpeed <= 0f || duration < 0f)
+                return false;
+
+            CancelTurn();
+            CancelSmoothRotate();
+
+            _smoothTarget = target;
+            _smoothRotateSpeed = rotateSpeed;
+            _smoothEndTime = Time.time + duration;
+
+            _smoothResumeRotation = NavAgent.updateRotation;
+            NavAgent.updateRotation = false;
+            IsSmoothRotating = true;
+
+            return true;
+        }
+
+        private void UpdateSmoothRotate()
+        {
+            if (!IsSmoothRotating) return;
+
+            if (!CanUseAgent || IsKnockbackActive)
+            {
+                CancelSmoothRotate();
+                return;
+            }
+
+            NavAgent.updateRotation = false;
+
+            // 추적 시간이 끝나면 현재 방향을 유지하며 자동 회전과 루트 회전은 계속 막는다.
+            if (Time.time >= _smoothEndTime || _smoothTarget == null) return;
+
+            Transform agentTransform = NavAgent.transform;
+            Vector3 direction = _smoothTarget.position - agentTransform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude < Mathf.Epsilon) return;
+
+            Quaternion targetRotation = Quaternion.LookRotation(direction.normalized);
+            agentTransform.rotation = Quaternion.Lerp(
+                agentTransform.rotation, targetRotation, _smoothRotateSpeed * Time.deltaTime);
+        }
+
+        public void CancelSmoothRotate()
+        {
+            if (!IsSmoothRotating) return;
+
+            if (NavAgent != null)
+                NavAgent.updateRotation = _smoothResumeRotation;
+
+            IsSmoothRotating = false;
+            _smoothTarget = null;
+        }
+
+        #endregion
     }
 }

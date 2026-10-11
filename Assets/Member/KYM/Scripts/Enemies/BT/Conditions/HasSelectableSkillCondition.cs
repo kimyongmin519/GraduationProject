@@ -1,5 +1,6 @@
 using System;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.Enemies.Boss;
 using Unity.Behavior;
 using UnityEngine;
 
@@ -18,6 +19,12 @@ namespace Member.KYM.Scripts.Enemies.BT.Conditions
             AbstractEnemy enemy = Enemy?.Value;
             GameObject target = TargetGameObject?.Value;
             EnemyCombatProfileSO profile = CombatProfile?.Value;
+            BossPhaseModule phases = enemy != null ? enemy.GetModule<BossPhaseModule>() : null;
+            if (phases != null)
+            {
+                if (!phases.CanStartSkill) return false;
+                profile = phases.CurrentCombatProfile;
+            }
             if (enemy == null || enemy.IsDead || target == null || profile == null || profile.skills == null)
                 return false;
 

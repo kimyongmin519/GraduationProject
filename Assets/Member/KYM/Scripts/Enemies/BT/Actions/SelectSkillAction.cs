@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.Enemies.Boss;
 using Unity.Behavior;
 using Unity.Properties;
 using UnityEngine;
@@ -29,6 +30,12 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
             AbstractEnemy enemy = Enemy?.Value;
             GameObject target = TargetGameObject?.Value;
             EnemyCombatProfileSO profile = CombatProfile?.Value;
+            BossPhaseModule phases = enemy != null ? enemy.GetModule<BossPhaseModule>() : null;
+            if (phases != null)
+            {
+                if (!phases.CanStartSkill) return Status.Failure;
+                profile = phases.CurrentCombatProfile;
+            }
             if (enemy == null || enemy.IsDead || target == null || profile == null || profile.skills == null)
                 return Status.Failure;
 
@@ -66,12 +73,14 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
                 if (remainingWeight < 0d)
                 {
                     ResultSkillIndex.Value = entry.skillIndex;
+                    phases?.RecordSelection(entry.skillIndex);
                     return Status.Success;
                 }
             }
 
             // Random.value가 1인 경우에도 마지막 후보를 선택한다.
             ResultSkillIndex.Value = _candidates[_candidates.Count - 1].skillIndex;
+            phases?.RecordSelection(ResultSkillIndex.Value);
             return Status.Success;
         }
     }

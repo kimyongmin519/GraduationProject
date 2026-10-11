@@ -39,6 +39,8 @@ namespace Member.KYM.Scripts.Agents
         }
 
         protected abstract void HandleHitEvent();
+        protected virtual bool CanReceiveDamage => true;
+        protected virtual bool CanReactToHit => true;
 
         protected virtual void HandleDeath()
         {
@@ -49,6 +51,7 @@ namespace Member.KYM.Scripts.Agents
         public void ApplyDamage(DamageData damageData)
         {
             if(IsDead) return;
+            if (!CanReceiveDamage) return;
             if (HasStatus(AgentStatus.Invincible)) return;
 
             if (ActionData != null)
@@ -58,7 +61,7 @@ namespace Member.KYM.Scripts.Agents
                 ActionData.Attacker = damageData.Attacker;
             }
             
-            OnHit?.Invoke();
+            if (CanReactToHit) OnHit?.Invoke();
 
             if (Health != null)
             {

@@ -8,6 +8,7 @@ using Reflex.Attributes;
 using Unity.Behavior;
 using UnityEngine;
 using UnityEngine.AI;
+using Member.KYM.Scripts.Enemies.Boss;
 
 namespace Member.KYM.Scripts.Enemies
 {
@@ -28,9 +29,13 @@ namespace Member.KYM.Scripts.Enemies
         public int CurrentWayPoint { get; set; } = -1;
 
         [SerializeField] private bool isDebugMode = false;
+        private BossPhaseModule _phaseModule;
+        protected override bool CanReceiveDamage => _phaseModule == null || !_phaseModule.IsTransitionInvincible;
+        protected override bool CanReactToHit => _phaseModule == null || !_phaseModule.IsTransitioning;
         protected override void InitializeModules()
         {
             base.InitializeModules();
+            _phaseModule = GetModule<BossPhaseModule>();
             NavMovement = GetModule<INavMovement>();
             AgentRenderer = GetModule<IRenderer>();
             BTAgent = GetComponent<BehaviorGraphAgent>();

@@ -10,7 +10,7 @@ namespace Member.KYM.Scripts.Enemies
         StopDistance,
     }
 
-    [CreateAssetMenu(fileName = "Enemy data", menuName = "Agent/Enemy data", order = 35)]
+    [CreateAssetMenu(fileName = "Enemy data", menuName = "KymSO/Agent/Enemy data", order = 35)]
     public class EnemyDataSO : ScriptableObject
     {
         [field: SerializeField] public float DetectRadius { get; private set; } = 5f;

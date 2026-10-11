@@ -13,6 +13,7 @@ namespace Member.KYM.Scripts.Enemies
         public ModuleOwner Owner { get; private set; }
         public AbstractEnemy Enemy { get; private set; }
         public event Action OnCurrentSkillEnd;
+        public bool IsUsingSkill => _currentSkill is { IsUsing: true };
 
         private Dictionary<int, ISkill> _skillDict;
         private ISkill _currentSkill;
@@ -30,6 +31,18 @@ namespace Member.KYM.Scripts.Enemies
             {
                 skill.InitializeSkill(this);
             }
+        }
+
+        public bool CanUseAnySkill(GameObject target = null)
+        {
+            if (_skillDict == null) return false;
+
+            foreach (int skillIndex in _skillDict.Keys)
+            {
+                if (CanUseSkill(skillIndex, target)) return true;
+            }
+
+            return false;
         }
 
         public bool CanUseSkill(int skillIndex, GameObject target = null)

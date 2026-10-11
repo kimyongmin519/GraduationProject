@@ -7,8 +7,10 @@ namespace Member.KYM.Scripts.CombatSystem
     public interface ISkillModule
     {
         ModuleOwner Owner { get; }
+        bool IsUsingSkill { get; }
 
         event Action OnCurrentSkillEnd;
+        bool CanUseAnySkill(GameObject target = null);
         bool CanUseSkill(int skillIndex, GameObject target = null); 
         void UseSkill(int skillIndex, GameObject target = null);
         void InvokeSkillEnd();

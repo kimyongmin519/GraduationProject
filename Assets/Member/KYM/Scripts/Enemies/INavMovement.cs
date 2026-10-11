@@ -10,6 +10,12 @@ namespace Member.KYM.Scripts.Enemies
         float Speed { get; set; }
         bool IsStopped { get; set; }
         bool IsArrived { get; } //get만 준다
+        bool IsTurning { get; }
+        float RemainingTurnAngle { get; }
+
+        bool BeginTurn(Transform target, float tolerance);
+        void ApplyTurnRotation(float angle);
+        void CancelTurn();
         
         void SetDestination(Vector3 destination);
     }

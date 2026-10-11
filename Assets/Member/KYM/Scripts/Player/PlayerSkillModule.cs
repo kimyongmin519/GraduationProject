@@ -93,6 +93,18 @@ namespace Member.KYM.Scripts.Player
             }
         }
 
+        public bool CanUseAnySkill(GameObject target = null)
+        {
+            if (_skillDict == null) return false;
+
+            foreach (int skillIndex in _skillDict.Keys)
+            {
+                if (CanUseSkill(skillIndex, target)) return true;
+            }
+
+            return false;
+        }
+
         public bool CanUseSkill(int skillIndex, GameObject target = null)
         {
             if (_currentSkill is { IsUsing: true })

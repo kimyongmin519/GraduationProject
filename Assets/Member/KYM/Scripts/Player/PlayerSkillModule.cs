@@ -36,8 +36,8 @@ namespace Member.KYM.Scripts.Player
             _attackProvider = owner.GetModule<IWeaponAttackProvider>();
             Debug.Assert(Player != null, "플레이어 스킬 모듈은 플레이어의 자식으로 존재해야 합니다.");
             _statModule = Owner.GetModule<IStatModule>();
-            _renderer = Owner.GetModule<IRenderer>();
             Debug.Assert(_statModule != null, "스킬 구동을 위한 필수 스탯모듈 누락");
+            _renderer = Owner.GetModule<IRenderer>();
 
             _skillDict = GetComponentsInChildren<ISkill>()
                 .ToDictionary(skill => skill.SkillData.skillIndex);
@@ -91,6 +91,18 @@ namespace Member.KYM.Scripts.Player
                 Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절
                 UseSkill(skillIndex);
             }
+        }
+
+        public bool CanUseAnySkill(GameObject target = null)
+        {
+            if (_skillDict == null) return false;
+
+            foreach (int skillIndex in _skillDict.Keys)
+            {
+                if (CanUseSkill(skillIndex, target)) return true;
+            }
+
+            return false;
         }
 
         public bool CanUseSkill(int skillIndex, GameObject target = null)

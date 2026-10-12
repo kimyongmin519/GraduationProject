@@ -48,9 +48,6 @@ namespace Member.KYM.Scripts.Player
             {
                 if (IsMouseDirectedRun)
                 {
-                    if (_movementDirection.sqrMagnitude == 0f)
-                        return Vector3.zero;
-
                     return Vector3.ProjectOnPlane(_owner.transform.forward, Vector3.up).normalized;
                 }
 

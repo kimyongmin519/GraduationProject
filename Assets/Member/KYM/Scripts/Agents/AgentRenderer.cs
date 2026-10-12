@@ -8,6 +8,8 @@ namespace Member.KYM.Scripts.Agents
     {
         public Animator Animator { get; private set; }
         protected ModuleOwner _owner;
+        
+        
         public virtual void Initialize(ModuleOwner owner)
         {
             _owner = owner;
@@ -21,7 +23,7 @@ namespace Member.KYM.Scripts.Agents
 
         protected virtual void OnAnimatorMove()
         {
-            if (Animator == null) return;
+            if (!isActiveAndEnabled || Animator == null) return;
             ApplyRootMotion();
         }
 

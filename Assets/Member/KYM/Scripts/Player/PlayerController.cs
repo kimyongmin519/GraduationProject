@@ -36,10 +36,17 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleSprintKeyPressed(bool isPressed)
         {
-            if (_stateMachine.CurrentState is not ICanSprintState
-                || PlayerInput.Movement.sqrMagnitude <= 0.01f) return;
+            if (_stateMachine.CurrentState is not ICanSprintState) return;
 
-            ChangeState(isPressed ? FSM.PlayerState.RUN : FSM.PlayerState.WALK, 0.15f);
+            bool hasMovementInput = PlayerInput.Movement.sqrMagnitude > 0.01f;
+            if (isPressed)
+            {
+                if (hasMovementInput)
+                    ChangeState(FSM.PlayerState.RUN, 0.15f);
+                return;
+            }
+
+            ChangeState(hasMovementInput ? FSM.PlayerState.WALK : FSM.PlayerState.IDLE, 0.15f);
         }
 
         protected override void HandleHitEvent()

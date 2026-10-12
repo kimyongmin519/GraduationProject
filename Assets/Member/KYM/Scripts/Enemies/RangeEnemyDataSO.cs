@@ -13,7 +13,7 @@ namespace Member.KYM.Scripts.Enemies
         PreferDistance
     }
 
-    [CreateAssetMenu(fileName = "Range enemy data", menuName = "Agent/Range enemy data", order = 0)]
+    [CreateAssetMenu(fileName = "Range enemy data", menuName = "KymSO/Agent/Range enemy data", order = 0)]
     public class RangeEnemyDataSO : ScriptableObject
     {
         [Tooltip("스프린트 거리는 맥스 값보다 3정도 크게 설정해야합니다.")]

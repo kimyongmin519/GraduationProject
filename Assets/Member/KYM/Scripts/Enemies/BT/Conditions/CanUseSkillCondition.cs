@@ -1,4 +1,5 @@
 using System;
+using Member.KYM.Scripts.Enemies.Boss;
 using Unity.Behavior;
 using UnityEngine;
 
@@ -20,7 +21,10 @@ namespace Member.KYM.Scripts.Enemies.BT.Conditions
                 return false;
             }
 
-            return Enemy.Value.SkillModule.CanUseSkill(SkillNumber.Value, TargetGameObject.Value);
+            BossPhaseModule phases = Enemy.Value.GetModule<BossPhaseModule>();
+            if (phases != null && !phases.AllowsSkill(SkillNumber.Value)) return false;
+            return Enemy.Value.SkillModule != null
+                && Enemy.Value.SkillModule.CanUseSkill(SkillNumber.Value, TargetGameObject.Value);
         }
     }
 }

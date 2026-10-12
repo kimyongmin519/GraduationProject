@@ -23,7 +23,7 @@ namespace Member.KYM.Scripts.Player.FSM
             base.Exit();
         }
 
-        private void HandleMovementChange(Vector2 movementKey)
+        protected virtual void HandleMovementChange(Vector2 movementKey)
         {
             _controlMovement.SetMovementDirection(movementKey);
             

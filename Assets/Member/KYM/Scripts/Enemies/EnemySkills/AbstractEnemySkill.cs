@@ -41,7 +41,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         public void SetCooldownRecoverySpeed(float speed)
         {
-            if (float.IsNaN(speed) || float.IsInfinity(speed)) return;
             // 변경 전까지의 경과 시간은 이전 회복 속도로 반영한다.
             UpdateCooldown();
             _cooldownRecoverySpeed = Mathf.Max(0.01f, speed);

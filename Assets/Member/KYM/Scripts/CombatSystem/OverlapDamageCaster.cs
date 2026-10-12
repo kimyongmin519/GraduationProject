@@ -77,16 +77,15 @@ namespace Member.KYM.Scripts.CombatSystem
         {
             if (!isDebug) return;
 
+            Matrix4x4 matrix = Gizmos.matrix;
+            // 실제 오버랩 판정처럼 월드 좌표에서 회전과 스케일 없이 그린다.
+            Gizmos.matrix = Matrix4x4.identity;
             Gizmos.color = Color.red;
             if (castType == CastType.Sphere)
                 Gizmos.DrawWireSphere(transform.position, radius);
             else if (castType == CastType.Box)
-            {
-                Matrix4x4 matrix = Gizmos.matrix; //기존의 기즈모의 변환 행렬 저장
-                Gizmos.matrix = transform.localToWorldMatrix; //기즈모의 좌표계를 이 오브젝트의 로컬 좌표계 기준으로 바꾸기
-                Gizmos.DrawWireCube(Vector3.zero, boxSize); //로컬 좌표계로 변환했으니 벡터 제로(오버랩 캐스터 오브젝트의 중심)
-                Gizmos.matrix = matrix; //원래 좌표계로 돌아오기
-            }
+                Gizmos.DrawWireCube(transform.position, boxSize);
+            Gizmos.matrix = matrix;
         }
     }
 }

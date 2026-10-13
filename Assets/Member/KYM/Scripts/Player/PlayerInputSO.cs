@@ -13,6 +13,7 @@ namespace Member.KYM.Scripts.Player
         public event Action OnAttackKeyPressed;
         public event Action OnSlideKeyPressed;
         public event Action<bool> OnSprintKeyPressed;
+        public event Action OnInteractKeyPressed;
         public bool IsSprintPressed { get; private set; }
         
         public delegate void SkillKeyPress(int keyCode, bool isPressed);
@@ -93,6 +94,26 @@ namespace Member.KYM.Scripts.Player
                 OnSkillKeyPressed?.Invoke(keyCode, true);
             else if(context.canceled)
                 OnSkillKeyPressed?.Invoke(keyCode, false);
+        }
+
+        public void OnInteract(InputAction.CallbackContext context)
+        {
+            if(context.performed)
+                OnInteractKeyPressed?.Invoke();
+        }
+
+        // 대화 중에는 상호작용 키 빼고 다 막는다.
+        public void SetPlayerControl(bool isOn)
+        {
+            if (isOn)
+            {
+                _controls.Player.Enable();
+            }
+            else
+            {
+                _controls.Player.Disable();
+                _controls.Player.Interact.Enable();
+            }
         }
 
         public void OnPointer(InputAction.CallbackContext context)

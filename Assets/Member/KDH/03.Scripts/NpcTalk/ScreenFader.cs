@@ -1,0 +1,30 @@
+using System.Collections;
+using UnityEngine;
+
+namespace Script.NpcTalk
+{
+    public class ScreenFader : MonoBehaviour
+    {
+        public CanvasGroup canvasGroup;
+
+        private void Awake()
+        {
+            canvasGroup.alpha = 0f;
+        }
+        
+        public IEnumerator Fade(float alpha, float time)
+        {
+            float start = canvasGroup.alpha;
+            float t = 0f;
+
+            while (t < time)
+            {
+                t += Time.deltaTime;
+                canvasGroup.alpha = Mathf.Lerp(start, alpha, t / time);
+                yield return null;
+            }
+
+            canvasGroup.alpha = alpha;
+        }
+    }
+}

@@ -5,24 +5,29 @@ namespace Member.KDH._03.Scripts.Interaction
     public abstract class Interactable : MonoBehaviour
     {
         public string promptText = "상호작용 [F]";
-        public Transform promptPoint;
+        public float range = 2f;
+        public float promptHeight = 0.3f;
+        public Transform promptPoint;   // 비워두면 자동으로 머리 위로 감
 
         public abstract void Interact();
-
-        private void OnTriggerEnter(Collider other)
+        
+        public Vector3 GetPromptPosition()
         {
-            if (other.GetComponent<PlayerInteractor>() == null)
-                return;
+            if (promptPoint != null)
+                return promptPoint.position;
 
-            InteractPrompt.Instance.Show(this);
+            Renderer rend = GetComponentInChildren<Renderer>();
+            if (rend == null)
+                return transform.position + Vector3.up * promptHeight;
+
+            Bounds b = rend.bounds;
+            return new Vector3(b.center.x, b.max.y + promptHeight, b.center.z);
         }
 
-        private void OnTriggerExit(Collider other)
+        private void OnDrawGizmosSelected()
         {
-            if (other.GetComponent<PlayerInteractor>() == null)
-                return;
-
-            InteractPrompt.Instance.Hide(this);
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(transform.position, range);
         }
     }
 }

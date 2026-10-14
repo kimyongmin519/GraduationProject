@@ -1,4 +1,5 @@
-using System.Collections;
+using LitMotion;
+using LitMotion.Extensions;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
@@ -9,7 +10,13 @@ namespace Member.KDH._03.Scripts.Interaction
         public float height = 3f;
         public float time = 1f;
 
+        [Header("LMotion")]
+        public float shakePower = 0.05f;
+        public int shakeCount = 25;
+
         private bool isOpen;
+
+        public Ease ease;
 
         public override void Interact()
         {
@@ -17,22 +24,21 @@ namespace Member.KDH._03.Scripts.Interaction
                 return;
 
             isOpen = true;
-            StartCoroutine(OpenDoor());
+            OpenDoor();
         }
 
-        private IEnumerator OpenDoor()
+        private void OpenDoor()
         {
             Vector3 start = door.position;
-            Vector3 end = start + Vector3.up * height;
-            float t = 0f;
-
-            while (t < time)
-            {
-                t += Time.deltaTime;
-                door.position = Vector3.Lerp(start, end, t / time);
-                yield return null;
-            }
-            door.position = end;
+            
+            LMotion.Create(start.y, start.y + height, time)
+                .WithEase(ease)
+                .BindToPositionY(door);
+            
+            LMotion.Shake.Create(start.x, shakePower, time)
+                .WithFrequency(shakeCount)
+                .WithDampingRatio(0f)
+                .BindToPositionX(door);
         }
     }
 }

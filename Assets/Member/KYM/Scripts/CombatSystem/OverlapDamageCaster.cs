@@ -64,8 +64,6 @@ namespace Member.KYM.Scripts.CombatSystem
                     damageData.HitNormal = Vector3.zero;
                     
                     damageable.ApplyDamage(damageData);
-                    
-                    Debug.Log($"{hit.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
                 }
             }
             

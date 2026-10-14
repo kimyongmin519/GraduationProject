@@ -10,12 +10,16 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 {
     public class PlayerNormalCombo : AbstractPlayerSkill
     {
-        [SerializeField] private PoolItemSO slashVfxItem;
-        [SerializeField] private PoolItemSO impactVfxItem;
+        /*[SerializeField] private PoolItemSO slashVfxItem;
+        [SerializeField] private PoolItemSO impactVfxItem;*/
         
         //[SerializeField] private AssetNameSO[] comboEffects;
         
         [SerializeField] private float comboWindow = 0.4f; //이 시간안에 다시 입력하면 콤보가 이어진다.
+
+        [Header("입력 버퍼 관련")]
+        [Tooltip("공격 종료 시점부터 이 시간 안에 누른 입력이면 다음 타격을 이어감.")]
+        [SerializeField, Min(0f)] private float inputBufferDuration = 0.2f;
         
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
@@ -24,6 +28,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private WeaponAttackSelection _currentAttack;
         private AttackStepData _step;
         private bool _previousManualMove;
+        private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
         
         public float _attackSpeed = 1f;
         public int ComboCounter { get; set; } = 0; //현재 카운터
@@ -63,19 +68,27 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             {
                 ComboCounter = 0;
             }
-            _step = _currentAttack.AttackData.AttackSteps[ComboCounter];
-            
-
-            Vector3 mousePosition = _player.PlayerInput.GetWorldMousePosition();
-            Vector3 direction = mousePosition - _player.transform.position;
-            _movement.RotateTo(direction.normalized);
             _previousManualMove = _movement.CanManualMove;
             _movement.CanManualMove = false;
             _movement.SetMovementVelocity(Vector3.zero);
             
             
-            _trigger.OnAnimationEnd += HandleAnimationEnd;
+            _bufferedAttackTime = float.NegativeInfinity;
+            _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _trigger.OnDamageCast += HandleDamageCast;
+            PlayCurrentStep();
+        }
+
+        public void BufferNextAttack()
+        {
+            _bufferedAttackTime = Time.time;
+        }
+
+        private void PlayCurrentStep()
+        {
+            _step = _currentAttack.AttackData.AttackSteps[ComboCounter];
+            Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
+            _movement.RotateTo(direction);
             _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
         }
         
@@ -87,16 +100,32 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             bool isHit = _damageCaster.CastDamage(position, _player.transform.forward, damage);
         }
 
-        private void HandleAnimationEnd()
+        private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
+            // 블렌딩 중 이전 타격에서 발생한 종료 이벤트는 무시한다.
+            AnimatorStateInfo state = animationEvent.animatorStateInfo;
+            if (state.shortNameHash != _step.animationParam.ParamHash
+                && state.fullPathHash != _step.animationParam.ParamHash) return;
+
+            bool hasBufferedAttack = Time.time - _bufferedAttackTime <= inputBufferDuration;
+            bool hasNextStep = ComboCounter + 1 < _currentAttack.AttackData.AttackSteps.Length;
+            _bufferedAttackTime = float.NegativeInfinity;
+
+            if (hasBufferedAttack && hasNextStep)
+            {
+                ComboCounter++;
+                PlayCurrentStep();
+                return;
+            }
             StopSkill();
         }
 
         public override void StopSkill()
         {
             if (!IsUsing) return;
+            _bufferedAttackTime = float.NegativeInfinity;
             ComboCounter++;
-            _trigger.OnAnimationEnd -= HandleAnimationEnd;
+            _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnDamageCast -= HandleDamageCast;
             _movement.CanManualMove = _previousManualMove;
             base.StopSkill();

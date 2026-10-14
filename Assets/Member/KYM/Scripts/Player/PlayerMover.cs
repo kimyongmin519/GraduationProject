@@ -149,6 +149,12 @@ namespace Member.KYM.Scripts.Player
 
         private void CalculateMovement()
         {
+            // 사망 후에는 남아 있는 넉백이나 이동 입력도 적용하지 않는다.
+            if (_player.IsDead)
+            {
+                _velocity = Vector3.zero;
+                return;
+            }
             if (IsKnockbackActive)
             {
                 _velocity = _knockbackVelocity * Mathf.Min(Time.fixedDeltaTime, _knockbackRemaining);

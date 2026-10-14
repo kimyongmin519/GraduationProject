@@ -10,12 +10,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
     {
         private enum ChargeStage
         {
+            Ready,
             Charge,
             Attack
         }
         
         [Header("단계별 애니메이션")]
-        [Tooltip("준비 자세와 돌진이 이어지는 애니메이션이다.")]
+        [SerializeField] private AnimParamSO prepareAnimParam;
+        [Tooltip("한 번 재생하며 종료 이벤트가 오면 현재 위치에서 찌르기로 전환한다.")]
         [SerializeField] private AnimParamSO chargeAnimParam;
         [SerializeField] private AnimParamSO attackAnimParam;
         [SerializeField] private float crossFadeDuration = 0.15f;
@@ -72,7 +74,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         {
             base.UseSkill(target);
             _target = target.transform;
-            _stage = ChargeStage.Charge;
+            _stage = ChargeStage.Ready;
             _previousStopped = _movement.IsStopped;
             _previousNavigationPaused = _navRenderer.NavigationAnimationPaused;
             
@@ -86,29 +88,39 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
                 StopSkill();
                 return;
             }
-            _renderer.PlayClip(chargeAnimParam.ParamHash, 0f, crossFadeDuration);
+            _renderer.PlayClip(prepareAnimParam.ParamHash, 0f, crossFadeDuration);
         }
 
         private void Update()
         {
             if (!IsUsing) return;
+            
             if (_target == null || _ownerEnemy.IsDead)
             {
                 StopSkill();
                 return;
             }
-            if (_stage != ChargeStage.Charge) return;
 
-            Vector3 direction = _target.position - _ownerEnemy.transform.position;
-            direction.y = 0f;
-            if (direction.sqrMagnitude <= attackDistance * attackDistance)
-                BeginAttack();
+            if (_stage == ChargeStage.Charge)
+            {
+                Vector3 direction = _target.position - _ownerEnemy.transform.position;
+                direction.y = 0f;
+                if (direction.sqrMagnitude <= attackDistance * attackDistance)
+                    BeginAttack();
+            }
+
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
             AnimatorStateInfo state = animationEvent.animatorStateInfo;
-            if (_stage == ChargeStage.Charge
+            if (_stage == ChargeStage.Ready
+                && (state.shortNameHash == prepareAnimParam.ParamHash || state.fullPathHash == prepareAnimParam.ParamHash))
+            {
+                _stage = ChargeStage.Charge;
+                _renderer.PlayClip(chargeAnimParam.ParamHash, 0f, crossFadeDuration);
+            }
+            else if (_stage == ChargeStage.Charge
                 && (state.shortNameHash == chargeAnimParam.ParamHash || state.fullPathHash == chargeAnimParam.ParamHash))
             {
                 BeginAttack();

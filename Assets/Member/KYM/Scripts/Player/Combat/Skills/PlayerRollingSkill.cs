@@ -69,11 +69,16 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleAnimationEnd()
         {
-            
+            StopSkill();
+        }
+
+        public override void StopSkill()
+        {
+            if (!IsUsing) return;
             _movement.CanManualMove = true;
             _trigger.OnAnimationEnd -= HandleAnimationEnd;
             _movement.SetMovementVelocity(Vector3.zero);
-            StopSkill();
+            base.StopSkill();
         }
 
     }

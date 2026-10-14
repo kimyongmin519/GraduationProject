@@ -54,6 +54,12 @@ namespace Member.KYM.Scripts.Player
             //아직 피격 구현 안함.
         }
 
+        protected override void HandleDeath()
+        {
+            base.HandleDeath();
+            ChangeState(FSM.PlayerState.DEATH, 0.1f);
+        }
+
         private void Start()
         {
             ChangeState(FSM.PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
@@ -67,6 +73,9 @@ namespace Member.KYM.Scripts.Player
         }
         
         public void ChangeState(FSM.PlayerState newState, float transitionDuration)
-            => _stateMachine.ChangeState((int)newState, transitionDuration);
+        {
+            if (IsDead && newState != FSM.PlayerState.DEATH) return;
+            _stateMachine.ChangeState((int)newState, transitionDuration);
+        }
     }
 }

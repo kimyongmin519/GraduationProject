@@ -7,6 +7,7 @@ using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using Member.KYM.Scripts.Player.Combat.Skills;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
@@ -84,6 +85,11 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackKeyPressed()
         {
+            if (_currentSkill is PlayerNormalCombo { IsUsing: true } combo)
+            {
+                combo.BufferNextAttack();
+                return;
+            }
             bool runningAttack = Player.IsRunning && _attackProvider != null
                 && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
             int skillIndex = runningAttack ? 2 : 0;
@@ -108,6 +114,7 @@ namespace Member.KYM.Scripts.Player
 
         public bool CanUseSkill(int skillIndex, GameObject target = null)
         {
+            if (Player.IsDead) return false;
             if (_currentSkill is { IsUsing: true })
                 return false; //현재 스킬이 있고 사용중이라면 아직 캔슬 구현 안했으니 사용하지 마라.
 

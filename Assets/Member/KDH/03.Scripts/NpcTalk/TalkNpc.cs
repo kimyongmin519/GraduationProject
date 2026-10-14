@@ -1,8 +1,8 @@
 using Member.KDH._03.Scripts.Interaction;
-using Member.KDH._03.Scripts.NpcTalk;
+using Script.NpcTalk;
 using UnityEngine;
 
-namespace Script.NpcTalk
+namespace Member.KDH._03.Scripts.NpcTalk
 {
     public class TalkNpc : Interactable
     {

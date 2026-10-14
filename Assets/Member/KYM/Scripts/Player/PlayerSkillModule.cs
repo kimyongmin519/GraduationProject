@@ -76,8 +76,9 @@ namespace Member.KYM.Scripts.Player
         {
             if (CanUseSkill(1))
             {
-                Player.ChangeState(FSM.PlayerState.SKILL, 0);
+                // 이동 상태의 방향을 사용한 뒤 스킬 상태로 전환한다.
                 UseSkill(1);
+                Player.ChangeState(FSM.PlayerState.SKILL, 0);
             }
         }
 

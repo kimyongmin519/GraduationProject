@@ -11,9 +11,13 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [SerializeField] private AnimParamSO rollingParam;
         //[SerializeField] private AssetNameSO rollingVfx;
 
+        [Header("무적 판정")]
+        [SerializeField] private bool useInvincible = true;
+        [SerializeField] private float invincibilityDuration;
 
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
+        private HealthModule _healthModule;
         
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -21,7 +25,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger = _player.GetModule<AgentTrigger>();
             Debug.Assert(_trigger != null, "애니메이션 트리거가 있어야 rolling 스킬이 정상작동합니다.");
             _vfxModule = _player.GetModule<VfxModule>();
-            Debug.Assert(_renderer is PlayerRenderer, "루트 모션 구르기는 PlayerRenderer가 필요합니다.");
+            Debug.Assert(_renderer is PlayerRenderer, "플레이어 구르기는 PlayerRenderer가 필요합니다.");
+            _healthModule = _player.GetModule<HealthModule>();
+            Debug.Assert( _healthModule != null, "플레이어 구르기는 healthModule를 필요로 합니다!");
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -37,8 +43,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
                 _vfxModule?.PlayVfx(rollingVfx.AssetHash);
             }*/
             
-            Vector3 worldMousePosition = _player.PlayerInput.GetWorldMousePosition();
-            Vector3 direction = (worldMousePosition - _player.transform.position).normalized;
+            ActiveInvincible();
+            Vector3 direction = _movement.WorldMovementDirection;
             _movement.RotateTo(direction);
             Rolling();
         }
@@ -52,8 +58,18 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             
         }
 
+        private async void ActiveInvincible()
+        {
+            if (!useInvincible) return;
+            
+            _healthModule.IsInvincible = true;
+            await Awaitable.WaitForSecondsAsync(invincibilityDuration);
+            _healthModule.IsInvincible = false;
+        }
+
         private void HandleAnimationEnd()
         {
+            
             _movement.CanManualMove = true;
             _trigger.OnAnimationEnd -= HandleAnimationEnd;
             _movement.SetMovementVelocity(Vector3.zero);

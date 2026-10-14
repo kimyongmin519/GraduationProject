@@ -66,6 +66,7 @@ namespace Member.KYM.Scripts.Agents
             if (Health != null)
             {
                 Health.ApplyDamage(damageData.DamageAmount);
+                Debug.Log($"{gameObject.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
             }
         }
     }

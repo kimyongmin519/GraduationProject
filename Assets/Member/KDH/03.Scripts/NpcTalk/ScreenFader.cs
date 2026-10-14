@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-namespace Script.NpcTalk
+namespace Member.KDH._03.Scripts.NpcTalk
 {
     public class ScreenFader : MonoBehaviour
     {

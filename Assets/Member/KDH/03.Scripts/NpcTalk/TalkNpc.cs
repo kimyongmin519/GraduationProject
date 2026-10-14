@@ -1,30 +1,20 @@
-using Script.Interaction;
+using Member.KDH._03.Scripts.Interaction;
+using Member.KDH._03.Scripts.NpcTalk;
 using UnityEngine;
 
 namespace Script.NpcTalk
 {
-    public class TalkNpc : MonoBehaviour, IInteractable
+    public class TalkNpc : Interactable
     {
         public TalkSO talk;
         public GameObject talkCamera;
-        public Transform promptPoint;
-
-        public string PromptText
-        {
-            get { return "대화하기 [F]"; }
-        }
-
-        public Transform PromptPoint
-        {
-            get { return promptPoint; }
-        }
 
         private void Awake()
         {
             talkCamera.SetActive(false);
         }
 
-        public void Interact()
+        public override void Interact()
         {
             TalkManager.Instance.StartTalk(this);
         }

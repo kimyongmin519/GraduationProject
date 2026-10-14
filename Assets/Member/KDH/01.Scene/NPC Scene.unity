@@ -142,12 +142,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.PlayerInteractor
   playerInput: {fileID: 11400000, guid: a7a050c20147fd142a974dd28298c888, type: 2}
-  range: 2.5
-  interactLayer:
-    serializedVersion: 2
-    m_Bits: 1
-  promptObject: {fileID: 2093665297}
-  promptText: {fileID: 1482343496}
 --- !u!1 &120217379
 GameObject:
   m_ObjectHideFlags: 0
@@ -328,6 +322,7 @@ GameObject:
   - component: {fileID: 428620360}
   - component: {fileID: 428620359}
   - component: {fileID: 428620363}
+  - component: {fileID: 428620364}
   m_Layer: 0
   m_Name: NPC
   m_TagString: Untagged
@@ -444,9 +439,31 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35439368c3d04e9448d911e1531432ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueNpc
+  promptText: "\uB300\uD654\uD558\uAE30 F"
+  promptPoint: {fileID: 1316722017}
   talk: {fileID: 11400000, guid: ce35b1f41f095b048950a71849b0f612, type: 2}
   talkCamera: {fileID: 648238249}
-  promptPoint: {fileID: 1316722017}
+--- !u!135 &428620364
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428620358}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 2.5
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &648238249
 GameObject:
   m_ObjectHideFlags: 0
@@ -522,6 +539,57 @@ Transform:
   m_Children: []
   m_Father: {fileID: 428620362}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &659788646
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 659788647}
+  - component: {fileID: 659788648}
+  m_Layer: 5
+  m_Name: InteractPrompt
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &659788647
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659788646}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 2093665298}
+  m_Father: {fileID: 1735636536}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &659788648
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 659788646}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b59a52f0500f634cbc2359d68b47749, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.InteractPrompt
+  box: {fileID: 2093665297}
+  text: {fileID: 1482343496}
 --- !u!1 &660139046
 GameObject:
   m_ObjectHideFlags: 0
@@ -1550,7 +1618,7 @@ RectTransform:
   m_LocalScale: {x: 0, y: 0, z: 0}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2093665298}
+  - {fileID: 659788647}
   - {fileID: 1173797122}
   - {fileID: 660139047}
   m_Father: {fileID: 0}
@@ -1772,7 +1840,7 @@ GameObject:
   - component: {fileID: 2093665300}
   - component: {fileID: 2093665299}
   m_Layer: 5
-  m_Name: InteractPrompt
+  m_Name: Box
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1791,10 +1859,10 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1482343495}
-  m_Father: {fileID: 1735636536}
+  m_Father: {fileID: 659788647}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 240, y: 60}
   m_Pivot: {x: 0.5, y: 0}

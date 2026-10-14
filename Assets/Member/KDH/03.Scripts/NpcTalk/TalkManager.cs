@@ -1,8 +1,9 @@
 using System.Collections;
 using Member.KYM.Scripts.Player;
+using Script.NpcTalk;
 using UnityEngine;
 
-namespace Script.NpcTalk
+namespace Member.KDH._03.Scripts.NpcTalk
 {
     public class TalkManager : MonoBehaviour
     {
@@ -14,6 +15,7 @@ namespace Script.NpcTalk
         public GameObject[] hideObjects;
         
         public float blendTime = 1f;
+        [Range(0f, 1f)]
         public float fadeAlpha = 0.5f;
 
         public bool IsTalking { get; private set; }

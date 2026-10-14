@@ -33,28 +33,27 @@ namespace Member.KYM.Scripts.CombatSystem
 
         public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
         {
-            bool isHit = false;
+            int hitCount = 0;
 
             switch (castType)
             {
                 case CastType.Sphere:
                 {
-                    Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsEnemy);
+                    hitCount = Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsEnemy);
                     break;
                 }
                 case CastType.Box:
                 {
-                    Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults);
+                    hitCount = Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults
+                        , CasterOwner.transform.rotation, whatIsEnemy);
                     break;
                 }
             };
             
-            if (_hitResults.Length > 0)
-                isHit = true;
-
-            for (int i = 0; i < maxHitCount; i++)
+            // 이번 판정에서 검출한 결과만 처리한다.
+            for (int i = 0; i < hitCount; i++)
             {
-                if (isHit && _hitResults[i] != null && _hitResults[i].TryGetComponent(out IDamageable damageable))
+                if (_hitResults[i].TryGetComponent(out IDamageable damageable))
                 {
                     Collider hit = _hitResults[i];
                     LastHitCritical = damageData.IsCritical;
@@ -70,21 +69,26 @@ namespace Member.KYM.Scripts.CombatSystem
                 }
             }
             
-            return isHit;
+            return hitCount > 0;
         }
 
-        private void OnDrawGizmos()
+        private void OnDrawGizmosSelected()
         {
             if (!isDebug) return;
 
             Matrix4x4 matrix = Gizmos.matrix;
-            // 실제 오버랩 판정처럼 월드 좌표에서 회전과 스케일 없이 그린다.
             Gizmos.matrix = Matrix4x4.identity;
             Gizmos.color = Color.red;
             if (castType == CastType.Sphere)
                 Gizmos.DrawWireSphere(transform.position, radius);
             else if (castType == CastType.Box)
-                Gizmos.DrawWireCube(transform.position, boxSize);
+            {
+                // 편집 모드에서는 InitCaster 전이므로 부모에서 오너를 찾는다.
+                ModuleOwner owner = CasterOwner != null ? CasterOwner : GetComponentInParent<ModuleOwner>();
+                Quaternion rotation = owner != null ? owner.transform.rotation : transform.rotation;
+                Gizmos.matrix = Matrix4x4.TRS(transform.position, rotation, Vector3.one);
+                Gizmos.DrawWireCube(Vector3.zero, boxSize);
+            }
             Gizmos.matrix = matrix;
         }
     }

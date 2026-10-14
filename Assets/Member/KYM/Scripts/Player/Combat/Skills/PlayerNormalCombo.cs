@@ -16,7 +16,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         //[SerializeField] private AssetNameSO[] comboEffects;
         
         [SerializeField] private float comboWindow = 0.4f; //이 시간안에 다시 입력하면 콤보가 이어진다.
-
+        
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
         private AbstractDamageCaster _damageCaster;
@@ -85,7 +85,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             Vector3 position = _damageCaster.transform.position;
             DamageData damage = _currentAttack.CreateDamage(_step, _player, _player.transform.forward);
             bool isHit = _damageCaster.CastDamage(position, _player.transform.forward, damage);
-            //위쪽에서 poolManager도 지워주세요.
         }
 
         private void HandleAnimationEnd()

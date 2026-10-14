@@ -1,3 +1,4 @@
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player
@@ -5,7 +6,7 @@ namespace Member.KYM.Scripts.Player
     // 루트 모션과 일반 이동 처리가 끝난 뒤 실제 위치 변화를 측정한다.
     [DefaultExecutionOrder(10000)]
     [DisallowMultipleComponent]
-    public class PlayerSpeedDebugUI : MonoBehaviour
+    public class PlayerStatusDebugUI : MonoBehaviour
     {
         [Tooltip("측정할 플레이어 루트. 비워두면 부모의 PlayerController를 사용한다.")]
         [SerializeField] private Transform target;
@@ -13,9 +14,10 @@ namespace Member.KYM.Scripts.Player
         [SerializeField, Min(12)] private int fontSize = 24;
 
         private Transform _sampledTarget;
+        private HealthModule _health;
         private Vector3 _previousPosition;
         private GUIStyle _labelStyle;
-        private string _displayText = "Speed: waiting for player";
+        private string _displayText = "플레이어 상태: 대기 중";
         private bool _hasSample;
 
         public float HorizontalSpeed { get; private set; }
@@ -33,7 +35,7 @@ namespace Member.KYM.Scripts.Player
             _hasSample = false;
             HorizontalSpeed = 0f;
             TotalSpeed = 0f;
-            _displayText = "Speed: waiting for sample";
+            _displayText = "플레이어 상태: 측정 대기 중";
         }
 
         private void LateUpdate()
@@ -43,7 +45,7 @@ namespace Member.KYM.Scripts.Player
                 _hasSample = false;
                 HorizontalSpeed = 0f;
                 TotalSpeed = 0f;
-                _displayText = "Speed: assign player root to Target";
+                _displayText = "플레이어 상태: Target에 플레이어 루트를 지정하세요.";
                 return;
             }
 
@@ -51,6 +53,7 @@ namespace Member.KYM.Scripts.Player
             if (!_hasSample || _sampledTarget != target)
             {
                 _sampledTarget = target;
+                _health = target.GetComponent<PlayerController>().Health;
                 _previousPosition = currentPosition;
                 _hasSample = true;
                 HorizontalSpeed = 0f;
@@ -66,7 +69,8 @@ namespace Member.KYM.Scripts.Player
                 _previousPosition = currentPosition;
             }
 
-            _displayText = $"Speed XZ: {HorizontalSpeed:F3} units/s\nSpeed XYZ: {TotalSpeed:F3} units/s";
+            _displayText = $"체력: {_health.CurrentHealth:0.##} / {_health.MaxHealth:0.##}\n"
+                + $"수평 속도: {HorizontalSpeed:F3} units/s\n전체 속도: {TotalSpeed:F3} units/s";
         }
 
         private void OnGUI()
@@ -78,7 +82,7 @@ namespace Member.KYM.Scripts.Player
             }
 
             _labelStyle.fontSize = fontSize;
-            GUI.Label(new Rect(screenOffset.x, screenOffset.y, 600f, fontSize * 3f),
+            GUI.Label(new Rect(screenOffset.x, screenOffset.y, 600f, fontSize * 4f),
                 _displayText, _labelStyle);
         }
     }

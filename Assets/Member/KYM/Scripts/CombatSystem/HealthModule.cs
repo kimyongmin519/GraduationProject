@@ -9,6 +9,8 @@ namespace Member.KYM.Scripts.CombatSystem
         [SerializeField] private float maxHealth; //나중에 스탯으로 변경한다.
         [SerializeField] private float currentHealth;
 
+        [field: SerializeField] public bool IsInvincible { get; set; }
+
         private ModuleOwner _owner;
 
         public event Action OnDeath;
@@ -25,6 +27,8 @@ namespace Member.KYM.Scripts.CombatSystem
 
         public void ApplyDamage(float damageAmount)
         {
+            if (IsInvincible) return;
+
             currentHealth = Mathf.Clamp(currentHealth - damageAmount, 0f, maxHealth);
             OnHealthChanged?.Invoke(currentHealth, maxHealth);
             if (currentHealth <= 0)

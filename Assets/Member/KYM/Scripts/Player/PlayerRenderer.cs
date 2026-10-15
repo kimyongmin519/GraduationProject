@@ -19,6 +19,11 @@ namespace Member.KYM.Scripts.Player
         [Tooltip("전투 이동 방향 파라미터의 감쇠 시간(초). 0이면 즉시 반영합니다.")]
         [SerializeField, Min(0f)] private float combatDirectionSmoothTime = 0.1f;
 
+        [Header("피격 방향 파라미터")]
+        [SerializeField] private AnimParamSO hitXParam;
+        [SerializeField] private AnimParamSO hitYParam;
+        [SerializeField] private AnimParamSO hitVariantParam;
+
         private PlayerMover _mover;
         private PlayerWeaponHolder _weaponHolder;
         private int _weaponLayerIndex;
@@ -35,6 +40,19 @@ namespace Member.KYM.Scripts.Player
                 combatDirectionSmoothTime, Time.deltaTime);
             Animator.SetFloat(combatMoveZParam.ParamHash, direction.z,
                 combatDirectionSmoothTime, Time.deltaTime);
+        }
+
+        public void SetHitDirection(Vector3 worldDirection)
+        {
+            worldDirection.y = 0f;
+            Vector3 localDirection = _owner.transform.InverseTransformDirection(worldDirection.normalized);
+            Animator.SetFloat(hitXParam.ParamHash, Mathf.Sign(localDirection.x));
+            Animator.SetFloat(hitYParam.ParamHash, Mathf.Sign(localDirection.z));
+        }
+
+        public void RandomizeHitVariant()
+        {
+            Animator.SetFloat(hitVariantParam.ParamHash, Random.Range(0, 2));
         }
 
         public override void Initialize(ModuleOwner owner)

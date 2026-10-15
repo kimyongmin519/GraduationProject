@@ -125,7 +125,7 @@ public partial class @Controls: IInputActionCollection2, IDisposable
                     ""id"": ""80f10dee-8c79-4235-b5ad-3ed762dc4a3e"",
                     ""expectedControlType"": """",
                     ""processors"": """",
-                    ""interactions"": ""tap(duration=0.25),hold(duration=0.25)"",
+                    ""interactions"": ""tap(duration=0.3),hold(duration=0.3)"",
                     ""initialStateCheck"": false
                 },
                 {

@@ -12,6 +12,7 @@ namespace Member.KYM.Scripts.Player
         
         private StateMachine _stateMachine;
         public bool IsRunning => _stateMachine?.CurrentState is FSM.PlayerRunState;
+        public bool IsHit => _stateMachine?.CurrentState is FSM.PlayerHitState;
         public bool IsLocomotionState => _stateMachine?.CurrentState is FSM.PlayerIdleState
             || _stateMachine?.CurrentState is FSM.PlayerWalkState;
 
@@ -51,7 +52,7 @@ namespace Member.KYM.Scripts.Player
 
         protected override void HandleHitEvent()
         {
-            //아직 피격 구현 안함.
+            ChangeState(FSM.PlayerState.HIT, 0.05f);
         }
 
         protected override void HandleDeath()

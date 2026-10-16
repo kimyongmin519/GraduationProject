@@ -4,15 +4,17 @@ using UnityEngine;
 
 namespace Member.PJM.Scripts.Actor
 {
-    [CreateAssetMenu(fileName = "Actor Stat", menuName = "PJM/Actor/Actor Stat", order = 0)]
-    public class ActorStatSO : ScriptableObject, ICloneable
+    [CreateAssetMenu(fileName = "Actor Sub Stat", menuName = "PJM/Actor/Actor Sub Stat", order = 1)]
+    public class ActorSubStatSO : ScriptableObject, ICloneable
     {
-        public delegate void ValueChangeHandler(ActorStatSO stat, float currentValue, float prevValue);
+        public delegate void ValueChangeHandler(ActorSubStatSO subStat, float currentValue, float prevValue);
         public event ValueChangeHandler OnValueChanged;
+
+        public event Action OnMaxChanged;
         
-        private readonly Dictionary<Guid, float> _modifiers = new();
+        private readonly Dictionary<object, float> _modifiers = new();
         private float _modifier;
-        private readonly Dictionary<Guid, float> _multipliers = new();
+        private readonly Dictionary<object, float> _multipliers = new();
         private float Multiplier
         {
             get
@@ -25,7 +27,7 @@ namespace Member.PJM.Scripts.Actor
         }
 
         private float _maxModifier;
-        private readonly Dictionary<Guid, float> _maxModifiers = new();
+        private readonly Dictionary<object, float> _maxModifiers = new();
         
         public float Value => Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue);
 
@@ -40,7 +42,7 @@ namespace Member.PJM.Scripts.Actor
 
         // 값 수정
         
-        public void AddModifier(Guid key, float modifier)
+        public void AddModifier(object key, float modifier)
         {
             float prevValue = Value;
             _modifier += modifier;
@@ -49,7 +51,7 @@ namespace Member.PJM.Scripts.Actor
             TryInvokeValueChanged(Value, prevValue);
         }
 
-        public void RemoveModifier(Guid key)
+        public void RemoveModifier(object key)
         {
             float prevValue = Value;
             
@@ -72,7 +74,7 @@ namespace Member.PJM.Scripts.Actor
         
         // 값 배수
 
-        public void AddMultiplier(Guid key, float multiplier)
+        public void AddMultiplier(object key, float multiplier)
         {
             if(float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0)
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
@@ -83,7 +85,7 @@ namespace Member.PJM.Scripts.Actor
             TryInvokeValueChanged(Value, prevValue);
         }
         
-        public void RemoveMultiplier(Guid key)
+        public void RemoveMultiplier(object key)
         {
             float prevValue = Value;
             
@@ -103,22 +105,28 @@ namespace Member.PJM.Scripts.Actor
 
         // 최대값 수정
         
-        public void AddMaxValueModifier(Guid key, float modifier)
+        public void AddMaxValueModifier(object key, float modifier)
         {
+            float prev = MaxValue;
             _maxModifier += modifier;
             _maxModifiers.TryAdd(key, modifier);
+            TryInvokeMaxValueChanged(MaxValue, prev);
         }
 
-        public void RemoveMaxValueModifier(Guid key)
+        public void RemoveMaxValueModifier(object key)
         {
+            float prev = MaxValue;
             _maxModifier -= _maxModifiers[key];
             _maxModifiers.Remove(key);
+            TryInvokeMaxValueChanged(MaxValue, prev);
         }
 
         public void ClearMaxValueModifiers()
         {
+            float prev = MaxValue;
             _maxModifier = 0;
             _maxModifiers.Clear();
+            TryInvokeMaxValueChanged(MaxValue, prev);
         }
 
         private void TryInvokeValueChanged(float currentValue, float prevValue)
@@ -127,6 +135,27 @@ namespace Member.PJM.Scripts.Actor
             {
                 OnValueChanged?.Invoke(this, currentValue, prevValue);
             }
+        }
+        
+        private void TryInvokeMaxValueChanged(float currentValue, float prevValue)
+        {
+            if (!Mathf.Approximately(currentValue, prevValue))
+            {
+                OnMaxChanged?.Invoke();
+            }
+        }
+
+        public void SetToMax()
+        {
+            float prev = Value;
+            float prevMax = MaxValue;
+            
+            baseValue = maxValue;
+            ClearModifiers();
+            ClearMultipliers();
+            
+            TryInvokeValueChanged(Value, prev);
+            TryInvokeMaxValueChanged(MaxValue, prevMax);
         }
         
         public object Clone()

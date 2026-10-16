@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Member.PJM.Scripts.Debug
+namespace Member.PJM.Scripts.Debugger
 {
     public class FpsCounter : MonoBehaviour
     {

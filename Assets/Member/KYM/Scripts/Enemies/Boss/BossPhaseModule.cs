@@ -5,7 +5,6 @@ using Member.KYM.Scripts.Enemies.Boss.Effects;
 using UnityEngine;
 using Member.KYM.Scripts.Enemies.BT;
 using UnityEngine.Events;
-using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Enemies.Boss
 {
@@ -13,31 +12,27 @@ namespace Member.KYM.Scripts.Enemies.Boss
     {
         #region 임시코드
 
-        [FormerlySerializedAs("OnPhaseChangedUnityEvent")] public UnityEvent OnBeginTransition;
+        public UnityEvent OnBeginTransition;
 
         #endregion
-        
-        [SerializeField] private BossPhaseDataSO[] phases = new BossPhaseDataSO[0];
-        private readonly List<BossPhaseEffect> _effects = new List<BossPhaseEffect>();
+
+        [SerializeField] private BossPhaseDataSO[] phases;
+        private readonly List<BossPhaseEffect> _effects = new(); //현재 보스에 적용중인 객체 저장용
         private AbstractEnemy _owner;
-        private bool _initialized;
         private bool _changing;
         private bool _faulted;
-        private int _selectedSkill = -1;
-        private int _selectionRevision = -1;
-        private int _transitionIndex = -1;
-        private float _transitionElapsed;
+        private int _targetTransitionIndex = -1; //-1이면 전환 중이 아님, 인덱싱이기 때문에 1이면 2페이즈로 전환 중이라는 소리
+        private float _transitionElapsed; //전환 애니메이션이 누락되거나 뭐 좆버그터지는거 방지로 경과시간을 측정해놓음
         private int _transitionId;
 
-        public BossPhaseDataSO TransitionPhase => IsTransitioning ? phases[_transitionIndex] : null;
+        public BossPhaseDataSO TransitionPhase => IsTransitioning ? phases[_targetTransitionIndex] : null;
         public int TransitionId => _transitionId;
         public event Action OnTransitionEnded;
 
-        public bool IsTransitioning => _transitionIndex >= 0;
-        public bool IsTransitionInvincible => IsTransitioning && phases[_transitionIndex].InvincibleDuringTransition;
+        public bool IsTransitioning => _targetTransitionIndex >= 0;
+        public bool IsTransitionInvincible => IsTransitioning && phases[_targetTransitionIndex].InvincibleDuringTransition;
 
         public int CurrentPhaseIndex { get; private set; } = -1;
-        public int Revision { get; private set; }
         public BossPhaseDataSO CurrentPhase => CurrentPhaseIndex >= 0 ? phases[CurrentPhaseIndex] : null;
         public EnemyCombatProfileSO CurrentCombatProfile => CurrentPhase?.CombatProfile;
         public event Action<int, BossPhaseDataSO> OnPhaseChanged;
@@ -45,14 +40,14 @@ namespace Member.KYM.Scripts.Enemies.Boss
         private bool IsAlive => _owner != null && !_owner.IsDead && _owner.Health != null
             && _owner.Health.MaxHealth > 0f && _owner.Health.CurrentHealth > 0f;
 
-        public bool HasPendingPhase => _initialized && !_faulted && IsAlive && CurrentPhaseIndex >= 0
+        public bool HasPendingPhase => !_faulted && IsAlive && CurrentPhaseIndex >= 0
             && CurrentPhaseIndex + 1 < phases.Length
             && _owner.Health.CurrentHealth / _owner.Health.MaxHealth <= phases[CurrentPhaseIndex + 1].EnterHealthRatio;
 
         public bool CanAdvancePhase => isActiveAndEnabled && !_changing && !IsTransitioning && HasPendingPhase
             && (!_owner.SkillModule.IsUsingSkill || phases[CurrentPhaseIndex + 1].TransitionDuringAttack);
         
-        public bool CanStartSkill => isActiveAndEnabled && _initialized && !_faulted && !_changing && !IsTransitioning
+        public bool CanStartSkill => isActiveAndEnabled && !_faulted && !_changing && !IsTransitioning
             && IsAlive && CurrentPhase != null && !HasPendingPhase;
 
         public void Initialize(ModuleOwner owner)
@@ -68,7 +63,6 @@ namespace Member.KYM.Scripts.Enemies.Boss
                 Debug.LogError("BossPhaseModule에 적, 체력 모듈, 스킬 모듈 및 유효한 페이즈 데이터가 필요합니다.", this);
                 return;
             }
-            _initialized = true;
             _owner.OnDeath.AddListener(HandleDeath);
             if (isActiveAndEnabled && IsAlive) SetPhase(0);
         }
@@ -91,7 +85,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
 
         private void Update()
         {
-            if (!_initialized || _faulted || !IsAlive) return;
+            if (_faulted || !IsAlive) return;
             if (IsTransitioning)
             {
                 UpdateTransition(Time.deltaTime);
@@ -154,11 +148,9 @@ namespace Member.KYM.Scripts.Enemies.Boss
                 Debug.LogError("보스 페이즈 전환에는 StateChannel과 0보다 큰 제한 시간이 필요합니다.", this);
                 return false;
             }
-            _transitionIndex = index;
+            _targetTransitionIndex = index;
             _transitionId++;
             _transitionElapsed = 0f;
-            _selectedSkill = -1;
-            _selectionRevision = -1;
             ClearEffects();
             
             // BT를 활성화한 상태로 유지하고 PHASE_TRANSITION 분기로 전환을 요청한다.
@@ -180,7 +172,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
             if (!IsTransitioning || transitionId != _transitionId || !isActiveAndEnabled || !IsAlive)
                 return false;
             // 새 페이즈 효과를 모두 적용할 때까지 피격 및 스킬 사용 제한을 유지한다.
-            bool applied = SetPhase(_transitionIndex);
+            bool applied = SetPhase(_targetTransitionIndex);
             EndTransition();
             if (isActiveAndEnabled && IsAlive)
                 _owner.StateChannel?.SendEventMessage(EnemyState.COMBAT);
@@ -210,7 +202,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
         private void EndTransition()
         {
             if (!IsTransitioning) return;
-            _transitionIndex = -1;
+            _targetTransitionIndex = -1;
             if (OnTransitionEnded == null) return;
             foreach (Action handler in OnTransitionEnded.GetInvocationList())
             {
@@ -227,14 +219,6 @@ namespace Member.KYM.Scripts.Enemies.Boss
             return false;
         }
 
-        public void RecordSelection(int skillIndex)
-        {
-            _selectedSkill = skillIndex;
-            _selectionRevision = Revision;
-        }
-
-        public bool IsSelectionCurrent(int skillIndex) => _selectionRevision == Revision && _selectedSkill == skillIndex;
-
         private bool SetPhase(int index)
         {
             _changing = true;
@@ -250,9 +234,6 @@ namespace Member.KYM.Scripts.Enemies.Boss
                 }
                 
                 #endregion
-                Revision++;
-                _selectedSkill = -1;
-                _selectionRevision = -1;
                 if (CurrentPhase.Effects != null)
                     foreach (BossPhaseEffectSO definition in CurrentPhase.Effects)
                     {
@@ -287,7 +268,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
         
         public bool ResetPhases()
         {
-            if (!_initialized || _changing || IsTransitioning || !isActiveAndEnabled || !IsAlive || _owner.SkillModule.IsUsingSkill)
+            if (_changing || IsTransitioning || !isActiveAndEnabled || !IsAlive || _owner.SkillModule.IsUsingSkill)
                 return false;
             if (!ValidatePhases()) return false;
             _faulted = false;
@@ -298,7 +279,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
         private void OnDisable() { EndTransition(); ClearEffects(); }
         private void OnEnable()
         {
-            if (_initialized && !_faulted && IsAlive)
+            if (!_faulted && IsAlive)
                 SetPhase(CurrentPhaseIndex < 0 ? 0 : CurrentPhaseIndex);
         }
         private void OnDestroy()

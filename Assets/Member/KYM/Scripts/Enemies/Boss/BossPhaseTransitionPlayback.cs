@@ -1,6 +1,7 @@
 using System;
 using Member.KYM.Scripts.Agents;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies.Boss
 {
@@ -8,62 +9,56 @@ namespace Member.KYM.Scripts.Enemies.Boss
     public sealed class BossPhaseTransitionPlayback : IDisposable
     {
         private readonly AbstractEnemy _owner;
-        private readonly BossPhaseModule _phases;
+        private readonly BossPhaseModule _phaseModule;
         private readonly BossPhaseDataSO _data;
         private AgentTrigger _trigger;
         private Animator _animator;
         private NavAgentRenderer _navRenderer;
         private Behaviour _movement;
+        
+        //아래 3개 _resume필드는 페이즈 전환 후 그전 페이즈 애니메이션, 이동 설정을 보존하기 위함
         private bool _resumeNavigationPause;
         private bool _resumeMovement;
         private bool _resumeStopped;
-        private bool _hasNavSnapshot;
-        private bool _started;
-
         public bool Finished { get; private set; }
 
-        public BossPhaseTransitionPlayback(AbstractEnemy owner, BossPhaseModule phases)
+        public BossPhaseTransitionPlayback(AbstractEnemy owner, BossPhaseModule phaseModule)
         {
             _owner = owner;
-            _phases = phases;
-            _data = phases.TransitionPhase;
+            _phaseModule = phaseModule;
+            _data = phaseModule.TransitionPhase;
         }
 
         public bool Start()
         {
-            if (_started || _data == null || _data.TransitionAnimation == null) return false;
+            if (_data == null || _data.TransitionAnimation == null) return false;
             _trigger = _owner.Trigger;
-            _animator = _owner.AgentRenderer?.Animator;
-            if (_trigger == null || _animator == null || !_animator.isActiveAndEnabled
-                || !_animator.HasState(0, _data.TransitionAnimation.ParamHash)
-                || float.IsNaN(_data.TransitionCrossFade) || float.IsInfinity(_data.TransitionCrossFade))
+            _animator = _owner.Renderer?.Animator;
+            if (_animator == null || _trigger == null)
             {
-                Debug.LogError("페이즈 전환에는 AgentTrigger와 활성 Animator의 유효한 레이어 0 애니메이션 상태 및 블렌딩 시간이 필요합니다.", _owner);
-                return false;
+                Debug.LogError("보스가 페이즈 전환을 할려면 Animator와 AgentTrigger가 있어야합니다!", _owner);
             }
-            _navRenderer = _owner.AgentRenderer as NavAgentRenderer;
-            _movement = _owner.NavMovement as Behaviour;
+            
+            _navRenderer = _owner.Renderer as NavAgentRenderer;
+            _movement = _owner.NavMovement as Behaviour; //인터페이스여서
+            Debug.Assert(_navRenderer != null && _movement != null);
             _resumeNavigationPause = _navRenderer != null && _navRenderer.NavigationAnimationPaused;
             _resumeMovement = _movement != null && _movement.enabled;
-            _started = true;
-            _phases.OnTransitionEnded += Dispose;
+            _phaseModule.OnTransitionEnded += Dispose;
             try
             {
                 _owner.NavMovement?.CancelTurn();
-                if (_movement != null) _movement.enabled = false;
-                if (_navRenderer != null) _navRenderer.NavigationAnimationPaused = true;
-                var nav = _owner.NavMovement?.NavAgent;
-                _hasNavSnapshot = nav != null && nav.isActiveAndEnabled && nav.isOnNavMesh;
-                if (_hasNavSnapshot)
-                {
-                    _resumeStopped = nav.isStopped;
-                    nav.isStopped = true;
-                    nav.velocity = Vector3.zero;
-                }
+                _movement.enabled = false;
+                _navRenderer.NavigationAnimationPaused = true;
+                NavMeshAgent nav = _owner.NavMovement?.NavAgent;
+                
+                _resumeStopped = nav.isStopped;
+                nav.isStopped = true;
+                nav.velocity = Vector3.zero;
                 // 렌더러를 활성화한 상태로 유지해 전환 애니메이션의 루트 모션을 적용한다.
-                _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
-                _owner.AgentRenderer.PlayClip(_data.TransitionAnimation.ParamHash, 0f,
-                    Mathf.Max(0f, _data.TransitionCrossFade));
+                _trigger.OnAnimationEndDetailed += HandlePhaseAnimationEnd;
+                _owner.Renderer.PlayClip(_data.TransitionAnimation.ParamHash, 0f,
+                    _data.TransitionCrossFade);
                 return true;
             }
             catch (Exception exception)
@@ -74,11 +69,11 @@ namespace Member.KYM.Scripts.Enemies.Boss
             }
         }
 
-        private void HandleAnimationEnd(AnimationEvent animationEvent)
+        private void HandlePhaseAnimationEnd(AnimationEvent animationEvent)
         {
-            if (!_started || animationEvent == null || !animationEvent.isFiredByAnimator) return;
+            if (animationEvent == null) return; //애니메이션 이벤트가 없는데 호출되었으면 겟아웃
             int expected = _data.TransitionAnimation.ParamHash;
-            AnimatorStateInfo state = animationEvent.animatorStateInfo;
+            AnimatorStateInfo state = animationEvent.animatorStateInfo; //이벤트를 발생시긴 애니메이션의 상태 정보
             bool fromLayerZero = _animator != null
                 && (state.fullPathHash == _animator.GetCurrentAnimatorStateInfo(0).fullPathHash
                     || (_animator.IsInTransition(0)
@@ -89,16 +84,13 @@ namespace Member.KYM.Scripts.Enemies.Boss
 
         public void Dispose()
         {
-            if (!_started) return;
-            _started = false;
-            _phases.OnTransitionEnded -= Dispose;
-            if (_trigger != null) _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
+            _phaseModule.OnTransitionEnded -= Dispose;
+            if (_trigger != null) _trigger.OnAnimationEndDetailed -= HandlePhaseAnimationEnd;
             if (_navRenderer != null) _navRenderer.NavigationAnimationPaused = _resumeNavigationPause;
             if (_movement != null) _movement.enabled = _resumeMovement;
             var nav = _owner != null ? _owner.NavMovement?.NavAgent : null;
-            if (_hasNavSnapshot && nav != null && nav.isActiveAndEnabled && nav.isOnNavMesh)
+            if (nav != null && nav.isActiveAndEnabled && nav.isOnNavMesh)
                 nav.isStopped = _owner.IsDead || _owner.Health.CurrentHealth <= 0f || _resumeStopped;
-            _hasNavSnapshot = false;
         }
     }
 }

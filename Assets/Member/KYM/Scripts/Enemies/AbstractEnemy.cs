@@ -18,7 +18,7 @@ namespace Member.KYM.Scripts.Enemies
         [field: SerializeField] public EnemyDataSO EnemyData { get; private set; }
 
         public INavMovement NavMovement { get; private set; }
-        public IRenderer AgentRenderer { get; private set; }
+        public IRenderer Renderer { get; private set; }
         public BehaviorGraphAgent BTAgent { get; private set; }
         public AgentSensor Sensor { get; private set; }
         public ISkillModule SkillModule { get; private set; }
@@ -37,7 +37,7 @@ namespace Member.KYM.Scripts.Enemies
             base.InitializeModules();
             _phaseModule = GetModule<BossPhaseModule>();
             NavMovement = GetModule<INavMovement>();
-            AgentRenderer = GetModule<IRenderer>();
+            Renderer = GetModule<IRenderer>();
             BTAgent = GetComponent<BehaviorGraphAgent>();
             Sensor = GetModule<AgentSensor>();
             SkillModule = GetModule<ISkillModule>();

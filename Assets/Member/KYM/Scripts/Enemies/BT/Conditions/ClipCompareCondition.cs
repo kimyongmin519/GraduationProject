@@ -16,10 +16,10 @@ namespace Member.KYM.Scripts.Enemies.BT.Conditions
 
         public override bool IsTrue()
         {
-            if (Enemy.Value == null || Enemy.Value.AgentRenderer == null)
+            if (Enemy.Value == null || Enemy.Value.Renderer == null)
                 return false;
 
-            Animator animator = Enemy.Value.AgentRenderer.Animator;
+            Animator animator = Enemy.Value.Renderer.Animator;
             AnimatorStateInfo stateInfo;
             if (animator.IsInTransition(0))
             {

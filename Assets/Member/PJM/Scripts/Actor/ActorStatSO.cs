@@ -10,9 +10,9 @@ namespace Member.PJM.Scripts.Actor
         public delegate void ValueChangeHandler(ActorStatSO stat, float currentValue, float prevValue);
         public event ValueChangeHandler OnValueChanged;
         
-        private readonly Dictionary<object, float> _modifiers = new();
+        private readonly Dictionary<Guid, float> _modifiers = new();
         private float _modifier;
-        private readonly Dictionary<object, float> _multipliers = new();
+        private readonly Dictionary<Guid, float> _multipliers = new();
         private float Multiplier
         {
             get
@@ -25,7 +25,7 @@ namespace Member.PJM.Scripts.Actor
         }
 
         private float _maxModifier;
-        private readonly Dictionary<object, float> _maxModifiers = new();
+        private readonly Dictionary<Guid, float> _maxModifiers = new();
         
         public float Value => Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue);
 
@@ -40,7 +40,7 @@ namespace Member.PJM.Scripts.Actor
 
         // 값 수정
         
-        public void AddModifier(object key, float modifier)
+        public void AddModifier(Guid key, float modifier)
         {
             float prevValue = Value;
             _modifier += modifier;
@@ -49,7 +49,7 @@ namespace Member.PJM.Scripts.Actor
             TryInvokeValueChanged(Value, prevValue);
         }
 
-        public void RemoveModifier(object key)
+        public void RemoveModifier(Guid key)
         {
             float prevValue = Value;
             
@@ -72,7 +72,7 @@ namespace Member.PJM.Scripts.Actor
         
         // 값 배수
 
-        public void AddMultiplier(object key, float multiplier)
+        public void AddMultiplier(Guid key, float multiplier)
         {
             if(float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0)
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
@@ -83,7 +83,7 @@ namespace Member.PJM.Scripts.Actor
             TryInvokeValueChanged(Value, prevValue);
         }
         
-        public void RemoveMultiplier(object key)
+        public void RemoveMultiplier(Guid key)
         {
             float prevValue = Value;
             
@@ -103,13 +103,13 @@ namespace Member.PJM.Scripts.Actor
 
         // 최대값 수정
         
-        public void AddMaxValueModifier(object key, float modifier)
+        public void AddMaxValueModifier(Guid key, float modifier)
         {
             _maxModifier += modifier;
             _maxModifiers.TryAdd(key, modifier);
         }
 
-        public void RemoveMaxValueModifier(object key)
+        public void RemoveMaxValueModifier(Guid key)
         {
             _maxModifier -= _maxModifiers[key];
             _maxModifiers.Remove(key);
@@ -129,7 +129,6 @@ namespace Member.PJM.Scripts.Actor
             }
         }
         
-
         public object Clone()
         {
             return Instantiate(this);

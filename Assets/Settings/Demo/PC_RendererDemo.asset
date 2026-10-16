@@ -2,7 +2,7 @@
 %TAG !u! tag:unity3d.com,2011:
 --- !u!114 &-7630860300440012882
 MonoBehaviour:
-  m_ObjectHideFlags: 0
+  m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
@@ -41,11 +41,10 @@ MonoBehaviour:
     probeVolumeBlendStatesCS: {fileID: 7200000, guid: b9a23f869c4fd45f19c5ada54dd82176, type: 3}
   m_RendererFeatures:
   - {fileID: 7833122117494664109}
-  - {fileID: 8141431426334000793}
   - {fileID: -7630860300440012882}
-  - {fileID: 5788478640405699057}
-  m_RendererFeatureMap: ad6b866f10d7b46c9906d741bf2cfc70ae77a49dfcbc1996f159519fa7ce5450
-  m_UseNativeRenderPass: 1
+  - {fileID: 9129455100969135409}
+  - {fileID: 2014256461849192637}
+  m_RendererFeatureMap: ad6b866f10d7b46cae77a49dfcbc199631ad245e0b57b27ebd680e7f9413f41b
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3
@@ -73,6 +72,26 @@ MonoBehaviour:
   m_DepthTextureFormat: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 0
+  m_TileOnlyMode: 0
+--- !u!114 &2014256461849192637
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c8826dbbd2f20a84180629a9ae196e22, type: 3}
+  m_Name: ScreenSpaceGlobalIlluminationURP
+  m_EditorClassIdentifier: SSGIURP::ScreenSpaceGlobalIlluminationURP
+  m_Active: 1
+  m_Shader: {fileID: 4800000, guid: 052b080a79c052c4993acc96081d70b1, type: 3}
+  m_RenderingDebugger: 0
+  m_ReflectionProbes: 1
+  m_HighQualityUpscaling: 0
+  m_OverrideAmbientLighting: 1
+  m_BackfaceLighting: 0
 --- !u!114 &5788478640405699057
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -97,30 +116,9 @@ MonoBehaviour:
   resetOnStart: 1
   outputDepth: 1
   depthTexture: 0
---- !u!114 &7304781643297596289
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 08192a3b4c5d6e7f1a2b3c4d5e6f7081, type: 3}
-  m_Name: DlssFgRenderFeature
-  m_EditorClassIdentifier: UnityRhi.Dlss.Urp::UnityRhi.Dlss.Urp.DlssFgRenderFeature
-  m_Active: 1
-  renderPassEvent: 600
-  enableFrameGeneration: 1
-  finalCameraInStackOnly: 1
-  cameraCutDistance: 5
-  cameraCutAngle: 45
-  debugView: 0
-  debugMotionRangePixels: 32
-  prepareInputsShader: {fileID: 4800000, guid: 192a3b4c5d6e7f802a3b4c5d6e7f8192, type: 3}
 --- !u!114 &7833122117494664109
 MonoBehaviour:
-  m_ObjectHideFlags: 0
+  m_ObjectHideFlags: 1
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
@@ -163,3 +161,27 @@ MonoBehaviour:
   m_HighQualityUpscaling: 0
   m_OverrideAmbientLighting: 1
   m_BackfaceLighting: 0
+--- !u!114 &9129455100969135409
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: af24e90db4bf58443aff8888b8b7e207, type: 3}
+  m_Name: VolumetricCloudsURP
+  m_EditorClassIdentifier: VolumetricCloudsURP::VolumetricCloudsURP
+  m_Active: 1
+  material: {fileID: 2100000, guid: 3748131af20412e478461c6445c73923, type: 2}
+  renderingDebugger: 0
+  reflectionProbe: 0
+  resolutionScale: 0.5
+  upscaleMode: 0
+  preferredRenderMode: 1
+  ambientProbe: 1
+  sunAttenuation: 0
+  resetOnStart: 1
+  outputDepth: 1
+  depthTexture: 0

@@ -40,20 +40,10 @@ namespace Member.KYM.Scripts.Player
 
         public bool IsCombatLocomotion => _combat != null && _combat.IsInCombat
             && _player != null && _player.IsLocomotionState && CanManualMove;
-        private bool IsMouseDirectedRun => _player != null && _player.IsRunning && CanManualMove;
-        private bool ShouldFaceMouse => IsCombatLocomotion || IsMouseDirectedRun;
-        public Vector3 WorldMovementDirection
-        {
-            get
-            {
-                if (IsMouseDirectedRun)
-                {
-                    return Vector3.ProjectOnPlane(_owner.transform.forward, Vector3.up).normalized;
-                }
-
-                return Quaternion.Euler(0f, -45f, 0f) * _movementDirection;
-            }
-        }
+        private bool IsInputDirectedRun => _player != null && _player.IsRunning && CanManualMove;
+        private bool ShouldFaceMouse => IsCombatLocomotion && !IsInputDirectedRun;
+        private bool RedirectRootMotion => ShouldFaceMouse || IsInputDirectedRun;
+        public Vector3 WorldMovementDirection => Quaternion.Euler(0f, -45f, 0f) * _movementDirection;
         public Vector3 LocalMovementDirection => _owner.transform.InverseTransformDirection(WorldMovementDirection);
 
         public void UpdateMovementFacing()
@@ -110,10 +100,10 @@ namespace Member.KYM.Scripts.Player
 
             // 수직 이동은 기존 중력 계산을 사용한다.
             deltaPosition.y = 0f;
-            if (ShouldFaceMouse)
+            if (RedirectRootMotion)
                 deltaPosition = WorldMovementDirection * deltaPosition.magnitude;
             _characterController.Move(deltaPosition);
-            if (_renderer.UpdateRotationByAnimator && !ShouldFaceMouse)
+            if (_renderer.UpdateRotationByAnimator && !RedirectRootMotion)
                 _owner.transform.rotation *= deltaRotation;
         }
 
@@ -169,7 +159,7 @@ namespace Member.KYM.Scripts.Player
 //3명까지 - 회전에 러프를 적용시켜 보세요. 
             if (_velocity.sqrMagnitude > 0
                 && !ShouldFaceMouse
-                && !(UseRootMotion && _renderer.UpdateRotationByAnimator))
+                && (IsInputDirectedRun || !UseRootMotion || !_renderer.UpdateRotationByAnimator))
             {
                 float rotationSpeed = 8f;
                 Quaternion targetRotation = Quaternion.LookRotation(_velocity);

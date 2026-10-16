@@ -39,6 +39,7 @@ namespace Member.KYM.Scripts.Player
 
         private void OnEnable()
         {
+            SetSprintPressed(false);
             if (_controls == null)
             {
                 _controls = new Controls();
@@ -50,6 +51,7 @@ namespace Member.KYM.Scripts.Player
         private void OnDisable()
         {
             _controls.Player.Disable();
+            SetSprintPressed(false);
         }
 
         public void OnMove(InputAction.CallbackContext context)
@@ -72,9 +74,15 @@ namespace Member.KYM.Scripts.Player
         public void OnSlide(InputAction.CallbackContext context)
         {
             if (context.performed && context.interaction is TapInteraction)
+            {
+                SetSprintPressed(false);
                 OnSlideKeyPressed?.Invoke();
+            }
             else if (context.performed && context.interaction is HoldInteraction)
-                SetSprintPressed(true);
+            {
+                // 홀드 판정과 키 해제가 같은 업데이트에서 처리될 수 있다.
+                SetSprintPressed(context.ReadValueAsButton());
+            }
             else if (context.canceled)
                 SetSprintPressed(false);
         }
@@ -112,6 +120,7 @@ namespace Member.KYM.Scripts.Player
             else
             {
                 _controls.Player.Disable();
+                SetSprintPressed(false);
                 _controls.Player.Interact.Enable();
             }
         }

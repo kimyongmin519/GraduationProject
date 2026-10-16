@@ -10,16 +10,17 @@ namespace Member.KYM.Scripts.CombatSystem.Feedback
         [SerializeField] private AnimParamSO hitParam;
 
         [Header("피격 레이어 설정")]
-        [SerializeField] private string layerName = "Additive";
+        [SerializeField] private string layerName = "Additive Layer";
         [SerializeField, Range(0f, 1f)] private float weight = 0.5f;
         [SerializeField, Min(0f)] private float crossFadeDuration = 0.05f;
 
         private int _layerIndex;
 
-        private void Awake()
+        private  void Awake()
         {
             _layerIndex = animator.GetLayerIndex(layerName);
-
+            
+            
             Debug.Assert(_layerIndex > 0,
                 "피격 반응은 별도의 Additive 레이어가 필요합니다.");
 

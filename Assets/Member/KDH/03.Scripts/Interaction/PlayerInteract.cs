@@ -34,24 +34,24 @@ namespace Member.KDH._03.Scripts.Interaction
         {
             Collider[] colliders = Physics.OverlapSphere(transform.position, interactRange, interactLayer);
 
-            IInteractable closest = null;
+            IInteractable cloase = null;
             foreach (Collider col in colliders)
             {
                 if (col.TryGetComponent(out IInteractable interactable))
                 {
-                    if (closest == null)
+                    if (cloase == null)
                     {
-                        closest = interactable;
+                        cloase = interactable;
                     }
                     else if (Vector3.Distance(transform.position, interactable.GetTransform().position) <
-                             Vector3.Distance(transform.position, closest.GetTransform().position))
+                             Vector3.Distance(transform.position, cloase.GetTransform().position))
                     {
-                        closest = interactable;
+                        cloase = interactable;
                     }
                 }
             }
 
-            return closest;
+            return cloase;
         }
 
         private void OnDrawGizmosSelected()

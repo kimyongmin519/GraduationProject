@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.NpcTalk
 {
-    public class TalkNpc : Interactable
+    public class TalkNpc : MonoBehaviour, IInteractable
     {
         public TalkSO talk;
         public GameObject talkCamera;
@@ -14,9 +14,19 @@ namespace Member.KDH._03.Scripts.NpcTalk
             talkCamera.SetActive(false);
         }
 
-        public override void Interact()
+        public void Interact()
         {
             TalkManager.Instance.StartTalk(this);
+        }
+
+        public string GetInteractText()
+        {
+            return "대화하기";
+        }
+
+        public Transform GetTransform()
+        {
+            return transform;
         }
     }
 }

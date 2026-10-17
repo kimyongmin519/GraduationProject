@@ -145,7 +145,7 @@ MonoBehaviour:
   interactLayer:
     serializedVersion: 2
     m_Bits: 256
-  searchRange: 5
+  interactRange: 2.5
 --- !u!1 &120217379
 GameObject:
   m_ObjectHideFlags: 0
@@ -553,10 +553,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35439368c3d04e9448d911e1531432ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueNpc
-  promptText: "\uB300\uD654\uD558\uAE30 F"
-  range: 3
-  promptHeight: 0.3
-  promptPoint: {fileID: 0}
   talk: {fileID: 11400000, guid: ce35b1f41f095b048950a71849b0f612, type: 2}
   talkCamera: {fileID: 648238249}
 --- !u!1 &648238249
@@ -683,8 +679,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b59a52f0500f634cbc2359d68b47749, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.InteractPrompt
+  playerInteract: {fileID: 85735976}
   box: {fileID: 2093665297}
   text: {fileID: 1482343496}
+  offset: {x: 0, y: 1.5, z: 0}
 --- !u!1 &660139046
 GameObject:
   m_ObjectHideFlags: 0
@@ -814,7 +812,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 881202853}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
   m_Intensity: 1
@@ -866,7 +864,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -1758,10 +1756,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35439368c3d04e9448d911e1531432ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueNpc
-  promptText: "\uB300\uD654\uD558\uAE30 F"
-  range: 3
-  promptHeight: 0.3
-  promptPoint: {fileID: 0}
   talk: {fileID: 11400000, guid: ce35b1f41f095b048950a71849b0f612, type: 2}
   talkCamera: {fileID: 1544268094}
 --- !u!136 &1677941875
@@ -1959,6 +1953,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -2226,10 +2221,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34c369189076b5c469b5c4259d65010a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.DoorSwitch
-  promptText: "\uBB38 \uC5F4\uAE30 [F]"
-  range: 2
-  promptHeight: 0.3
-  promptPoint: {fileID: 0}
   door: {fileID: 281970301}
   height: 3
   time: 1

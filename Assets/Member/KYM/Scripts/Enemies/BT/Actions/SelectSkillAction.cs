@@ -73,14 +73,12 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
                 if (remainingWeight < 0d)
                 {
                     ResultSkillIndex.Value = entry.skillIndex;
-                    phases?.RecordSelection(entry.skillIndex);
                     return Status.Success;
                 }
             }
 
             // Random.value가 1인 경우에도 마지막 후보를 선택한다.
             ResultSkillIndex.Value = _candidates[_candidates.Count - 1].skillIndex;
-            phases?.RecordSelection(ResultSkillIndex.Value);
             return Status.Success;
         }
     }

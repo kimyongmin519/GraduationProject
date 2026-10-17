@@ -71,7 +71,8 @@ namespace Member.KYM.Scripts.Player
         public void AfterInit()
         {
             _weaponHolder.OnWeaponChanged += HandleWeaponChange;
-            HandleWeaponChange(_weaponHolder.CurrentEquipWeapon.WeaponData.WeaponType);
+            HandleWeaponChange(_weaponHolder.CurrentWeaponData != null
+                ? _weaponHolder.CurrentWeaponData.WeaponType : WeaponType.Hand);
         }
 
         private void OnDestroy()
@@ -100,18 +101,15 @@ namespace Member.KYM.Scripts.Player
                 Animator.Play(idleParam.ParamHash, _weaponLayerIndex, 0f);
                 _weaponLayerIndex = nextLayer;
             }
-            RefreshWeaponAnimWeight(type);
+            RefreshWeaponAnimWeight();
         }
 
-        private void RefreshWeaponAnimWeight(WeaponType type)
+        private void RefreshWeaponAnimWeight()
         {
-            // 0번 Sword는 Unity의 기본 레이어이므로 다른 무기 레이어가 Override한다.
+            // 0번은 비무장 기본 레이어이고, 장착한 무기 레이어만 덮어쓴다.
             for (int i = 1; i < Animator.layerCount; i++)
             {
-                if ((int)type == i)
-                    Animator.SetLayerWeight(i, 1);
-                else
-                    Animator.SetLayerWeight(i, 0);
+                Animator.SetLayerWeight(i, i == _weaponLayerIndex ? 1f : 0f);
             }
         }
 

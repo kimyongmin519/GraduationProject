@@ -114,7 +114,7 @@ namespace Member.KYM.Scripts.Player
 
         public bool CanUseSkill(int skillIndex, GameObject target = null)
         {
-            if (Player.IsDead || Player.IsHit) return false;
+            if (Player.IsDead || Player.IsHit || Player.IsInIntro) return false;
             if (_currentSkill is { IsUsing: true })
                 return false; //현재 스킬이 있고 사용중이라면 아직 캔슬 구현 안했으니 사용하지 마라.
 

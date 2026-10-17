@@ -19,13 +19,13 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
         protected override Status OnStart()
         {
-            if(Enemy.Value == null || Enemy.Value.Trigger == null || Enemy.Value.AgentRenderer == null)
+            if(Enemy.Value == null || Enemy.Value.Trigger == null || Enemy.Value.Renderer == null)
                 return Status.Failure;
 
             _isAnimationEnd = false;
             _trigger = Enemy.Value.Trigger;
             _trigger.OnAnimationEnd += HandleAnimationEnd;
-            _agentRenderer = Enemy.Value.AgentRenderer;
+            _agentRenderer = Enemy.Value.Renderer;
             return Status.Running;
         }
 

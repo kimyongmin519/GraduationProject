@@ -30,8 +30,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
             _skillModule = Enemy.Value.SkillModule;
             BossPhaseModule phases = Enemy.Value.GetModule<BossPhaseModule>();
-            if (phases != null && (!phases.IsSelectionCurrent(SkillNumber.Value)
-                || !phases.AllowsSkill(SkillNumber.Value)))
+            if (phases != null && !phases.AllowsSkill(SkillNumber.Value))
             {
                 _skillModule = null;
                 return Status.Failure;

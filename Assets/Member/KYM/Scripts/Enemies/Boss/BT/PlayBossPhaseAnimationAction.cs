@@ -21,7 +21,7 @@ namespace Member.KYM.Scripts.Enemies.Boss.BT
         protected override Status OnStart()
         {
             AbstractEnemy enemy = Enemy?.Value;
-            if (enemy == null || enemy.IsDead || enemy.AgentRenderer == null || AnimationType == null)
+            if (enemy == null || enemy.IsDead || enemy.Renderer == null || AnimationType == null)
                 return Status.Failure;
 
             BossPhaseModule phases = enemy.GetModule<BossPhaseModule>();
@@ -30,7 +30,7 @@ namespace Member.KYM.Scripts.Enemies.Boss.BT
 
             AnimParamSO clip = ResolveClip(phases?.CurrentPhase, AnimationType.Value, DefaultClip?.Value);
             if (clip == null) return Status.Failure;
-            enemy.AgentRenderer.PlayClip(clip.ParamHash, Position?.Value ?? 0f,
+            enemy.Renderer.PlayClip(clip.ParamHash, Position?.Value ?? 0f,
                 CrossDuration?.Value ?? 0.2f, Layer?.Value ?? 0);
             return Status.Success;
         }

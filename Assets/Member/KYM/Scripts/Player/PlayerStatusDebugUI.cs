@@ -1,3 +1,4 @@
+using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
@@ -15,6 +16,7 @@ namespace Member.KYM.Scripts.Player
 
         private Transform _sampledTarget;
         private HealthModule _health;
+        private StaminaModule _stamina;
         private Vector3 _previousPosition;
         private GUIStyle _labelStyle;
         private string _displayText = "플레이어 상태: 대기 중";
@@ -53,7 +55,9 @@ namespace Member.KYM.Scripts.Player
             if (!_hasSample || _sampledTarget != target)
             {
                 _sampledTarget = target;
-                _health = target.GetComponent<PlayerController>().Health;
+                PlayerController player = target.GetComponent<PlayerController>();
+                _health = player.Health;
+                _stamina = player.GetModule<StaminaModule>();
                 _previousPosition = currentPosition;
                 _hasSample = true;
                 HorizontalSpeed = 0f;
@@ -69,7 +73,11 @@ namespace Member.KYM.Scripts.Player
                 _previousPosition = currentPosition;
             }
 
+            string staminaText = _stamina != null
+                ? $"스태미나: {_stamina.CurrentStamina:0.##} / {_stamina.MaxStamina:0.##}"
+                : "스태미나: 모듈 없음";
             _displayText = $"체력: {_health.CurrentHealth:0.##} / {_health.MaxHealth:0.##}\n"
+                + $"{staminaText}\n"
                 + $"수평 속도: {HorizontalSpeed:F3} units/s\n전체 속도: {TotalSpeed:F3} units/s";
         }
 
@@ -82,7 +90,7 @@ namespace Member.KYM.Scripts.Player
             }
 
             _labelStyle.fontSize = fontSize;
-            GUI.Label(new Rect(screenOffset.x, screenOffset.y, 600f, fontSize * 4f),
+            GUI.Label(new Rect(screenOffset.x, screenOffset.y, 600f, fontSize * 5f),
                 _displayText, _labelStyle);
         }
     }

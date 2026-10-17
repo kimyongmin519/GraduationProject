@@ -1,5 +1,6 @@
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.FSM;
+using Member.KYM.Scripts.Player.FSM;
 using Member.KYM.Scripts.Player.FSM.Interface;
 using UnityEngine;
 
@@ -9,12 +10,14 @@ namespace Member.KYM.Scripts.Player
     {
         [field: SerializeField] public PlayerInputSO PlayerInput { get; private set; }
         [SerializeField] private StateListSO playerStates;
+        [SerializeField] private PlayerState initialState = PlayerState.IDLE;
         
         private StateMachine _stateMachine;
-        public bool IsRunning => _stateMachine?.CurrentState is FSM.PlayerRunState;
-        public bool IsHit => _stateMachine?.CurrentState is FSM.PlayerHitState;
-        public bool IsLocomotionState => _stateMachine?.CurrentState is FSM.PlayerIdleState
-            || _stateMachine?.CurrentState is FSM.PlayerWalkState;
+        public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
+        public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
+        public bool IsInIntro => _stateMachine?.CurrentState is PlayerDownState or PlayerWakeUpState;
+        public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
+            || _stateMachine?.CurrentState is PlayerWalkState;
 
         protected override void InitializeModules()
         {
@@ -43,27 +46,37 @@ namespace Member.KYM.Scripts.Player
             if (isPressed)
             {
                 if (hasMovementInput)
-                    ChangeState(FSM.PlayerState.RUN, 0.15f);
+                    ChangeState(PlayerState.RUN, 0.3f);
                 return;
             }
 
-            ChangeState(hasMovementInput ? FSM.PlayerState.WALK : FSM.PlayerState.IDLE, 0.15f);
+            ChangeState(hasMovementInput ? PlayerState.WALK : PlayerState.IDLE, 0.15f);
         }
 
         protected override void HandleHitEvent()
         {
-            ChangeState(FSM.PlayerState.HIT, 0.05f);
+            ChangeState(PlayerState.HIT, 0.05f);
         }
 
         protected override void HandleDeath()
         {
             base.HandleDeath();
-            ChangeState(FSM.PlayerState.DEATH, 0.1f);
+            ChangeState(PlayerState.DEATH, 0.1f);
         }
 
         private void Start()
         {
-            ChangeState(FSM.PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
+            ChangeState(initialState, transitionDuration: 0);
+        }
+
+        /// <summary>
+        /// 초반 튜토리얼 연출 전용
+        /// </summary>
+        [ContextMenu("WakeUp")]
+        public void WakeUp()
+        {
+            if (_stateMachine.CurrentState is PlayerDownState)
+                ChangeState(PlayerState.WAKE_UP, 0.1f);
         }
         
         
@@ -73,9 +86,9 @@ namespace Member.KYM.Scripts.Player
             _stateMachine.UpdateMachine();
         }
         
-        public void ChangeState(FSM.PlayerState newState, float transitionDuration)
+        public void ChangeState(PlayerState newState, float transitionDuration)
         {
-            if (IsDead && newState != FSM.PlayerState.DEATH) return;
+            if (IsDead && newState != PlayerState.DEATH) return;
             _stateMachine.ChangeState((int)newState, transitionDuration);
         }
     }

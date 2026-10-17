@@ -20,10 +20,10 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
         protected override Status OnStart()
         {
-            if (Enemy.Value == null || Enemy.Value.AgentRenderer == null || Clip.Value == null)
+            if (Enemy.Value == null || Enemy.Value.Renderer == null || Clip.Value == null)
                 return Status.Failure;
 
-            Enemy.Value.AgentRenderer.PlayClip(Clip.Value.ParamHash, Position.Value, CrossDuration.Value, Layer.Value);
+            Enemy.Value.Renderer.PlayClip(Clip.Value.ParamHash, Position.Value, CrossDuration.Value, Layer.Value);
             return Status.Success;
         }
     }

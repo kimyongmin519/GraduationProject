@@ -6,7 +6,11 @@ namespace Member.KYM.Scripts.Player.Combat
 {
     public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider
     {
-        [field:SerializeField] public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
+        [SerializeField] private WeaponDataSO handWeapon;
+        [SerializeField] private WeaponDataSO initWeapon;
+        [SerializeField] private Transform weaponRoot;
+        public WeaponDataSO CurrentWeaponData { get; private set; }
+        public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
 
         public event Action<WeaponType> OnWeaponChanged;
         public bool IsCombatLocked { get; private set; }
@@ -17,32 +21,45 @@ namespace Member.KYM.Scripts.Player.Combat
         public bool TryGetAttack(WeaponAttackType type, out WeaponAttackSelection selection)
         {
             selection = default;
-            if (CurrentEquipWeapon == null || CurrentEquipWeapon.WeaponData == null) return false;
-            WeaponDataSO data = CurrentEquipWeapon.WeaponData;
+            if (CurrentWeaponData == null) return false;
+
+            WeaponDataSO data = CurrentWeaponData;
             if (!data.TryGetAttack(type, out WeaponAttackDataSO attack)) return false;
-            selection = new WeaponAttackSelection(CurrentEquipWeapon, data.BaseDamage, attack);
+            selection = new WeaponAttackSelection(data, data.BaseDamage, attack);
             return true;
         }
 
-        public bool TryChangeWeapon(AbstractPlayerWeapon weapon)
+        public bool TryChangeWeapon(WeaponDataSO data)
         {
-            if (_owner == null || IsCombatLocked
-                || (_owner.GetModule<PlayerSkillModule>()?.IsUsingSkill ?? false)
-                || weapon == null || weapon.WeaponData == null) return false;
+            if (IsCombatLocked) return false;
+            data ??= handWeapon;
+
+            // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않는다.
+            AbstractPlayerWeapon weapon = null;
+            if (data.WeaponType != WeaponType.Hand)
+            {
+                weapon = Instantiate(data.WeaponPrefab, weaponRoot);
+                weapon.Initialize(data);
+            }
+
+            if (CurrentEquipWeapon != null)
+            {
+                CurrentEquipWeapon.gameObject.SetActive(false);
+                Destroy(CurrentEquipWeapon.gameObject);
+            }
+
+            CurrentWeaponData = data;
             CurrentEquipWeapon = weapon;
-            OnWeaponChanged?.Invoke(weapon.WeaponData.WeaponType);
+            if (weapon != null) weapon.gameObject.SetActive(true);
+            OnWeaponChanged?.Invoke(data.WeaponType);
             return true;
         }
 
         private void Start()
         {
-            ChangeWeapon();
+            TryChangeWeapon(initWeapon);
         }
 
-        public void ChangeWeapon()
-        {
-            if (CurrentEquipWeapon != null)
-                TryChangeWeapon(CurrentEquipWeapon);
-        }
+        public bool TryUnequipWeapon() => TryChangeWeapon(handWeapon);
     }
 }

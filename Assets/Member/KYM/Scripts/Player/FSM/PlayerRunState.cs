@@ -12,8 +12,9 @@ namespace Member.KYM.Scripts.Player.FSM
 
         protected override void HandleMovementChange(Vector2 movementKey)
         {
-            _controlMovement.SetMovementDirection(movementKey);
-            // 이동키를 놓아도 RUN을 유지한다. 종료는 달리기 입력 해제 이벤트가 처리
+            // 이동키를 놓으면 마지막 방향으로 계속 달리고, SPACE를 놓으면 종료한다.
+            if (movementKey.sqrMagnitude >= INPUT_DEADZONE * INPUT_DEADZONE)
+                _controlMovement.SetMovementDirection(movementKey);
         }
     }
 }

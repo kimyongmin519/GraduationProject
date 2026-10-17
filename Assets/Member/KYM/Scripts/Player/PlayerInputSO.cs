@@ -110,8 +110,10 @@ namespace Member.KYM.Scripts.Player
                 OnInteractKeyPressed?.Invoke();
         }
 
-        // 대화 중에는 상호작용 키 빼고 다 막는다.
-        public void SetPlayerControl(bool isOn)
+        // 대화는 상호작용을 남기고, 시작 연출은 모든 입력을 막을 수 있다.
+        public void SetPlayerControl(bool isOn) => SetPlayerControl(isOn, true);
+
+        public void SetPlayerControl(bool isOn, bool allowInteraction)
         {
             if (isOn)
             {
@@ -121,7 +123,8 @@ namespace Member.KYM.Scripts.Player
             {
                 _controls.Player.Disable();
                 SetSprintPressed(false);
-                _controls.Player.Interact.Enable();
+                if (allowInteraction)
+                    _controls.Player.Interact.Enable();
             }
         }
 

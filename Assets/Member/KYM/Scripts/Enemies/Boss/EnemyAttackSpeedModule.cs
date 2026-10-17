@@ -6,7 +6,6 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.Boss
 {
-    // Bind this float parameter as the speed multiplier of attack states in the Animator.
     public class EnemyAttackSpeedModule : MonoBehaviour, IModule, IAfterInitModule
     {
         [SerializeField] private StatSO attackSpeedStat;

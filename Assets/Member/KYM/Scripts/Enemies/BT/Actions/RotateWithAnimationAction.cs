@@ -23,13 +23,12 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
         protected override Status OnStart()
         {
-            if (Enemy?.Value == null || TargetGameObject?.Value == null || Enemy.Value.IsDead)
+            if (Enemy.Value == null || TargetGameObject.Value == null || Enemy.Value.IsDead)
                 return Status.Failure;
             _movement = Enemy.Value.NavMovement;
             _knockback = Enemy.Value.GetModule<IKnockbackable>();
             _renderer = Enemy.Value.GetModule<NavAgentRenderer>();
-            if (_movement == null || _renderer == null || !_renderer.isActiveAndEnabled
-                || !_renderer.HasTurnAnimations) return Status.Failure;
+            
             _startTime = Time.time;
             if (!_movement.BeginTurn(TargetGameObject.Value.transform, AngleTolerance.Value)) return Status.Failure;
             return _movement.IsTurning ? Status.Running : Status.Success;

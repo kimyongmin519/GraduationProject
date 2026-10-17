@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 
@@ -8,8 +7,8 @@ namespace Member.KYM.Scripts.CombatSystem
     [DisallowMultipleComponent]
     public class CombatZone : MonoBehaviour
     {
-        private readonly Dictionary<Collider, PlayerCombatModule> _occupants = new Dictionary<Collider, PlayerCombatModule>();
-        private readonly List<Collider> _invalidColliders = new List<Collider>();
+        private PlayerCombatModule _playerCombat; //감지된 플레이어의 전투 태세를 바꾸기 위함
+        private Collider _playerCollider;
         private BoxCollider _bounds;
 
         private void Awake()
@@ -18,8 +17,9 @@ namespace Member.KYM.Scripts.CombatSystem
             ConfigureTrigger();
         }
 
-        private void Reset() => ConfigureTrigger();
-
+        /// <summary>
+        /// 리지드바디와 콜라이더의 존재만 보장하기 때문에 값 자동 세팅
+        /// </summary>
         private void ConfigureTrigger()
         {
             GetComponent<BoxCollider>().isTrigger = true;
@@ -33,46 +33,46 @@ namespace Member.KYM.Scripts.CombatSystem
 
         private void Register(Collider other)
         {
-            if (!isActiveAndEnabled) return;
-            if (!_occupants.TryGetValue(other, out PlayerCombatModule combat))
+            if (!isActiveAndEnabled) return; //구역이 바활성화되면 좆깜
+
+            if (_playerCollider == null)
             {
                 PlayerController player = other.GetComponentInParent<PlayerController>();
                 if (player == null) return;
-                combat = player.GetModule<PlayerCombatModule>();
+                PlayerCombatModule combat = player.GetModule<PlayerCombatModule>(); //걍 가져와도 상관은 없는데 모듈 오너로부터 컴포넌트를 참조하는 방식을 따르기 위함
                 if (combat == null) return;
-                _occupants.Add(other, combat);
+                _playerCombat = combat;
+                _playerCollider = other;
             }
             // 비활성화 후 구역 내부에서 다시 활성화된 플레이어도 복구한다.
-            if (combat != null) combat.EnterZone(this);
+            if (other == _playerCollider) _playerCombat.EnterZone(this);
         }
 
-        private void OnTriggerExit(Collider other) => Unregister(other);
-
-        private void Unregister(Collider other)
+        private void OnTriggerExit(Collider other)
         {
-            if (!_occupants.TryGetValue(other, out PlayerCombatModule combat)) return;
-            _occupants.Remove(other);
-            if (combat != null && !_occupants.ContainsValue(combat))
-                combat.ExitZone(this);
+            if (other == _playerCollider) Unregister();
+        }
+
+        private void Unregister()
+        {
+            if (_playerCombat != null) _playerCombat.ExitZone(this);
+            _playerCombat = null;
+            _playerCollider = null;
+            
+            //컴뱃과 콜라이더를 재활용할 수도 있겠지만 사망했을 시에는 문제가 되기에 구독해제에서 비워준다.
         }
 
         private void FixedUpdate()
         {
-            _invalidColliders.Clear();
-            foreach (var entry in _occupants)
-            {
-                if (_bounds == null || !_bounds.enabled || entry.Key == null
-                    || !entry.Key.enabled || !entry.Key.gameObject.activeInHierarchy || entry.Value == null)
-                    _invalidColliders.Add(entry.Key);
-            }
-            foreach (Collider other in _invalidColliders) Unregister(other);
+            if (!_bounds.enabled || _playerCollider == null
+                || !_playerCollider.enabled || !_playerCollider.gameObject.activeInHierarchy
+                || _playerCombat == null)
+                Unregister();
         }
 
         private void OnDisable()
         {
-            foreach (PlayerCombatModule combat in _occupants.Values)
-                if (combat != null) combat.ExitZone(this);
-            _occupants.Clear();
+            Unregister();
         }
 
         private void OnDrawGizmos()

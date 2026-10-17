@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class DoorSwitch : Interactable
+    public class DoorSwitch : MonoBehaviour, IInteractable
     {
         public Transform door;
         public float height = 3f;
@@ -18,7 +18,7 @@ namespace Member.KDH._03.Scripts.Interaction
 
         public Ease ease;
 
-        public override void Interact()
+        public void Interact()
         {
             if (isOpen)
                 return;
@@ -27,14 +27,24 @@ namespace Member.KDH._03.Scripts.Interaction
             OpenDoor();
         }
 
+        public string GetInteractText()
+        {
+            return "문 열기";
+        }
+
+        public Transform GetTransform()
+        {
+            return transform;
+        }
+
         private void OpenDoor()
         {
             Vector3 start = door.position;
-            
+
             LMotion.Create(start.y, start.y + height, time)
                 .WithEase(ease)
                 .BindToPositionY(door);
-            
+
             LMotion.Shake.Create(start.x, shakePower, time)
                 .WithFrequency(shakeCount)
                 .WithDampingRatio(0f)

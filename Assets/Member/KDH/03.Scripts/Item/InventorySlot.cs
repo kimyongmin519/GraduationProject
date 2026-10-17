@@ -8,7 +8,7 @@ namespace Script.Item
     public class InventorySlot : MonoBehaviour
     {
         public Image icon;
-        public TMP_Text nameText;
+        //public TMP_Text nameText;
         public TMP_Text countText;
         public Button button;
 
@@ -19,9 +19,8 @@ namespace Script.Item
             currentData = data;
 
             icon.sprite = data.itemData.icon;
-            nameText.text = data.itemData.itemName;
+            //nameText.text = data.itemData.itemName;
             countText.text = "X" + data.count;
-
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(delegate { onClick(currentData); });
         }

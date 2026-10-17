@@ -3,6 +3,7 @@ using Member.KYM.Scripts.Agents.FSM;
 using Member.KYM.Scripts.Player.FSM;
 using Member.KYM.Scripts.Player.FSM.Interface;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -18,11 +19,13 @@ namespace Member.KYM.Scripts.Player
         public bool IsInIntro => _stateMachine?.CurrentState is PlayerDownState or PlayerWakeUpState;
         public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
             || _stateMachine?.CurrentState is PlayerWalkState;
+        public StaminaModule StaminaModule { get; private set; }
 
         protected override void InitializeModules()
         {
             base.InitializeModules();
             _stateMachine = new StateMachine(this, playerStates.states);
+            StaminaModule = GetModule<StaminaModule>();
         }
 
         protected override void AfterInitializeModules()

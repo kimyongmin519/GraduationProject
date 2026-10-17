@@ -21,6 +21,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [Tooltip("공격 종료 시점부터 이 시간 안에 누른 입력이면 다음 타격을 이어감.")]
         [SerializeField, Min(0f)] private float inputBufferDuration = 0.2f;
         
+        [Header("임시")]
+        [SerializeField] private float staminaAmount;
+        
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
         private AbstractDamageCaster _damageCaster;
@@ -29,6 +32,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private AttackStepData _step;
         private bool _previousManualMove;
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
+        private StaminaModule _staminaModule;
         
         public float _attackSpeed = 1f;
         public int ComboCounter { get; set; } = 0; //현재 카운터
@@ -50,12 +54,12 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             return NormalizedCooldown >= 1f && !IsUsing && _attackProvider != null
                 && _trigger != null && _damageCaster != null
                 && _attackProvider.TryGetAttack(WeaponAttackType.Normal, out var attack)
-                && attack.AttackData.IsValid;
+                && _player.StaminaModule.CanUseStamina(staminaAmount);
         }
 
         public override void UseSkill(GameObject target = null)
         {
-            if (!CanUseSkill(target)) return;
+            _player.StaminaModule.TryUseStamina(staminaAmount);
             
             _attackProvider.TryGetAttack(WeaponAttackType.Normal, out var attack);
             _currentAttack = attack;

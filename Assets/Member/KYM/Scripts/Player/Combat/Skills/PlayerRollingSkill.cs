@@ -10,10 +10,13 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
     {
         [SerializeField] private AnimParamSO rollingParam;
         //[SerializeField] private AssetNameSO rollingVfx;
-
+        
         [Header("무적 판정")]
         [SerializeField] private bool useInvincible = true;
         [SerializeField] private float invincibilityDuration;
+        
+        [Header("임시")]
+        [SerializeField] private float staminaAmount;
 
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
@@ -32,11 +35,14 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         public override bool CanUseSkill(GameObject target = null)
         {
-            return NormalizedCooldown >= 1f && !IsUsing;
+            return NormalizedCooldown >= 1f && !IsUsing
+                && _player.StaminaModule.CanUseStamina(staminaAmount);
         }
 
         public override void UseSkill(GameObject target = null)
         {
+            if (!CanUseSkill(target) || !_player.StaminaModule.TryUseStamina(staminaAmount)) return;
+
             base.UseSkill(target);
             /*if (rollingVfx != null)
             {

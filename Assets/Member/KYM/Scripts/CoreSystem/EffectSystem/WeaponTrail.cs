@@ -55,14 +55,24 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             trailMeshFilter.sharedMesh = _trailMesh;
             
             trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
-            agentTrigger = _owner.GetModule<AgentTrigger>();
             Debug.Assert(trailTrigger != null, "WeaponTrail은 trailTrigger가 필요합니다!");
+            agentTrigger = _owner.GetModule<AgentTrigger>();
             _skillModule = _owner.GetModule<ISkillModule>();
             Debug.Assert(_skillModule != null, "WeaponTrail은 ISkillModule이 필요합니다!");
+            
+            trailTrigger.OnTrailStart += StartTrail;
+            trailTrigger.OnTrailEnd += StopTrail;
+            agentTrigger.OnAnimationEnd += StopTrail;
+            _skillModule.OnCurrentSkillEnd += StopTrail;
         }
 
         private void OnDestroy()
         {
+            trailTrigger.OnTrailStart -= StartTrail;
+            trailTrigger.OnTrailEnd -= StopTrail;
+            agentTrigger.OnAnimationEnd -= StopTrail;
+            _skillModule.OnCurrentSkillEnd -= StopTrail;
+            
             Destroy(_trailMesh);
         }
 
@@ -70,24 +80,6 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         {
             SetMeshInformation();
             RebuildMesh();
-        }
-
-        private void OnEnable()
-        {
-            trailTrigger.OnTrailStart += StartTrail;
-            trailTrigger.OnTrailEnd += StopTrail;
-            agentTrigger.OnAnimationEnd += StopTrail;
-            _skillModule.OnCurrentSkillEnd += StopTrail;
-        }
-
-        private void OnDisable()
-        {
-            trailTrigger.OnTrailStart -= StartTrail;
-            trailTrigger.OnTrailEnd -= StopTrail;
-            agentTrigger.OnAnimationEnd -= StopTrail;
-            _skillModule.OnCurrentSkillEnd -= StopTrail;
-
-            StopTrail();
         }
         
         public void StartTrail()

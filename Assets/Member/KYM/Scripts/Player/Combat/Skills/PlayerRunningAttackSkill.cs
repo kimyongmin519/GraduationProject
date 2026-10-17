@@ -17,6 +17,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private bool _previousManualMove;
         private bool _previousRootMotion;
         private bool _hasDealtDamage;
+        
+        [Header("임시")]
+        [SerializeField] private float staminaAmount;
 
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -35,12 +38,12 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             return !IsUsing && NormalizedCooldown >= 1f && _attackProvider != null
                 && _trigger != null && _damageCaster != null
                 && _attackProvider.TryGetAttack(WeaponAttackType.Running, out var attack)
-                && attack.AttackData.IsValid && attack.AttackData.AttackSteps.Length == 1;
+                && _player.StaminaModule.CanUseStamina(staminaAmount);
         }
 
         public override void UseSkill(GameObject target = null)
         {
-            if (!CanUseSkill(target)) return;
+            if (!CanUseSkill(target) || !_player.StaminaModule.TryUseStamina(staminaAmount)) return;
             _attackProvider.TryGetAttack(WeaponAttackType.Running, out _attack);
             _step = _attack.AttackData.AttackSteps[0];
             base.UseSkill(target);
@@ -55,6 +58,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnAnimationEnd += StopSkill;
             _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
+            
         }
 
         private void HandleDamageCast()

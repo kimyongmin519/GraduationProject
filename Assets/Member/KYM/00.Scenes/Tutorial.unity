@@ -1867,6 +1867,18 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 118280247998615305, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: staminaAmount
+      value: 35
+      objectReference: {fileID: 0}
+    - target: {fileID: 1106872535671451170, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: staminaAmount
+      value: 20
+      objectReference: {fileID: 0}
+    - target: {fileID: 1825638517168238708, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: handWeapon
+      value: 
+      objectReference: {fileID: 11400000, guid: 69c220cf43076ce4da6d057157ea688a, type: 2}
     - target: {fileID: 1825638517168238708, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: initWeapon
       value: 
@@ -1919,16 +1931,44 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 6942266527447037841, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: staminaAmount
+      value: 25
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4409618850862975614, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 347714663}
   m_SourcePrefab: {fileID: 100100000, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
 --- !u!4 &347714661 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6526784209571576603, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
   m_PrefabInstance: {fileID: 347714660}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &347714662 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4409618850862975614, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+  m_PrefabInstance: {fileID: 347714660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &347714663
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 347714662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e4c70b02917c4228af53e457c27428e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Agents.StaminaModule
+  maxStamina: 100
+  staminaRegainAmount: 1
+  staminaRegainInterval: 0.01
+  staminaRegainDelay: 1.5
 --- !u!1001 &355685734
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9200,10 +9240,6 @@ PrefabInstance:
     - target: {fileID: 9087523030774801319, guid: beb99d10d439eae4fba4cd4dea45b330, type: 3}
       propertyPath: m_Name
       value: DoorkeeperBoss
-      objectReference: {fileID: 0}
-    - target: {fileID: 9087523030774801319, guid: beb99d10d439eae4fba4cd4dea45b330, type: 3}
-      propertyPath: m_IsActive
-      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

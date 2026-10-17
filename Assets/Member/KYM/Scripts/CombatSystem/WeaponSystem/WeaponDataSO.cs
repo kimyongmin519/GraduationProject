@@ -1,4 +1,6 @@
 ﻿using System;
+using Member.KYM.Scripts.Player.Combat;
+using Script.Item;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
@@ -11,13 +13,12 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     }
     
     [CreateAssetMenu(fileName = "Weapon data", menuName = "KymSO/Combat/Weapon data", order = 30)]
-    public class WeaponDataSO : ScriptableObject
+    public class WeaponDataSO : EquipmentItemDataSO
     {
         [field:SerializeField] public WeaponType WeaponType { get; private set; }
-        [field: SerializeField] public string WeaponName { get; private set; }
         [field: SerializeField, Min(0f)] public float BaseDamage { get; private set; } = 5f;
-        
         [field:SerializeField] public WeaponAttackEntry[] Attacks { get; private set; }
+        [field: SerializeField] public AbstractPlayerWeapon WeaponPrefab { get; private set; }
 
         public bool TryGetAttack(WeaponAttackType type, out WeaponAttackDataSO attackData)
         {

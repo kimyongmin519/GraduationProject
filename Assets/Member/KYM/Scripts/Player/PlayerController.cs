@@ -10,10 +10,12 @@ namespace Member.KYM.Scripts.Player
     {
         [field: SerializeField] public PlayerInputSO PlayerInput { get; private set; }
         [SerializeField] private StateListSO playerStates;
+        [SerializeField] private PlayerState initialState = PlayerState.IDLE;
         
         private StateMachine _stateMachine;
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
         public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
+        public bool IsInIntro => _stateMachine?.CurrentState is PlayerDownState or PlayerWakeUpState;
         public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
             || _stateMachine?.CurrentState is PlayerWalkState;
 
@@ -64,7 +66,17 @@ namespace Member.KYM.Scripts.Player
 
         private void Start()
         {
-            ChangeState(PlayerState.IDLE, transitionDuration: 0); //즉시 IDLE로 변경한다.
+            ChangeState(initialState, transitionDuration: 0);
+        }
+
+        /// <summary>
+        /// 초반 튜토리얼 연출 전용
+        /// </summary>
+        [ContextMenu("WakeUp")]
+        public void WakeUp()
+        {
+            if (_stateMachine.CurrentState is PlayerDownState)
+                ChangeState(PlayerState.WAKE_UP, 0.1f);
         }
         
         

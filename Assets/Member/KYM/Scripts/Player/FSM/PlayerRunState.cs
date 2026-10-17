@@ -5,21 +5,28 @@ namespace Member.KYM.Scripts.Player.FSM
 {
     public class PlayerRunState : PlayerWalkState
     {
-        private readonly float _staminaCostPerSecond = 10f;
+        private readonly float _staminaCostPerSecond = 5f;
+        private StaminaModule _staminaModule;
 
         public PlayerRunState(Agent agent, int stateClipHash) : base(agent, stateClipHash)
         {
             
         }
 
+        public override void Enter(float transitionDuration, int layerIndex = 0)
+        {
+            base.Enter(transitionDuration, layerIndex);
+            
+            _staminaModule = _agent.GetModule<StaminaModule>();
+        }
+
         public override void Update()
         {
             base.Update();
-
-            StaminaModule stamina = _player.StaminaModule;
+            
             float cost = _staminaCostPerSecond * Time.deltaTime;
-            stamina.TryUseStamina(Mathf.Min(cost, stamina.CurrentStamina));
-            if (stamina.CurrentStamina > 0f) return;
+            _staminaModule.TryUseStamina(Mathf.Min(cost, _staminaModule.CurrentStamina));
+            if (_staminaModule.CurrentStamina > 0f) return;
 
             bool hasMovementInput = _player.PlayerInput.Movement.sqrMagnitude
                 >= INPUT_DEADZONE * INPUT_DEADZONE;

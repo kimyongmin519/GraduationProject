@@ -58,7 +58,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         public override void UseSkill(GameObject target = null)
         {
-            _player.StaminaModule.TryUseStamina(staminaAmount);
+            if (!CanUseSkill(target) || !_player.StaminaModule.TryUseStamina(staminaAmount)) return;
             
             _attackProvider.TryGetAttack(WeaponAttackType.Normal, out var attack);
             _currentAttack = attack;
@@ -131,7 +131,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             bool hasNextStep = ComboCounter + 1 < _currentAttack.AttackData.AttackSteps.Length;
             _bufferedAttackTime = float.NegativeInfinity;
 
-            if (hasBufferedAttack && hasNextStep)
+            if (hasBufferedAttack && hasNextStep && _player.StaminaModule.TryUseStamina(staminaAmount))
             {
                 ComboCounter++;
                 PlayCurrentStep();

@@ -51,7 +51,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _movement.SetMovementVelocity(Vector3.zero);
             _renderer.UseRootMotion = true;
 
-            // 달리던 방향을 유지하고 애니메이션의 이동량으로 전진한다.
+            // 공격 시작 시 마우스 방향을 바라보고 애니메이션의 이동량으로 전진한다.
+            Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
+            _movement.RotateTo(direction);
             _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;

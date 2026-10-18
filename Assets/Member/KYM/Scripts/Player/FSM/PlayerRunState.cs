@@ -27,9 +27,9 @@ namespace Member.KYM.Scripts.Player.FSM
             float cost = _staminaCostPerSecond * Time.deltaTime;
             _staminaModule.TryUseStamina(Mathf.Min(cost, _staminaModule.CurrentStamina));
             if (_staminaModule.CurrentStamina > 0f) return;
-
-            bool hasMovementInput = _player.PlayerInput.Movement.sqrMagnitude
-                >= INPUT_DEADZONE * INPUT_DEADZONE;
+            
+            bool hasMovementInput = (_player.PlayerInput.Movement.sqrMagnitude >= INPUT_DEADZONE * INPUT_DEADZONE)
+                                    && !_player.PlayerInput.IsSprintPressed;
             _player.ChangeState(hasMovementInput ? PlayerState.WALK : PlayerState.IDLE, 0.15f);
         }
 

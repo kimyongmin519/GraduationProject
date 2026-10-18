@@ -19,7 +19,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
-        private AbstractDamageCaster _damageCaster;
+        private OverlapDamageCaster _damageCaster;
         private IStatModule _statModule;
 
         public override void InitializeSkill(ISkillModule skillModule)
@@ -27,7 +27,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             base.InitializeSkill(skillModule);
             _trigger = _ownerEnemy.GetModule<AgentTrigger>();
             Debug.Assert(_trigger != null, $"애니메이션 트리거가 있어야 근접 공격 스킬이 정상적으로 작동합니다. {gameObject}");
-            _damageCaster = GetComponentInChildren<AbstractDamageCaster>();
+            _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             Debug.Assert(_damageCaster != null, "CommonEnemyMeleeSkill은 데미지 캐스터를 필요로 합니다!");
             _statModule = _ownerEnemy.GetModule<IStatModule>();
             Debug.Assert(_statModule != null, "CommonEnemyMeleeSkill은 스탯 모듈을 필요로 합니다!");
@@ -55,35 +55,71 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         public override void UseSkill(GameObject target = null)
         {
             base.UseSkill(target);
-            _trigger.OnAnimationEnd += StopSkill;
+            _damageCaster.EndDamageCast();
+            _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _trigger.OnFacingLocked += StopRotate;
+            _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCast += HandleDamageCast;
+            _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             
-            _smoothRotate.BeginSmoothRotate(target.transform, rotateSpeed, 999); //어차피 이벤트로 회전이 멈추기 때문에 걍 999
+            if (isRotationAttack)
+                _smoothRotate.BeginSmoothRotate(target.transform, rotateSpeed, 999); //어차피 이벤트로 회전이 멈추기 때문에 걍 999
             
             _renderer.PlayClip(attackAnimParam.ParamHash, 0, crossFadeDuration);
         }
 
+        private bool IsAttackAnimation(AnimationEvent animationEvent)
+        {
+            AnimatorStateInfo state = animationEvent.animatorStateInfo;
+            return state.shortNameHash == attackAnimParam.ParamHash
+                || state.fullPathHash == attackAnimParam.ParamHash;
+        }
+
         private void HandleDamageCast()
         {
-            DamageData damage = _statModule.CalculateDamage(SkillData);
+            if (!IsUsing) return;
+            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
+                _statModule.CalculateDamage(SkillData));
+        }
 
-            _damageCaster.CastDamage(_damageCaster.transform.position,
-                _ownerEnemy.transform.forward, damage);
+        private void HandleDamageCastStart(AnimationEvent animationEvent)
+        {
+            if (!IsUsing || !IsAttackAnimation(animationEvent)) return;
+            _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
+        }
+
+        private void HandleDamageCastEnd(AnimationEvent animationEvent)
+        {
+            if (IsUsing && IsAttackAnimation(animationEvent)) _damageCaster.EndDamageCast();
+        }
+
+        private void HandleAnimationEnd(AnimationEvent animationEvent)
+        {
+            if (IsUsing && IsAttackAnimation(animationEvent)) StopSkill();
         }
 
         private void StopRotate()
         {
             _trigger.OnFacingLocked -= StopRotate;
-            _smoothRotate.CancelSmoothRotate();
+            if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
         }
 
         public override void StopSkill()
         {
-            base.StopSkill();
-            _trigger.OnAnimationEnd -= StopSkill;
+            if (!IsUsing) return;
+            _damageCaster.EndDamageCast();
+            _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnFacingLocked -= StopRotate;
+            _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCast -= HandleDamageCast;
+            _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
+            if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
+            base.StopSkill();
+        }
+
+        private void OnDisable()
+        {
+            if (IsUsing) StopSkill();
         }
     }
 }

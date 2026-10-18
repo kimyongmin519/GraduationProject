@@ -1,4 +1,4 @@
-using System;
+using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using UnityEngine;
 
@@ -14,8 +14,35 @@ namespace Member.KYM.Scripts.CombatSystem
         [SerializeField] private bool isDebug;
         
         [Header("오버랩 캐스터 전용")]
-        [SerializeField] protected int maxHitCount;
+        [SerializeField, Min(1)] protected int maxHitCount = 16;
         private Collider[] _hitResults;
+        private readonly HashSet<IDamageable> _hitTargets = new();
+        private readonly HashSet<IDamageable> _instantHitTargets = new();
+        private bool _isDamageWindowActive;
+        private DamageData _windowDamage;
+
+        public void BeginDamageCast(DamageData damage)
+        {
+            if (_isDamageWindowActive) return;
+            _hitTargets.Clear();
+            _windowDamage = damage;
+            _isDamageWindowActive = true;
+            CastOverlap(transform.position, transform.rotation, _windowDamage, true);
+        }
+
+        public void EndDamageCast()
+        {
+            _isDamageWindowActive = false;
+            _hitTargets.Clear();
+        }
+
+        private void LateUpdate()
+        {
+            if (_isDamageWindowActive)
+                CastOverlap(transform.position, transform.rotation, _windowDamage, true);
+        }
+
+        private void OnDisable() => EndDamageCast();
 
         public void SetRadius(float r) => radius = r;
         public void SetBoxSize(Vector2 size) => boxSize = size;
@@ -33,6 +60,13 @@ namespace Member.KYM.Scripts.CombatSystem
 
         public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
         {
+            _instantHitTargets.Clear();
+            return CastOverlap(position, transform.rotation, damageData, false);
+        }
+
+        private bool CastOverlap(Vector3 position, Quaternion rotation, DamageData damageData, bool isWindow)
+        {
+            HashSet<IDamageable> hitTargets = isWindow ? _hitTargets : _instantHitTargets;
             int hitCount = 0;
 
             switch (castType)
@@ -45,17 +79,19 @@ namespace Member.KYM.Scripts.CombatSystem
                 case CastType.Box:
                 {
                     hitCount = Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults
-                        , CasterOwner.transform.rotation, whatIsEnemy);
+                        , rotation, whatIsEnemy);
                     break;
                 }
             };
             
-            // 이번 판정에서 검출한 결과만 처리한다.
+            // 이번 판정에서 검출한 결과만 처리
             for (int i = 0; i < hitCount; i++)
             {
-                if (_hitResults[i].TryGetComponent(out IDamageable damageable))
+                // 피해 처리 중 공격이 취소되면 나머지 대상은 검사안함
+                if (isWindow && !_isDamageWindowActive) break;
+                IDamageable damageable = _hitResults[i].GetComponentInParent<IDamageable>();
+                if (damageable != null && hitTargets.Add(damageable))
                 {
-                    Collider hit = _hitResults[i];
                     LastHitCritical = damageData.IsCritical;
                     LastHitPosition = Vector3.zero;
                     LastHitNormal = Vector3.zero;
@@ -81,10 +117,7 @@ namespace Member.KYM.Scripts.CombatSystem
                 Gizmos.DrawWireSphere(transform.position, radius);
             else if (castType == CastType.Box)
             {
-                // 편집 모드에서는 InitCaster 전이므로 부모에서 오너를 찾는다.
-                ModuleOwner owner = CasterOwner != null ? CasterOwner : GetComponentInParent<ModuleOwner>();
-                Quaternion rotation = owner != null ? owner.transform.rotation : transform.rotation;
-                Gizmos.matrix = Matrix4x4.TRS(transform.position, rotation, Vector3.one);
+                Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
                 Gizmos.DrawWireCube(Vector3.zero, boxSize);
             }
             Gizmos.matrix = matrix;

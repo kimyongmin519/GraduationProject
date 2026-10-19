@@ -6,6 +6,7 @@ using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Vector3 = UnityEngine.Vector3;
 
 namespace Member.KYM.Scripts.CoreSystem.EffectSystem
@@ -26,6 +27,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
         [Header("메시 관련")]
         [SerializeField] private MeshFilter trailMeshFilter;
+        [SerializeField] private float sampleAddInterval;
+        private double _lastSampleAddTime;
 
         private readonly List<TrailSample> _samples = new();
         private Mesh _trailMesh;
@@ -64,6 +67,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             trailTrigger.OnTrailEnd += StopTrail;
             agentTrigger.OnAnimationEnd += StopTrail;
             _skillModule.OnCurrentSkillEnd += StopTrail;
+
+            _lastSampleAddTime = Time.time;
         }
 
         private void OnDestroy()
@@ -78,8 +83,13 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
         private void LateUpdate()
         {
-            SetMeshInformation();
-            RebuildMesh();
+            if (_lastSampleAddTime + sampleAddInterval < Time.time)
+            {
+                SetMeshInformation();
+                RebuildMesh();
+                
+                _lastSampleAddTime = Time.time;
+            }
         }
         
         public void StartTrail()

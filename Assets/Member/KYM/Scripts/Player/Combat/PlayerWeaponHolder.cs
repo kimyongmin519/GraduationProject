@@ -39,6 +39,7 @@ namespace Member.KYM.Scripts.Player.Combat
             if (data.WeaponType != WeaponType.Hand)
             {
                 weapon = Instantiate(data.WeaponPrefab, weaponRoot);
+                weapon.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
                 weapon.Initialize(data);
             }
 

@@ -13,10 +13,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private AttackStepData _step;
 
         private AgentTrigger _trigger;
-        private AbstractDamageCaster _damageCaster;
+        private OverlapDamageCaster _damageCaster;
         private bool _previousManualMove;
         private bool _previousRootMotion;
-        private bool _hasDealtDamage;
         
         [Header("임시")]
         [SerializeField] private float staminaAmount;
@@ -26,11 +25,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             base.InitializeSkill(skillModule);
             _attackProvider = _player.GetModule<IWeaponAttackProvider>();
             _trigger = _player.GetModule<AgentTrigger>();
-            _damageCaster = GetComponentInChildren<AbstractDamageCaster>();
+            _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
+            _damageCaster.InitCaster(_player);
             Debug.Assert(_trigger != null, "달리기 공격은 AgentTrigger가 필요합니다.");
-            Debug.Assert(_damageCaster != null, "달리기 공격은 DamageCaster가 필요합니다.");
-            if (_damageCaster != null)
-                _damageCaster.InitCaster(skillModule.Owner);
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -46,34 +43,62 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (!CanUseSkill(target) || !_player.StaminaModule.TryUseStamina(staminaAmount)) return;
             _attackProvider.TryGetAttack(WeaponAttackType.Running, out _attack);
             _step = _attack.AttackData.AttackSteps[0];
+            _damageCaster.EndDamageCast();
             base.UseSkill(target);
             _previousManualMove = _movement.CanManualMove;
             _previousRootMotion = _renderer.UseRootMotion;
-            _hasDealtDamage = false;
             _movement.CanManualMove = false;
             _movement.SetMovementVelocity(Vector3.zero);
             _renderer.UseRootMotion = true;
 
-            // 달리던 방향을 유지하고 애니메이션의 이동량으로 전진한다.
+            // 공격 시작 시 마우스 방향을 바라보고 애니메이션의 이동량으로 전진한다.
+            Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
+            _movement.RotateTo(direction);
+            _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCast += HandleDamageCast;
-            _trigger.OnAnimationEnd += StopSkill;
+            _trigger.OnDamageCastEnd += HandleDamageCastEnd;
+            _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
             
         }
 
+        private bool IsCurrentStep(AnimationEvent animationEvent)
+        {
+            AnimatorStateInfo state = animationEvent.animatorStateInfo;
+            return state.shortNameHash == _step.animationParam.ParamHash
+                || state.fullPathHash == _step.animationParam.ParamHash;
+        }
+
         private void HandleDamageCast()
         {
-            if (!IsUsing || _hasDealtDamage) return;
-            _hasDealtDamage = true;
-            _damageCaster.CastDamage(_damageCaster.transform.position,
-                _player.transform.forward, _attack.CreateDamage(_step, _player, _player.transform.forward));
+            if (!IsUsing) return;
+            _damageCaster.CastDamage(_damageCaster.transform.position, _player.transform.forward,
+                _attack.CreateDamage(_step, _player, _player.transform.forward));
+        }
+
+        private void HandleDamageCastStart(AnimationEvent animationEvent)
+        {
+            _damageCaster.BeginDamageCast(_attack.CreateDamage(_step, _player, _player.transform.forward));
+        }
+
+        private void HandleDamageCastEnd(AnimationEvent animationEvent)
+        {
+            _damageCaster.EndDamageCast();
+        }
+
+        private void HandleAnimationEnd(AnimationEvent animationEvent)
+        {
+            if (IsCurrentStep(animationEvent)) StopSkill();
         }
 
         public override void StopSkill()
         {
             if (!IsUsing) return;
+            _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCast -= HandleDamageCast;
-            _trigger.OnAnimationEnd -= StopSkill;
+            _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
+            _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
+            _damageCaster.EndDamageCast();
             _movement.CanManualMove = _previousManualMove;
             _renderer.UseRootMotion = _previousRootMotion;
             base.StopSkill();

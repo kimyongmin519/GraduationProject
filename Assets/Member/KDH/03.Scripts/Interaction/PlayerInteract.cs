@@ -1,14 +1,24 @@
+using System;
 using Member.KDH._03.Scripts.NpcTalk;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
+    [RequireComponent(typeof(PlayerController))]
     public class PlayerInteract : MonoBehaviour
     {
-        public PlayerInputSO playerInput;
-        public LayerMask interactLayer;
-        public float interactRange = 2.5f;
+        // 대상이 바뀌면 UI한테 알려줌 (UI가 플레이어를 직접 몰라도 됨)
+        public static event Action<IInteractable> OnTargetChanged;
+
+        private PlayerInputSO playerInput;
+        private IInteractable current;
+
+        private void Awake()
+        {
+            // 인스펙터에 안 넣어도 플레이어가 쓰는 입력을 그대로 가져옴
+            playerInput = GetComponent<PlayerController>().PlayerInput;
+        }
 
         private void OnEnable()
         {
@@ -22,42 +32,32 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void Interact()
         {
-            if (TalkManager.Instance.IsTalking)
+            if (TalkManager.IsTalking)
                 return;
 
-            IInteractable interactable = GetInteractableObject();
-            if (interactable != null)
-                interactable.Interact();
+            if (current != null)
+                current.Interact();
+        }
+
+        public void SetInteractable(IInteractable interactable)
+        {
+            current = interactable;
+            OnTargetChanged?.Invoke(current);
+        }
+
+        public void ClearInteractable(IInteractable interactable)
+        {
+            // 이미 다른 물건으로 바뀌었으면 지우면 안 됨
+            if (current != interactable)
+                return;
+
+            current = null;
+            OnTargetChanged?.Invoke(null);
         }
 
         public IInteractable GetInteractableObject()
         {
-            Collider[] colliders = Physics.OverlapSphere(transform.position, interactRange, interactLayer);
-
-            IInteractable cloase = null;
-            foreach (Collider col in colliders)
-            {
-                if (col.TryGetComponent(out IInteractable interactable))
-                {
-                    if (cloase == null)
-                    {
-                        cloase = interactable;
-                    }
-                    else if (Vector3.Distance(transform.position, interactable.GetTransform().position) <
-                             Vector3.Distance(transform.position, cloase.GetTransform().position))
-                    {
-                        cloase = interactable;
-                    }
-                }
-            }
-
-            return cloase;
-        }
-
-        private void OnDrawGizmosSelected()
-        {
-            Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(transform.position, interactRange);
+            return current;
         }
     }
 }

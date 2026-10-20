@@ -50,28 +50,11 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             _trailMesh.MarkDynamic();
             
             trailMeshFilter.sharedMesh = _trailMesh;
-            
-            /*trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
-            Debug.Assert(trailTrigger != null, "WeaponTrail은 trailTrigger가 필요합니다!");
-            agentTrigger = _owner.GetModule<AgentTrigger>();
-            _skillModule = _owner.GetModule<ISkillModule>();
-            Debug.Assert(_skillModule != null, "WeaponTrail은 ISkillModule이 필요합니다!");
-            
-            trailTrigger.OnTrailStart += StartTrail;
-            trailTrigger.OnTrailEnd += StopTrail;
-            agentTrigger.OnAnimationEnd += StopTrail;
-            _skillModule.OnCurrentSkillEnd += StopTrail;*/
-
             _lastSampleAddTime = Time.time;
         }
 
         private void OnDestroy()
         {
-            /*trailTrigger.OnTrailStart -= StartTrail;
-            trailTrigger.OnTrailEnd -= StopTrail;
-            agentTrigger.OnAnimationEnd -= StopTrail;
-            _skillModule.OnCurrentSkillEnd -= StopTrail;*/
-            
             Destroy(_trailMesh);
         }
 

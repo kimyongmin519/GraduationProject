@@ -11,7 +11,7 @@ using Vector3 = UnityEngine.Vector3;
 
 namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 {
-    public class WeaponTrail : MonoBehaviour, IModule, IAfterInitModule //최적화를 위해 나중에 수정해야함
+    public class WeaponTrail : MonoBehaviour
     {
         private struct TrailSample
         {
@@ -38,18 +38,12 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
         private bool _isEmitting = false;
         
-        //모듈 관련
         private ModuleOwner _owner;
         private AnimationTrailTrigger trailTrigger;
         private AgentTrigger agentTrigger;
         private ISkillModule _skillModule;
-
-        public void Initialize(ModuleOwner owner)
-        {
-            _owner = owner;   
-        }
         
-        public void AfterInit()
+        public void Awake()
         {
             _trailMesh = new Mesh();
             _trailMesh.name = "Weapon Trail";
@@ -57,7 +51,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             
             trailMeshFilter.sharedMesh = _trailMesh;
             
-            trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
+            /*trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
             Debug.Assert(trailTrigger != null, "WeaponTrail은 trailTrigger가 필요합니다!");
             agentTrigger = _owner.GetModule<AgentTrigger>();
             _skillModule = _owner.GetModule<ISkillModule>();
@@ -66,17 +60,17 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             trailTrigger.OnTrailStart += StartTrail;
             trailTrigger.OnTrailEnd += StopTrail;
             agentTrigger.OnAnimationEnd += StopTrail;
-            _skillModule.OnCurrentSkillEnd += StopTrail;
+            _skillModule.OnCurrentSkillEnd += StopTrail;*/
 
             _lastSampleAddTime = Time.time;
         }
 
         private void OnDestroy()
         {
-            trailTrigger.OnTrailStart -= StartTrail;
+            /*trailTrigger.OnTrailStart -= StartTrail;
             trailTrigger.OnTrailEnd -= StopTrail;
             agentTrigger.OnAnimationEnd -= StopTrail;
-            _skillModule.OnCurrentSkillEnd -= StopTrail;
+            _skillModule.OnCurrentSkillEnd -= StopTrail;*/
             
             Destroy(_trailMesh);
         }

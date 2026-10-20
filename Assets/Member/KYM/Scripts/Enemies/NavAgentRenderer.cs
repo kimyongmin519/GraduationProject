@@ -88,6 +88,7 @@ namespace Member.KYM.Scripts.Enemies
 
             _moveSpeedMultiplier = _statModule.SubscribeStat(
                 moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange, moveSpeedStat.BaseValue) * 0.1f;
+            
             Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);
         }
 

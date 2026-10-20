@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 976897671126118078}
   - component: {fileID: 5399533214552242228}
   - component: {fileID: 4513485436076426083}
+  - component: {fileID: 9129214023436839755}
+  - component: {fileID: 6857430393095472630}
   m_Layer: 6
   m_Name: EnemyHitFeedback
   m_TagString: Untagged
@@ -46,7 +48,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.Feedback.HitTiltFeedback
   target: {fileID: 0}
-  tiltAngle: 10
+  tiltAngle: 15
   tiltDuration: 0.05
   recoveryDuration: 0.15
 --- !u!114 &4513485436076426083
@@ -62,5 +64,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CombatSystem.Feedback.BlinkFeedback
   targetRenderer: {fileID: 0}
-  blinkDuration: 0.5
+  blinkDuration: 0.2
   blinkIntensity: 1
+--- !u!114 &9129214023436839755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3300382627512414802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8cb0acfe2a644a988756035389802e72, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Core_assembly::GGMLib.CoreLibrary.FeedbackPlayer
+--- !u!114 &6857430393095472630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3300382627512414802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b1a7c0c0c809b840a17044b1c77d818, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.Feedback.HitScaleFeedback
+  target: {fileID: 0}
+  scaleMultiplier: 1.2
+  scaleDuration: 0.05
+  recoveryDuration: 0.15

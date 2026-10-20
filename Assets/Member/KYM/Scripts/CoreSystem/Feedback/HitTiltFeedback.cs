@@ -35,7 +35,7 @@ namespace Member.KYM.Scripts.CoreSystem.Feedback
             Vector3 localAxis = target.parent.InverseTransformDirection(rotationAxis);
             Quaternion tiltRotation = Quaternion.AngleAxis(tiltAngle, localAxis) * _originalRotation;
 
-            // 비주얼의 로컬 회전만 변경하며 연속 피격 시 각도를 누적하지 않는다.
+            // 비주얼의 로컬 회전만 변경하며 연속 피격 시 각도를 누적하지 않기위함.
             _tiltSequence = DOTween.Sequence();
             _tiltSequence.Append(target.DOLocalRotateQuaternion(tiltRotation, tiltDuration).SetEase(Ease.OutQuad));
             _tiltSequence.Append(target.DOLocalRotateQuaternion(_originalRotation, recoveryDuration).SetEase(Ease.OutSine));

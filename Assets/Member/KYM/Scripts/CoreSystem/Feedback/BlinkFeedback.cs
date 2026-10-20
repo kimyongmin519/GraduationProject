@@ -32,6 +32,11 @@ namespace Member.KYM.Scripts.CombatSystem.Feedback
             SetBlinkIntensity(0);
         }
 
+        private void OnDisable()
+        {
+            StopFeedback();
+        }
+
         private IEnumerator BlinkCoroutine()
         {
             SetBlinkIntensity(blinkIntensity);

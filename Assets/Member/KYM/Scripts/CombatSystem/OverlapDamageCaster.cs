@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Utill;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
@@ -92,12 +93,20 @@ namespace Member.KYM.Scripts.CombatSystem
                 IDamageable damageable = _hitResults[i].GetComponentInParent<IDamageable>();
                 if (damageable != null && hitTargets.Add(damageable))
                 {
+                    Collider hitCollider = _hitResults[i];
+                    Vector3 hitPoint = hitCollider.ClosestPoint(position);
+                    // HitNormal은 피해 대상에서 공격자를 바라보는 수평 방향으로 사용한다.
+                    Vector3 targetPosition = ((Component)damageable).transform.position;
+                    Vector3 attackerPosition = CasterOwner.transform.position;
+                    attackerPosition.y = targetPosition.y;
+                    Vector3 hitNormal = ActionHelper.CalculateHitNormal(
+                        attackerPosition, targetPosition, -CasterOwner.transform.forward);
                     LastHitCritical = damageData.IsCritical;
-                    LastHitPosition = Vector3.zero;
-                    LastHitNormal = Vector3.zero;
+                    LastHitPosition = hitPoint;
+                    LastHitNormal = hitNormal;
                     damageData.Attacker = CasterOwner;
-                    damageData.HitPoint = Vector3.zero;
-                    damageData.HitNormal = Vector3.zero;
+                    damageData.HitPoint = hitPoint;
+                    damageData.HitNormal = hitNormal;
                     
                     damageable.ApplyDamage(damageData);
                 }

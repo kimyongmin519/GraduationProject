@@ -10,6 +10,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         [SerializeField] private GameObject effectObject; //우리가 기존에 만든 것
         private IPlayableVfx _playableVfx;
 
+        public IPlayableVfx PlayableVfx => _playableVfx;
+
         public event Action<PoolableVfx> OnVfxEnd;
 
         private void Awake()
@@ -28,6 +30,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
         public override void ResetItem()
         {
+            StopAllCoroutines();
             _playableVfx.StopVfx(); //풀에 들어갈땐 기존에 재생중이였던 것 정지시키고 
         }
 

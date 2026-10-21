@@ -1,6 +1,7 @@
 ﻿using System;
+using Member.KDH._03.Scripts.Item;
+using Member.KDH._03.Scripts.Item.DataSO;
 using Member.KYM.Scripts.Player.Combat;
-using Script.Item;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem.WeaponSystem

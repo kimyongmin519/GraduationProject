@@ -141,7 +141,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 596b17fcabcf3e54cab9323d7c1be634, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.PlayerInteractor
-  playerInput: {fileID: 11400000, guid: a7a050c20147fd142a974dd28298c888, type: 2}
 --- !u!1 &120217379
 GameObject:
   m_ObjectHideFlags: 0
@@ -372,6 +371,10 @@ PrefabInstance:
     - target: {fileID: 3675789712654335990, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: m_Name
       value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 3675789712654335990, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: m_IsActive
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6526784209571576603, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -676,7 +679,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 3b59a52f0500f634cbc2359d68b47749, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.InteractPrompt
-  playerInteract: {fileID: 85735976}
   box: {fileID: 2093665297}
   text: {fileID: 1482343496}
   offset: {x: 0, y: 1.5, z: 0}

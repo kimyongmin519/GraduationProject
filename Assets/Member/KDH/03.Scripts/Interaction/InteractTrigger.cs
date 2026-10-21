@@ -2,7 +2,6 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    // 물건 자식에 붙이면 감지용 콜라이더는 알아서 생김
     [RequireComponent(typeof(SphereCollider))]
     public class InteractTrigger : MonoBehaviour
     {
@@ -20,7 +19,6 @@ namespace Member.KDH._03.Scripts.Interaction
         {
             interactable = GetComponentInParent<IInteractable>();
 
-            // Is Trigger 깜빡해도 되게
             GetComponent<SphereCollider>().isTrigger = true;
         }
 
@@ -42,7 +40,6 @@ namespace Member.KDH._03.Scripts.Interaction
             }
         }
 
-        // 아이템 주워서 사라질 때는 Exit가 안 불려서 여기서 정리
         private void OnDisable()
         {
             if (player != null)

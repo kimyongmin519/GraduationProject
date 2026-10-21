@@ -1,47 +1,85 @@
+using System;
 using System.Collections.Generic;
-using Script.Item;
+using Member.KDH._03.Scripts.Item;
+using Member.KDH._03.Scripts.Item.DataSO;
+using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using UnityEngine;
+using UnityEngine.UI;
 
-namespace Script.UI
+namespace Member.KDH._03.Scripts.UI
 {
     public class InventoryUI : MonoBehaviour
     {
         public Transform content;
         public GameObject slotPrefab;
 
-        private List<GameObject> pool = new List<GameObject>();
+        [Header("탭")]
+        public Button allTab;
+        public Button weaponTab;
+        public Button armorTab;
+        public Button artifactTab;
 
-        public void Refresh(List<InventoryItem> items)
+        private List<InventorySlot> slots = new List<InventorySlot>();
+        private Func<List<InventoryItem>> currentTab;
+
+        private void Awake()
         {
+            allTab.onClick.AddListener(() => ChangeTab(() => InventoryManager.Instance.items));
+            weaponTab.onClick.AddListener(() => ChangeTab(() => InventoryManager.Instance.GetItems<WeaponDataSO>()));
+            armorTab.onClick.AddListener(() => ChangeTab(() => InventoryManager.Instance.GetItems<ArmorDataSO>()));
+            artifactTab.onClick.AddListener(() => ChangeTab(() => InventoryManager.Instance.GetItems<ArtifactDataSO>()));
+
+            currentTab = () => InventoryManager.Instance.items;
+        }
+
+        private void OnEnable()
+        {
+            InventoryManager.OnInventoryChanged += Refresh;
+        }
+
+        private void OnDisable()
+        {
+            InventoryManager.OnInventoryChanged -= Refresh;
+        }
+
+        private void Start()
+        {
+            Refresh();
+        }
+
+        private void ChangeTab(Func<List<InventoryItem>> tab)
+        {
+            currentTab = tab;
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            List<InventoryItem> items = currentTab();
+
             for (int i = 0; i < items.Count; i++)
             {
-                GameObject slotObj = GetSlot(i);
-                InventorySlot slot = slotObj.GetComponent<InventorySlot>();
-                slot.Setup(items[i], OnItemClicked);
+                InventorySlot slot = GetSlot(i);
+                slot.SetItem(items[i].itemData, items[i].count);
             }
 
-            for (int i = items.Count; i < pool.Count; i++)
+            for (int i = items.Count; i < slots.Count; i++)
             {
-                pool[i].SetActive(false);
+                slots[i].gameObject.SetActive(false);
             }
         }
 
-        private GameObject GetSlot(int index)
+        private InventorySlot GetSlot(int index)
         {
-            if (index < pool.Count)
+            if (index < slots.Count)
             {
-                pool[index].SetActive(true);
-                return pool[index];
+                slots[index].gameObject.SetActive(true);
+                return slots[index];
             }
 
-            GameObject newSlot = Instantiate(slotPrefab, content);
-            pool.Add(newSlot);
+            InventorySlot newSlot = Instantiate(slotPrefab, content).GetComponent<InventorySlot>();
+            slots.Add(newSlot);
             return newSlot;
-        }
-
-        private void OnItemClicked(InventoryItem data)
-        {
-            Debug.Log("클릭한 아이템: " + data.itemData.itemName + ", 개수: " + data.count);
         }
     }
 }

@@ -115,11 +115,11 @@ namespace Member.PJM.Scripts.Actor
             TryInvokeValueChanged(Value, prevValue);
         }
 
-        private void TryInvokeValueChanged(int currentValue, int prevValue)
+        private void TryInvokeValueChanged(int cur, int prev)
         {
-            if (!Mathf.Approximately(currentValue, prevValue))
+            if (!Mathf.Approximately(cur, prev))
             {
-                OnValueChanged?.Invoke(this, currentValue, prevValue);
+                OnValueChanged?.Invoke(this, cur, prev);
             }
         }
         

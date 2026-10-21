@@ -14,7 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorSubStatSO
   influences:
   - mainStat: {fileID: 11400000, guid: cecf97b51bfd9ad41b7ce2b55bdb735e, type: 2}
-    ratio: 10
+    softCaps:
+    - step: 40
+      ratio: 50
+    - step: 60
+      ratio: 25
+    - step: 80
+      ratio: 10
   minValue: 0
-  maxValue: 3.4028235e+38
-  baseValue: 100
+  maxValue: 100
+  currentValue: 100

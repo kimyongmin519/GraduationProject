@@ -7,6 +7,8 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class OverlapDamageCaster : AbstractDamageCaster
     {
+        public event System.Action<DamageData> OnHit;
+
         [SerializeField] private float radius;
         [SerializeField, Min(0f)] private float castingRange = 1f;
         [SerializeField] private Vector3 boxSize;
@@ -109,6 +111,7 @@ namespace Member.KYM.Scripts.CombatSystem
                     damageData.HitNormal = hitNormal;
                     
                     damageable.ApplyDamage(damageData);
+                    OnHit?.Invoke(damageData);
                 }
             }
             

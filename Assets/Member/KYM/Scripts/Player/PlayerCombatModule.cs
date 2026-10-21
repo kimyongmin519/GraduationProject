@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CombatSystem.CombatFields;
 using Member.KYM.Scripts.Player.Combat;
 using UnityEngine;
 

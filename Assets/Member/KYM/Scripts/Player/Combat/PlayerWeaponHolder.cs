@@ -1,4 +1,5 @@
 ﻿using System;
+using GGMLib.Helpers;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
@@ -57,11 +58,12 @@ namespace Member.KYM.Scripts.Player.Combat
             CurrentEquipWeapon = weapon;
             if (weapon != null) weapon.gameObject.SetActive(true);
             OnWeaponChanged?.Invoke(data.WeaponType);
-
-            if (_trailTrigger != null) //트레일 트리거가 존재할 때만 할 동작
+            
+            if (_trailTrigger !=null && weapon != null) //트레일 트리거가 존재할 때만 할 동작
             {
-                WeaponTrail trail = weapon.GetComponentInChildren<WeaponTrail>();
-                _trailTrigger.SetWeaponTrail(trail);
+                WeaponTrail trail = weapon.GetComponentInChildren<WeaponTrail>(true);
+                if (trail != null)
+                    _trailTrigger.SetWeaponTrail(trail);
             }
             return true;
         }

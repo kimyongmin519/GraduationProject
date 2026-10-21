@@ -1,19 +1,22 @@
 ﻿using System;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.Enemies;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.AnimationSystem
 {
-    public class AnimationTrailTrigger : MonoBehaviour, IModule
+    public class AnimationTrailTrigger : MonoBehaviour, IModule, IAfterInitModule
     {
         private ModuleOwner _owner;
         private WeaponTrail _currentWeaponTrail;
+        private ISkillModule _skillModule;
         
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
+            _skillModule = owner.GetModule<ISkillModule>();
             
             // 고정 무기를 사용하는 에너미를 위해 처음에 일단 이렇게 등록시켜준다.
             if (_owner as AbstractEnemy)
@@ -21,6 +24,16 @@ namespace Member.KYM.Scripts.CoreSystem.AnimationSystem
                 SetWeaponTrail(
                     owner.GetComponentInChildren<WeaponTrail>(true));
             }
+        }
+
+        public void AfterInit()
+        {
+            _skillModule.OnCurrentSkillEnd += StopTrail;
+        }
+
+        private void OnDestroy()
+        {
+            _skillModule.OnCurrentSkillEnd -= StopTrail;
         }
 
         public void SetWeaponTrail(WeaponTrail trail)

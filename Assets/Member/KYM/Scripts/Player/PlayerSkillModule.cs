@@ -17,6 +17,7 @@ namespace Member.KYM.Scripts.Player
     {
         [SerializeField] private AnimParamSO attackSpeedParam;
         [SerializeField] private StatSO attackSpeedStat;
+        [field: SerializeField] public GameEventChannelSO CreateChannel { get; private set; }
         public ModuleOwner Owner { get; private set; }
         public PlayerController Player { get; private set; }
         public event Action OnCurrentSkillEnd;

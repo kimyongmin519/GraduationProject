@@ -1,7 +1,8 @@
+using System;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CombatSystem
+namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     [DisallowMultipleComponent]
@@ -10,6 +11,9 @@ namespace Member.KYM.Scripts.CombatSystem
         private PlayerCombatModule _playerCombat; //감지된 플레이어의 전투 태세를 바꾸기 위함
         private Collider _playerCollider;
         private BoxCollider _bounds;
+
+        public event Action<PlayerController> OnPlayerEnter;
+        public event Action OnPlayerExit;
 
         private void Awake()
         {
@@ -43,6 +47,8 @@ namespace Member.KYM.Scripts.CombatSystem
                 if (combat == null) return;
                 _playerCombat = combat;
                 _playerCollider = other;
+                
+                OnPlayerEnter?.Invoke(player);
             }
             // 비활성화 후 구역 내부에서 다시 활성화된 플레이어도 복구한다.
             if (other == _playerCollider) _playerCombat.EnterZone(this);
@@ -55,7 +61,11 @@ namespace Member.KYM.Scripts.CombatSystem
 
         private void Unregister()
         {
-            if (_playerCombat != null) _playerCombat.ExitZone(this);
+            if (_playerCombat != null)
+            {
+                _playerCombat.ExitZone(this);
+                OnPlayerExit?.Invoke();
+            }
             _playerCombat = null;
             _playerCollider = null;
             

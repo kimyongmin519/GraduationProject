@@ -29,7 +29,8 @@ namespace Member.PJM.Scripts.Actor
         private float _maxModifier;
         private readonly Dictionary<object, float> _maxModifiers = new();
         
-        public float Value => Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue);
+        public float Value 
+            => Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue);
 
         public float MaxValue => maxValue + _maxModifier;
         
@@ -40,13 +41,28 @@ namespace Member.PJM.Scripts.Actor
         [SerializeField] private float maxValue = float.MaxValue;
         [SerializeField] private float baseValue;
 
+        public void ResetRuntimeState()
+        {
+            _modifiers.Clear();
+            _multipliers.Clear();
+            _maxModifiers.Clear();
+            _modifier = 0;
+            _maxModifier = 0;
+        }
+
+        public void ResetForSpawn(float defaultBaseValue)
+        {
+            baseValue = Mathf.Clamp(defaultBaseValue, minValue, maxValue);
+            ResetRuntimeState();
+        }
+
         // 값 수정
         
         public void AddModifier(object key, float modifier)
         {
             float prevValue = Value;
-            _modifier += modifier;
-            _modifiers.TryAdd(key, modifier);
+            if (_modifiers.TryAdd(key, modifier))
+                _modifier += modifier;
 
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -55,8 +71,10 @@ namespace Member.PJM.Scripts.Actor
         {
             float prevValue = Value;
             
-            _modifier -= _modifiers[key];
-            _modifiers.Remove(key);
+            if (!_modifiers.Remove(key, out float modifier))
+                return;
+
+            _modifier -= modifier;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -67,7 +85,6 @@ namespace Member.PJM.Scripts.Actor
             
             _modifiers.Clear();
             _modifier = 0;
-            _multipliers.Clear();
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -80,7 +97,7 @@ namespace Member.PJM.Scripts.Actor
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
 
             float prevValue = Value;
-            _multipliers.TryAdd(key, multiplier);
+            _multipliers[key] = multiplier;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -89,7 +106,8 @@ namespace Member.PJM.Scripts.Actor
         {
             float prevValue = Value;
             
-            _multipliers.Remove(key);
+            if (!_multipliers.Remove(key))
+                return;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -108,16 +126,18 @@ namespace Member.PJM.Scripts.Actor
         public void AddMaxValueModifier(object key, float modifier)
         {
             float prev = MaxValue;
-            _maxModifier += modifier;
-            _maxModifiers.TryAdd(key, modifier);
+            if (_maxModifiers.TryAdd(key, modifier))
+                _maxModifier += modifier;
             TryInvokeMaxValueChanged(MaxValue, prev);
         }
 
         public void RemoveMaxValueModifier(object key)
         {
             float prev = MaxValue;
-            _maxModifier -= _maxModifiers[key];
-            _maxModifiers.Remove(key);
+            if (!_maxModifiers.Remove(key, out float modifier))
+                return;
+
+            _maxModifier -= modifier;
             TryInvokeMaxValueChanged(MaxValue, prev);
         }
 
@@ -143,19 +163,6 @@ namespace Member.PJM.Scripts.Actor
             {
                 OnMaxChanged?.Invoke();
             }
-        }
-
-        public void SetToMax()
-        {
-            float prev = Value;
-            float prevMax = MaxValue;
-            
-            baseValue = maxValue;
-            ClearModifiers();
-            ClearMultipliers();
-            
-            TryInvokeValueChanged(Value, prev);
-            TryInvokeMaxValueChanged(MaxValue, prevMax);
         }
         
         public object Clone()

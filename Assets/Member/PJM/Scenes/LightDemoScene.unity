@@ -1418,7 +1418,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 442619688}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 1
   m_Color: {r: 1, g: 0.95686275, b: 0.8392157, a: 1}
   m_Intensity: 1
@@ -1470,7 +1470,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -1555,6 +1555,63 @@ RectTransform:
   m_AnchoredPosition: {x: 40, y: -27}
   m_SizeDelta: {x: 200, y: 25}
   m_Pivot: {x: 0, y: 0.5}
+--- !u!1 &497083904
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 497083906}
+  - component: {fileID: 497083907}
+  m_Layer: 0
+  m_Name: StatSubscriptionDemo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &497083906
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 497083904}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &497083907
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 497083904}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2fde30e7e2dc38c47b5d40b5c32dba83, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorStatManager
+  mainStatTemplates:
+  - {fileID: 11400000, guid: cecf97b51bfd9ad41b7ce2b55bdb735e, type: 2}
+  - {fileID: 11400000, guid: 6ccac6881a11b0f41bc5ba6f73a6dcec, type: 2}
+  - {fileID: 11400000, guid: 4771d683407199c4b9283b52638e649b, type: 2}
+  - {fileID: 11400000, guid: 3558ea422591f4845988e3eb27abf4de, type: 2}
+  - {fileID: 11400000, guid: 5aaee4f64e3d40b4a8efa521da0914ae, type: 2}
+  - {fileID: 11400000, guid: b4f631d4ebbc13e46b9883996c5bb0a2, type: 2}
+  - {fileID: 11400000, guid: c1e08564742ae8e4c95015f425ac0016, type: 2}
+  - {fileID: 11400000, guid: 53e7a5a2fef82f249a9da28d1bf85923, type: 2}
+  - {fileID: 11400000, guid: 6b9273db7a6cd9e4385b01e0c86cb89a, type: 2}
+  subStatTemplates:
+  - {fileID: 11400000, guid: 6bf8a4304ffda29438839e9be3839aee, type: 2}
+  - {fileID: 11400000, guid: 8ac05dd8b77229b4d953ba4a47d6530f, type: 2}
 --- !u!1 &590863707
 GameObject:
   m_ObjectHideFlags: 0
@@ -2800,7 +2857,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1340622291}
   m_Enabled: 1
-  serializedVersion: 12
+  serializedVersion: 13
   m_Type: 0
   m_Color: {r: 1, g: 0.003144443, b: 0.003144443, a: 1}
   m_Intensity: 10
@@ -2852,7 +2909,7 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShadowRadius: 0
+  m_ShapeRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
@@ -3253,6 +3310,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -3567,56 +3625,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1746442171}
   m_CullTransparentMesh: 1
---- !u!1 &1787366044
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1787366046}
-  - component: {fileID: 1787366047}
-  m_Layer: 0
-  m_Name: HealthModuleTest
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &1787366046
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1787366044}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1787366047
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1787366044}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 469b391972ca4053b412fc2f1bb089f7, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.HealthModuleDemo
-  <HealthStat>k__BackingField: {fileID: 11400000, guid: bc6882439dc2be54aa093cf86cdc124b, type: 2}
-  <RelatedStats>k__BackingField:
-  - {fileID: 11400000, guid: 61960dc3810cf9b42bb4ce999b489c6e, type: 2}
-  modifierTargetRelatedIndex: 0
-  healthBarRT: {fileID: 1035079939}
-  healthBarFill: {fileID: 1794175990}
 --- !u!1 &1794175988
 GameObject:
   m_ObjectHideFlags: 0
@@ -4075,6 +4083,7 @@ Canvas:
   m_OverridePixelPerfect: 0
   m_SortingBucketNormalizedSize: 0
   m_VertexColorAlwaysGammaSpace: 0
+  m_UseReflectionProbes: 0
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: 0
@@ -4373,3 +4382,4 @@ SceneRoots:
   - {fileID: 707558147}
   - {fileID: 379375540}
   - {fileID: 1861304948}
+  - {fileID: 497083906}

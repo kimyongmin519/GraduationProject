@@ -9,8 +9,6 @@ namespace Member.PJM.Scripts.Actor
     {
         public delegate void ValueChangeHandler(ActorMainStatSO subStat, int currentValue, int prevValue);
         public event ValueChangeHandler OnValueChanged;
-
-        public event Action OnMaxChanged;
         
         private readonly Dictionary<object, int> _modifiers = new();
         private int _modifier;
@@ -26,23 +24,39 @@ namespace Member.PJM.Scripts.Actor
             }
         }
         
-        public int Value => Mathf.RoundToInt(Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue));
-        public int MaxValue => maxValue;
+        public int Value 
+            => Mathf.RoundToInt(Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue));
+
+        public float MaxValue => maxValue;
         
         public bool IsMax => Mathf.Approximately(baseValue, maxValue);
         public bool IsMin => Mathf.Approximately(baseValue, minValue);
-        
-        [SerializeField] private int minValue;
-        [SerializeField] private int maxValue = int.MaxValue;
-        [SerializeField] private int baseValue;
-        
+
+        [SerializeField] private float minValue;
+        [SerializeField] private float maxValue = float.MaxValue;
+        [SerializeField] private float baseValue;
+
+        public void ResetRuntimeState()
+        {
+            _modifiers.Clear();
+            _multipliers.Clear();
+            _modifier = 0;
+            
+        }
+
+        public void ResetForSpawn(float defaultBaseValue)
+        {
+            baseValue = Mathf.Clamp(defaultBaseValue, minValue, maxValue);
+            ResetRuntimeState();
+        }
+
         // 값 수정
         
         public void AddModifier(object key, int modifier)
         {
             int prevValue = Value;
-            _modifier += modifier;
-            _modifiers.TryAdd(key, modifier);
+            if (_modifiers.TryAdd(key, modifier))
+                _modifier += modifier;
 
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -51,8 +65,10 @@ namespace Member.PJM.Scripts.Actor
         {
             int prevValue = Value;
             
-            _modifier -= _modifiers[key];
-            _modifiers.Remove(key);
+            if (!_modifiers.Remove(key, out int modifier))
+                return;
+
+            _modifier -= modifier;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -63,7 +79,6 @@ namespace Member.PJM.Scripts.Actor
             
             _modifiers.Clear();
             _modifier = 0;
-            _multipliers.Clear();
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -76,7 +91,7 @@ namespace Member.PJM.Scripts.Actor
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
 
             int prevValue = Value;
-            _multipliers.TryAdd(key, multiplier);
+            _multipliers[key] = multiplier;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -85,7 +100,8 @@ namespace Member.PJM.Scripts.Actor
         {
             int prevValue = Value;
             
-            _multipliers.Remove(key);
+            if (!_multipliers.Remove(key))
+                return;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -98,7 +114,7 @@ namespace Member.PJM.Scripts.Actor
             
             TryInvokeValueChanged(Value, prevValue);
         }
-        
+
         private void TryInvokeValueChanged(int currentValue, int prevValue)
         {
             if (!Mathf.Approximately(currentValue, prevValue))

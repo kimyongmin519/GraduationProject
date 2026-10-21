@@ -115,7 +115,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3637229965087905371}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.5273932, y: -0.539177, z: 0.46328136, w: -0.46531177}
+  m_LocalRotation: {x: -0.5273948, y: 0.5391778, z: -0.46328133, w: 0.4653091}
   m_LocalPosition: {x: -0.012203571, y: 0.7435481, z: 0.029388782}
   m_LocalScale: {x: 1.2500005, y: 1.2499999, z: 1.2500006}
   m_ConstrainProportionsScale: 0
@@ -124,7 +124,7 @@ Transform:
   - {fileID: 4780302572988961911}
   - {fileID: 4890872857966508423}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: 0.503, y: 97.916, z: -89.172}
 --- !u!114 &5026630311745647963
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -141,7 +141,7 @@ MonoBehaviour:
   trailStart: {fileID: 2497336064137644316}
   trailEnd: {fileID: 4780302572988961911}
   trailMeshFilter: {fileID: 1051938466548544573}
-  sampleAddInterval: 0.015
+  sampleAddInterval: 0.01
 --- !u!1 &7935666046132155166
 GameObject:
   m_ObjectHideFlags: 0
@@ -151,6 +151,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2497336064137644316}
+  - component: {fileID: 8267165943099175644}
   m_Layer: 0
   m_Name: Trail start
   m_TagString: Untagged
@@ -173,6 +174,20 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2716196543552501632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8267165943099175644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7935666046132155166}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e78a4ba6ed7d4d778762433c2d6f336c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Tests.GizmosPoint
+  radius: 0.05
+  color: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &9062238803285381084
 GameObject:
   m_ObjectHideFlags: 0
@@ -182,6 +197,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4780302572988961911}
+  - component: {fileID: 5309871911882711191}
   m_Layer: 0
   m_Name: Trail end
   m_TagString: Untagged
@@ -204,3 +220,17 @@ Transform:
   m_Children: []
   m_Father: {fileID: 2716196543552501632}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5309871911882711191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9062238803285381084}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e78a4ba6ed7d4d778762433c2d6f336c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Tests.GizmosPoint
+  radius: 0.05
+  color: {r: 1, g: 0, b: 0, a: 1}

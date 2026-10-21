@@ -10,8 +10,17 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 005054a8a46c4e64c9740daa10a10364, type: 3}
-  m_Name: Mana
-  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorStatSO
+  m_Name: CriticalRate
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorSubStatSO
+  influences:
+  - mainStat: {fileID: 11400000, guid: 4ff2c3aef620ce44bbb152cd0922b706, type: 2}
+    softCaps:
+    - step: 40
+      ratio: 0.5
+    - step: 60
+      ratio: 0.25
+    - step: 80
+      ratio: 0.1
   minValue: 0
-  maxValue: 3.4028235e+38
-  baseValue: 100
+  maxValue: 100
+  currentValue: 10

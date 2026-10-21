@@ -14,6 +14,8 @@ namespace Member.KYM.Scripts.Agents
         public bool IsDead { get; protected set; }
         public UnityEvent OnHit;
         public UnityEvent OnDeath;
+        public event System.Action<DamageData> OnDamageReceived;
+        public bool CanApplyHitReaction => !IsDead && CanReactToHit;
         
         public HealthModule Health { get; private set; }
         public ActionDataModule ActionData { get; private set; }
@@ -61,13 +63,12 @@ namespace Member.KYM.Scripts.Agents
                 ActionData.Attacker = damageData.Attacker;
             }
             
-            if (CanReactToHit) OnHit?.Invoke();
+            Health.ApplyDamage(damageData.DamageAmount);
+            Debug.Log($"{gameObject.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
 
-            if (Health != null)
-            {
-                Health.ApplyDamage(damageData.DamageAmount);
-                Debug.Log($"{gameObject.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
-            }
+            // 치명적인 데미지도 전달하며, 피격 반응 여부는 구독자가 판단한다.
+            OnDamageReceived?.Invoke(damageData);
+            if (CanApplyHitReaction) OnHit?.Invoke();
         }
     }
 }

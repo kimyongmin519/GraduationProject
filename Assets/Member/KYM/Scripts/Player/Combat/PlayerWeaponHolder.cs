@@ -1,16 +1,21 @@
 ﻿using System;
+using GGMLib.Helpers;
+using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat
 {
-    public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider
+    public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider, IAfterInitModule
     {
         [SerializeField] private WeaponDataSO handWeapon;
         [SerializeField] private WeaponDataSO initWeapon;
         [SerializeField] private Transform weaponRoot;
         public WeaponDataSO CurrentWeaponData { get; private set; }
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
+        private AnimationTrailTrigger _trailTrigger;
 
         public event Action<WeaponType> OnWeaponChanged;
         public bool IsCombatLocked { get; private set; }
@@ -53,7 +58,19 @@ namespace Member.KYM.Scripts.Player.Combat
             CurrentEquipWeapon = weapon;
             if (weapon != null) weapon.gameObject.SetActive(true);
             OnWeaponChanged?.Invoke(data.WeaponType);
+            
+            if (_trailTrigger !=null && weapon != null) //트레일 트리거가 존재할 때만 할 동작
+            {
+                WeaponTrail trail = weapon.GetComponentInChildren<WeaponTrail>(true);
+                if (trail != null)
+                    _trailTrigger.SetWeaponTrail(trail);
+            }
             return true;
+        }
+        
+        public void AfterInit()
+        {
+            _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
         }
 
         private void Start()

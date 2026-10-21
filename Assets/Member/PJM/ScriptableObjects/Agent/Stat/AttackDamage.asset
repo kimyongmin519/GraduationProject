@@ -11,7 +11,24 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 005054a8a46c4e64c9740daa10a10364, type: 3}
   m_Name: AttackDamage
-  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorStatSO
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.ActorSubStatSO
+  influences:
+  - mainStat: {fileID: 11400000, guid: 6ccac6881a11b0f41bc5ba6f73a6dcec, type: 2}
+    softCaps:
+    - step: 40
+      ratio: 3
+    - step: 60
+      ratio: 2
+    - step: 80
+      ratio: 1
+  - mainStat: {fileID: 11400000, guid: 4771d683407199c4b9283b52638e649b, type: 2}
+    softCaps:
+    - step: 40
+      ratio: 3
+    - step: 60
+      ratio: 2
+    - step: 80
+      ratio: 1
   minValue: 0
   maxValue: 3.4028235e+38
-  baseValue: 1
+  currentValue: 1

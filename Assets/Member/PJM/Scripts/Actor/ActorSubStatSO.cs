@@ -7,10 +7,10 @@ namespace Member.PJM.Scripts.Actor
     [CreateAssetMenu(fileName = "Actor Sub Stat", menuName = "PJM/Actor/Actor Sub Stat", order = 1)]
     public class ActorSubStatSO : ScriptableObject, ICloneable
     {
+        public List<MainStatInfluence> influences;
         public delegate void ValueChangeHandler(ActorSubStatSO subStat, float currentValue, float prevValue);
+        public event ValueChangeHandler OnMaxValueChanged;
         public event ValueChangeHandler OnValueChanged;
-
-        public event Action OnMaxChanged;
         
         private readonly Dictionary<object, float> _modifiers = new();
         private float _modifier;
@@ -25,51 +25,71 @@ namespace Member.PJM.Scripts.Actor
                 return val;
             }
         }
-
-        private float _maxModifier;
-        private readonly Dictionary<object, float> _maxModifiers = new();
         
-        public float Value => Mathf.Clamp((baseValue + _modifier) * Multiplier, minValue, maxValue);
-
-        public float MaxValue => maxValue + _maxModifier;
+        public float CurrentValue
+        {
+            get => currentValue;
+            set
+            {
+                float prev = currentValue;
+                currentValue = Mathf.Clamp(value, minValue, MaxValue);
+                TryInvokeValueChanged(currentValue, prev);
+            }    
+        }
+        public float MaxValue 
+            => Mathf.Max((maxValue + _modifier) * Multiplier, minValue);
         
-        public bool IsMax => Mathf.Approximately(baseValue, maxValue);
-        public bool IsMin => Mathf.Approximately(baseValue, minValue);
+        public bool IsMax => Mathf.Approximately(CurrentValue, MaxValue);
+        public bool IsMin => Mathf.Approximately(CurrentValue, minValue);
 
         [SerializeField] private float minValue;
         [SerializeField] private float maxValue = float.MaxValue;
-        [SerializeField] private float baseValue;
+        [SerializeField] private float currentValue;
+
+        public void ResetRuntimeState()
+        {
+            _modifiers.Clear();
+            _multipliers.Clear();
+            _modifier = 0;
+        }
+
+        public void ResetForSpawn(float defaultCurrentValue)
+        {
+            ResetRuntimeState();
+            currentValue = Mathf.Clamp(defaultCurrentValue, minValue, MaxValue);
+        }
 
         // 값 수정
         
         public void AddModifier(object key, float modifier)
         {
-            float prevValue = Value;
-            _modifier += modifier;
-            _modifiers.TryAdd(key, modifier);
+            float prevValue = MaxValue;
+            if (_modifiers.TryAdd(key, modifier))
+                _modifier += modifier;
 
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
 
         public void RemoveModifier(object key)
         {
-            float prevValue = Value;
+            float prevValue = MaxValue;
             
-            _modifier -= _modifiers[key];
-            _modifiers.Remove(key);
+            if (!_modifiers.Remove(key, out float modifier))
+                return;
+
+            _modifier -= modifier;
             
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
 
         public void ClearModifiers()
         {
-            float prevValue = Value;
+            float prevValue = MaxValue;
             
             _modifiers.Clear();
             _modifier = 0;
-            _multipliers.Clear();
             
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
         
         // 값 배수
@@ -79,83 +99,45 @@ namespace Member.PJM.Scripts.Actor
             if(float.IsNaN(multiplier) || float.IsInfinity(multiplier) || multiplier < 0)
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
 
-            float prevValue = Value;
-            _multipliers.TryAdd(key, multiplier);
+            float prevValue = MaxValue;
+            _multipliers[key] = multiplier;
             
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
         
         public void RemoveMultiplier(object key)
         {
-            float prevValue = Value;
+            float prevValue = MaxValue;
             
-            _multipliers.Remove(key);
+            if (!_multipliers.Remove(key))
+                return;
             
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
 
         public void ClearMultipliers()
         {
-            float prevValue = Value;
+            float prevValue = MaxValue;
             
             _multipliers.Clear();
             
-            TryInvokeValueChanged(Value, prevValue);
+            TryInvokeMaxValueChanged(MaxValue, prevValue);
         }
 
-        // 최대값 수정
-        
-        public void AddMaxValueModifier(object key, float modifier)
+        private void TryInvokeValueChanged(float cur, float prev)
         {
-            float prev = MaxValue;
-            _maxModifier += modifier;
-            _maxModifiers.TryAdd(key, modifier);
-            TryInvokeMaxValueChanged(MaxValue, prev);
-        }
-
-        public void RemoveMaxValueModifier(object key)
-        {
-            float prev = MaxValue;
-            _maxModifier -= _maxModifiers[key];
-            _maxModifiers.Remove(key);
-            TryInvokeMaxValueChanged(MaxValue, prev);
-        }
-
-        public void ClearMaxValueModifiers()
-        {
-            float prev = MaxValue;
-            _maxModifier = 0;
-            _maxModifiers.Clear();
-            TryInvokeMaxValueChanged(MaxValue, prev);
-        }
-
-        private void TryInvokeValueChanged(float currentValue, float prevValue)
-        {
-            if (!Mathf.Approximately(currentValue, prevValue))
+            if (!Mathf.Approximately(cur, prev))
             {
-                OnValueChanged?.Invoke(this, currentValue, prevValue);
+                OnValueChanged?.Invoke(this, cur, prev);
             }
         }
         
-        private void TryInvokeMaxValueChanged(float currentValue, float prevValue)
+        private void TryInvokeMaxValueChanged(float cur, float prev)
         {
-            if (!Mathf.Approximately(currentValue, prevValue))
+            if (!Mathf.Approximately(cur, prev))
             {
-                OnMaxChanged?.Invoke();
+                OnMaxValueChanged?.Invoke(this, cur, prev);
             }
-        }
-
-        public void SetToMax()
-        {
-            float prev = Value;
-            float prevMax = MaxValue;
-            
-            baseValue = maxValue;
-            ClearModifiers();
-            ClearMultipliers();
-            
-            TryInvokeValueChanged(Value, prev);
-            TryInvokeMaxValueChanged(MaxValue, prevMax);
         }
         
         public object Clone()

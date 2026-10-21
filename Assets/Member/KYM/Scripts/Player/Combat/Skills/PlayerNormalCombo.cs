@@ -4,14 +4,15 @@ using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
 {
     public class PlayerNormalCombo : AbstractPlayerSkill
     {
-        /*[SerializeField] private PoolItemSO slashVfxItem;
-        [SerializeField] private PoolItemSO impactVfxItem;*/
+        [Header("히트 임팩트")]
+        [SerializeField] private PoolItemSO impactVfxItem;
         
         //[SerializeField] private AssetNameSO[] comboEffects;
         
@@ -81,6 +82,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
+            _damageCaster.OnHit += HandleHit;
             PlayCurrentStep();
         }
 
@@ -103,6 +105,15 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             AnimatorStateInfo state = animationEvent.animatorStateInfo;
             return state.shortNameHash == _step.animationParam.ParamHash
                 || state.fullPathHash == _step.animationParam.ParamHash;
+        }
+
+        private void HandleHit(DamageData damage)
+        {
+            if (impactVfxItem == null) return;
+
+            Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
+            _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
+                impactVfxItem, damage.HitPoint, rotation));
         }
 
         private void HandleDamageCast()
@@ -149,6 +160,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
+            _damageCaster.OnHit -= HandleHit;
             _damageCaster.EndDamageCast();
             _movement.CanManualMove = _previousManualMove;
             base.StopSkill();

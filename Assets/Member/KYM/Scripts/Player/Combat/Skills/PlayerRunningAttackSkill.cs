@@ -1,5 +1,7 @@
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
+using GGMLib.ObjectPool.Runtime;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
@@ -19,6 +21,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         
         [Header("임시")]
         [SerializeField] private float staminaAmount;
+
+        [Header("히트 임팩트")]
+        [SerializeField] private PoolItemSO impactVfxItem;
 
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -58,6 +63,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
+            _damageCaster.OnHit += HandleHit;
             _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
             
         }
@@ -67,6 +73,15 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             AnimatorStateInfo state = animationEvent.animatorStateInfo;
             return state.shortNameHash == _step.animationParam.ParamHash
                 || state.fullPathHash == _step.animationParam.ParamHash;
+        }
+
+        private void HandleHit(DamageData damage)
+        {
+            if (impactVfxItem == null) return;
+
+            Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
+            _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
+                impactVfxItem, damage.HitPoint, rotation));
         }
 
         private void HandleDamageCast()
@@ -98,6 +113,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
+            _damageCaster.OnHit -= HandleHit;
             _damageCaster.EndDamageCast();
             _movement.CanManualMove = _previousManualMove;
             _renderer.UseRootMotion = _previousRootMotion;

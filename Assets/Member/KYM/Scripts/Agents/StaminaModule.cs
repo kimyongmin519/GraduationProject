@@ -30,7 +30,7 @@ namespace Member.KYM.Scripts.Agents
 
         public bool CanUseStamina(float amount)
         {
-            return amount >= 0f && _currentStamina >= amount;
+            return amount >= 0f && (amount == 0f || _currentStamina > 0f);
         }
 
         public bool TryUseStamina(float amount)

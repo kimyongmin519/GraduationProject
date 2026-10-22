@@ -87,7 +87,7 @@ namespace Member.KYM.Scripts.Player
                 SetSprintPressed(false);
         }
 
-        private void SetSprintPressed(bool isPressed)
+        public void SetSprintPressed(bool isPressed)
         {
             if (IsSprintPressed == isPressed) return;
             IsSprintPressed = isPressed;

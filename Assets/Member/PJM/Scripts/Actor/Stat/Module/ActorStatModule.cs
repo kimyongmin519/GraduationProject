@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
 
-namespace Member.PJM.Scripts.Actor
+namespace Member.PJM.Scripts.Actor.Stat.Module
 {
     /// <summary>
     /// 액터별 런타임 스탯 복제본을 관리하는 공용 모듈입니다.
@@ -33,6 +34,12 @@ namespace Member.PJM.Scripts.Actor
             CreateSubStats();
             RebindSubStatInfluences();
             RefreshAllSubStats();
+            foreach (ActorSubStatSO stat in _subStats.Values)
+            {
+                if (stat.DefaultValueTarget == StatInfluenceValueTarget.MaxValue)
+                    stat.InitializeValue(stat.MaxValue, StatInfluenceValueTarget.CurrentValue);
+            }
+
             SubscribeMainStats();
             _isInitialized = true;
         }
@@ -66,7 +73,9 @@ namespace Member.PJM.Scripts.Actor
             }
 
             foreach (ActorMainStatSO stat in _mainStats.Values)
+            {
                 stat.ResetRuntimeState();
+            }
         }
 
         private void CreateSubStats()
@@ -123,10 +132,32 @@ namespace Member.PJM.Scripts.Actor
             if (subStat.influences == null)
                 return;
 
-            foreach (MainStatInfluence influence in subStat.influences)
+            for (int i = 0; i < subStat.influences.Count; i++)
             {
-                subStat.RemoveModifier(influence.mainStat);
-                subStat.AddModifier(influence.mainStat, CalculateInfluenceValue(influence));
+                MainStatInfluence influence = subStat.influences[i];
+                if (influence.mainStat == null || influence.mainStat.Value <= 1)
+                {
+                    influence.runtimeInfluence?.Remove();
+                    influence.runtimeInfluence = null;
+                    subStat.influences[i] = influence;
+
+                    continue;
+                }
+
+                if (influence.runtimeInfluence != null &&
+                    influence.runtimeInfluence.ValueTarget != subStat.DefaultValueTarget)
+                {
+                    influence.runtimeInfluence.Remove();
+                    influence.runtimeInfluence = null;
+                }
+
+                float amount = CalculateInfluenceValue(influence);
+                if (influence.runtimeInfluence != null)
+                    influence.runtimeInfluence.SetAmount(amount);
+                else
+                    influence.runtimeInfluence = subStat.AddInfluence(StatInfluenceType.Modifier, amount);
+
+                subStat.influences[i] = influence;
             }
         }
 
@@ -135,22 +166,8 @@ namespace Member.PJM.Scripts.Actor
             if (influence.mainStat == null || influence.softCaps == null || influence.softCaps.Count == 0)
                 return 0f;
 
-            int growthValue = Mathf.Max(0, influence.mainStat.Value - 1);
-            int previousStep = 0;
-            float result = 0f;
-
-            foreach (SoftCap softCap in influence.softCaps)
-            {
-                int tierSize = Mathf.Max(softCap.step - previousStep, 0);
-                int tierValue = Mathf.Clamp(growthValue - previousStep, 0, tierSize);
-                result += tierValue * softCap.ratio;
-                previousStep = Mathf.Max(previousStep, softCap.step);
-            }
-
-            if (growthValue > previousStep)
-                result += (growthValue - previousStep) * influence.softCaps[^1].ratio;
-
-            return result;
+            AnimationCurve curve = SoftCapUtility.CreateRatioCurve(influence.softCaps);
+            return SoftCapUtility.CalculateGrowth(influence.mainStat.Value, curve);
         }
 
         private void OnDestroy()
@@ -162,7 +179,20 @@ namespace Member.PJM.Scripts.Actor
             }
 
             foreach (ActorSubStatSO stat in _subStats.Values)
+            {
+                if (stat.influences != null)
+                {
+                    for (int i = 0; i < stat.influences.Count; i++)
+                    {
+                        MainStatInfluence influence = stat.influences[i];
+                        influence.runtimeInfluence?.Remove();
+                        influence.runtimeInfluence = null;
+                        stat.influences[i] = influence;
+                    }
+                }
+
                 Destroy(stat);
+            }
         }
     }
 }

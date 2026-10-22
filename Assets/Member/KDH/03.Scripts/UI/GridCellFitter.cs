@@ -1,9 +1,8 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Script.UI
+namespace Member.KDH._03.Scripts.UI
 {
-    // 그리드 칸 크기를 패널 너비에 맞게 자동으로 맞춰줌 (정사각형)
     [RequireComponent(typeof(GridLayoutGroup))]
     public class GridCellFitter : MonoBehaviour
     {
@@ -23,7 +22,6 @@ namespace Script.UI
             Fit();
         }
 
-        // 화면 크기 바뀌면 다시 맞춤
         private void OnRectTransformDimensionsChange()
         {
             if (grid == null)

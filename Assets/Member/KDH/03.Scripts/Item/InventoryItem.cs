@@ -1,4 +1,6 @@
-namespace Script.Item
+using Member.KDH._03.Scripts.Item.DataSO;
+
+namespace Member.KDH._03.Scripts.Item
 {
     [System.Serializable]
     public class InventoryItem
@@ -6,10 +8,10 @@ namespace Script.Item
         public AbstractItemDataSO itemData;
         public int count;
 
-        public InventoryItem(AbstractItemDataSO data, int c)
+        public InventoryItem(AbstractItemDataSO itemData, int count)
         {
-            itemData = data;
-            count = c;
+            this.itemData = itemData;
+            this.count = count;
         }
     }
 }

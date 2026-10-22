@@ -688,7 +688,6 @@ GameObject:
   - component: {fileID: 1622222018729477451}
   - component: {fileID: 1409898620400437623}
   - component: {fileID: 5995258868465514466}
-  - component: {fileID: 9078258721657894683}
   - component: {fileID: 7028590295489952145}
   m_Layer: 0
   m_Name: DragonSlayer
@@ -742,29 +741,12 @@ CapsuleCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_Radius: 0.29
   m_Height: 1.7452457
   m_Direction: 1
   m_Center: {x: -0.004116595, y: 1.327377, z: 0}
---- !u!114 &9078258721657894683
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5661883050078788023}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a638f2633af608c46bb0612190fa7377, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SparkTest
-  poolManager: {fileID: 11400000, guid: ace5346b9ee1abd45b69f9f18d2cc3b9, type: 2}
-  sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
-  detectDelay: 0.2
-  sourceCollider: {fileID: 5995258868465514466}
-  surfaceOffset: 0.1
 --- !u!54 &7028590295489952145
 Rigidbody:
   m_ObjectHideFlags: 0

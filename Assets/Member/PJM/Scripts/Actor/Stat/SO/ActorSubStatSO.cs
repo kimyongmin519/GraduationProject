@@ -83,16 +83,6 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             ClearInfluencesOfType(valueTarget ?? defaultValueTarget, null);
         }
 
-        public void ClearModifiers(StatInfluenceValueTarget? valueTarget = null)
-        {
-            ClearInfluencesOfType(valueTarget ?? defaultValueTarget, StatInfluenceType.Modifier);
-        }
-
-        public void ClearMultipliers(StatInfluenceValueTarget? valueTarget = null)
-        {
-            ClearInfluencesOfType(valueTarget ?? defaultValueTarget, StatInfluenceType.Multiplier);
-        }
-
         private void ClearInfluencesOfType(StatInfluenceValueTarget valueTarget, StatInfluenceType? type)
         {
             float prevCurrent = CurrentValue;

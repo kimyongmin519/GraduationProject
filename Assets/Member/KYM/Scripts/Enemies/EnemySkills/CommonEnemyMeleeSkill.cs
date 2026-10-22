@@ -2,14 +2,14 @@ using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
-using TMPro;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.EnemySkills
 {
     public class CommonEnemyMeleeSkill : AbstractEnemySkill
     {
-        [SerializeField] private AnimParamSO attackAnimParam;
+        [Tooltip("고정으로 할려면 1개만 넣으면 됨. 여러개 넣을 시 랜덤 재생")]
+        [SerializeField] private AnimParamSO[] attackAnimParams;
         [SerializeField] private float crossFadeDuration = 0.15f;
 
         [Header("회전 설정")]
@@ -65,14 +65,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             if (isRotationAttack)
                 _smoothRotate.BeginSmoothRotate(target.transform, rotateSpeed, 999); //어차피 이벤트로 회전이 멈추기 때문에 걍 999
             
-            _renderer.PlayClip(attackAnimParam.ParamHash, 0, crossFadeDuration);
-        }
-
-        private bool IsAttackAnimation(AnimationEvent animationEvent)
-        {
-            AnimatorStateInfo state = animationEvent.animatorStateInfo;
-            return state.shortNameHash == attackAnimParam.ParamHash
-                || state.fullPathHash == attackAnimParam.ParamHash;
+            _renderer.PlayClip(RandAttackParamHash(), 0, crossFadeDuration);
         }
 
         private void HandleDamageCast()
@@ -84,18 +77,18 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            if (!IsUsing || !IsAttackAnimation(animationEvent)) return;
+            if (!IsUsing) return;
             _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
         {
-            if (IsUsing && IsAttackAnimation(animationEvent)) _damageCaster.EndDamageCast();
+            if (IsUsing) _damageCaster.EndDamageCast();
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
-            if (IsUsing && IsAttackAnimation(animationEvent)) StopSkill();
+            if (IsUsing) StopSkill();
         }
 
         private void StopRotate()
@@ -120,6 +113,16 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private void OnDisable()
         {
             if (IsUsing) StopSkill();
+        }
+
+        //AttackParams 배열 중에서 랜덤으로 뽑아 해쉬값을 반환.
+        private int RandAttackParamHash()
+        {
+            int hash = 0;
+            int rand = Random.Range(0, attackAnimParams.Length);
+
+            hash = attackAnimParams[rand].ParamHash;
+            return hash;
         }
     }
 }

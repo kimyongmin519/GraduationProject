@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Utill;
@@ -7,7 +8,7 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class OverlapDamageCaster : AbstractDamageCaster
     {
-        public event System.Action<DamageData> OnHit;
+        public event Action<DamageData> OnHit;
 
         [SerializeField] private float radius;
         [SerializeField, Min(0f)] private float castingRange = 1f;

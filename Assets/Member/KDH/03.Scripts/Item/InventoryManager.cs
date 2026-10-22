@@ -1,57 +1,71 @@
+using System;
 using System.Collections.Generic;
+using Member.KDH._03.Scripts.Item.DataSO;
 using UnityEngine;
 
-namespace Script.Item
+namespace Member.KDH._03.Scripts.Item
 {
     public class InventoryManager : MonoBehaviour
     {
+        public static InventoryManager Instance;
+
+        public static event Action OnInventoryChanged;
+
         public List<InventoryItem> items = new List<InventoryItem>();
+
+        private void Awake()
+        {
+            Instance = this;
+        }
 
         public void AddItem(AbstractItemDataSO itemData, int count = 1)
         {
-            for (int i = 0; i < items.Count; i++)
+            for (int i = 0; i < items.Count && count > 0; i++)
             {
-                if (items[i].itemData == itemData)
-                {
-                    items[i].count += count;
-                    if (items[i].count > itemData.maxStack)
-                        items[i].count = itemData.maxStack;
-                    return;
-                }
+                if (items[i].itemData != itemData)
+                    continue;
+
+                int space = itemData.maxStack - items[i].count;
+                int add = Mathf.Min(space, count);
+                items[i].count += add;
+                count -= add;
             }
 
-            items.Add(new InventoryItem(itemData, count));
+            while (count > 0)
+            {
+                int add = Mathf.Min(itemData.maxStack, count);
+                items.Add(new InventoryItem(itemData, add));
+                count -= add;
+            }
+
+            OnInventoryChanged?.Invoke();
         }
 
         public void RemoveItem(AbstractItemDataSO itemData, int count = 1)
         {
-            InventoryItem target = null;
-
-            for (int i = 0; i < items.Count; i++)
+            for (int i = items.Count - 1; i >= 0 && count > 0; i--)
             {
-                if (items[i].itemData == itemData)
-                {
-                    target = items[i];
-                    break;
-                }
+                if (items[i].itemData != itemData)
+                    continue;
+
+                int take = Mathf.Min(items[i].count, count);
+                items[i].count -= take;
+                count -= take;
+
+                if (items[i].count <= 0)
+                    items.RemoveAt(i);
             }
 
-            if (target == null)
-                return;
-
-            target.count -= count;
-
-            if (target.count <= 0)
-                items.Remove(target);
+            OnInventoryChanged?.Invoke();
         }
 
-        public List<InventoryItem> GetItemsByType(ItemType type)
+        public List<InventoryItem> GetItems<T>() where T : AbstractItemDataSO
         {
             List<InventoryItem> result = new List<InventoryItem>();
 
             foreach (InventoryItem item in items)
             {
-                if (item.itemData.ItemType == type)
+                if (item.itemData is T)
                     result.Add(item);
             }
 

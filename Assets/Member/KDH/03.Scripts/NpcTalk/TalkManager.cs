@@ -18,7 +18,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
         [Range(0f, 1f)]
         public float fadeAlpha = 0.5f;
 
-        public bool IsTalking { get; private set; }
+        public static bool IsTalking { get; private set; }
 
         private TalkNpc npc;
         private int index;
@@ -27,6 +27,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
         private void Awake()
         {
             Instance = this;
+            IsTalking = false;
         }
 
         private void OnEnable()

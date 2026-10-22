@@ -1,4 +1,6 @@
-namespace Member.PJM.Scripts.Actor
+using Member.PJM.Scripts.Actor.Stat.SO;
+
+namespace Member.PJM.Scripts.Actor.Stat.Module
 {
     public interface IActorStatModule
     {

@@ -49,7 +49,6 @@ namespace Script.NpcTalk
             IsTyping = true;
             lineText.maxVisibleCharacters = 0;
 
-            // 이거 안 하면 글자 수가 이전 대사 기준으로 나옴
             lineText.ForceMeshUpdate();
             int count = lineText.textInfo.characterCount;
 

@@ -763,6 +763,10 @@ PrefabInstance:
     - target: {fileID: 1825638517168238708, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: handWeapon
       value: 
+      objectReference: {fileID: 11400000, guid: a9874e1699d143b1ba0a2dad9a6b4007, type: 2}
+    - target: {fileID: 1825638517168238708, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      propertyPath: initWeapon
+      value: 
       objectReference: {fileID: 11400000, guid: 74d4b8331eeddb54dbb587e81acf81bc, type: 2}
     - target: {fileID: 3675789712654335990, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: m_Name
@@ -843,7 +847,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4571520335658110557, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1226285164}
   m_SourcePrefab: {fileID: 100100000, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
 --- !u!4 &347714661 stripped
 Transform:
@@ -1879,6 +1886,39 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: dd3dd00da8765e744b99247a96688ddf, type: 3}
+--- !u!1 &1226285156 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4571520335658110557, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
+  m_PrefabInstance: {fileID: 347714660}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1226285164
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1226285156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a638f2633af608c46bb0612190fa7377, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Demo.SparkTest
+  poolManager: {fileID: 11400000, guid: ace5346b9ee1abd45b69f9f18d2cc3b9, type: 2}
+  sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
+  sourceCollider: {fileID: 0}
+  surfaceOffset: 0.01
+  bladeStart: {fileID: 0}
+  bladeEnd: {fileID: 0}
+  bladeRadius: 0.05
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  triggerInteraction: 2
+  hitTag: Collidable
+  drawTrajectory: 1
+  sparkPointSpacing: 0.1
+  detectionInterval: 0.05
+  sameColliderInterval: 0.2
 --- !u!1001 &1232767892
 PrefabInstance:
   m_ObjectHideFlags: 0

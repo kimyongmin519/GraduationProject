@@ -829,7 +829,7 @@ GameObject:
   - component: {fileID: 1678658045}
   - component: {fileID: 1678658044}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: TestTarget
   m_TagString: Collidable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -922,7 +922,7 @@ Transform:
   m_GameObject: {fileID: 1678658043}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.09859, y: 1.92, z: 12.68}
+  m_LocalPosition: {x: 0, y: 2, z: 12}
   m_LocalScale: {x: 2, y: 4, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -1818,6 +1818,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Player.Combat.PlayerRollingSkill
   <SkillData>k__BackingField: {fileID: 11400000, guid: 18ed5bd73e93ef24ea13a5d91ef55a62, type: 2}
   rollingParam: {fileID: 11400000, guid: 7fd84639989481548bd2077e524202bd, type: 2}
+  rollingVfx: {fileID: 0}
+  effectDuration: 0
   useInvincible: 1
   invincibilityDuration: 0.4
   staminaAmount: 20
@@ -2212,6 +2214,7 @@ MonoBehaviour:
   attackSpeedParam: {fileID: 11400000, guid: 9096bbe88d67dad438f08d87a1669caf, type: 2}
   attackSpeedStat: {fileID: 11400000, guid: 32c3065cb625f2d46aa4304f35ccd092, type: 2}
   <CreateChannel>k__BackingField: {fileID: 11400000, guid: d8c3103cfdd0b754b9d2f0f648abd887, type: 2}
+  <DamageStat>k__BackingField: {fileID: 0}
 --- !u!1 &1550258697290986314
 GameObject:
   m_ObjectHideFlags: 0
@@ -4224,6 +4227,8 @@ GameObject:
   - component: {fileID: 8656051466261718499}
   - component: {fileID: 3372720862283925469}
   - component: {fileID: 8656051466261718500}
+  - component: {fileID: 8656051466261718501}
+  - component: {fileID: 8656051466261718502}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -6174,6 +6179,38 @@ MonoBehaviour:
   sparkPointSpacing: 0.1
   detectionInterval: 0.05
   sameColliderInterval: 0.2
+--- !u!114 &8656051466261718501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571520334680846702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b8bee86575c84811abc37ab9f6ade04b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Player.PlayerFootstepModule
+  leftFoot: {fileID: 7774455317426546778}
+  rightFoot: {fileID: 920962525921689579}
+  groundLayer:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  rayStartHeight: 0
+  rayDistance: 0
+  createChannel: {fileID: 11400000, guid: d8c3103cfdd0b754b9d2f0f648abd887, type: 2}
+--- !u!114 &8656051466261718502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571520334680846702}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14d555725df7464c9fafc1f042ec0682, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Player.PlayerAnimateTrigger
 --- !u!4 &8698302489229443699
 Transform:
   m_ObjectHideFlags: 0

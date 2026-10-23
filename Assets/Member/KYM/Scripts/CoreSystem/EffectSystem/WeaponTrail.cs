@@ -30,7 +30,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         [SerializeField] private float sampleAddInterval;
         private double _lastSampleAddTime;
 
-        private readonly List<TrailSample> _samples = new();
+        private readonly List<TrailSample> _samples = new(); //<- 환영 큐로 바꾸기
         private Mesh _trailMesh;
         private readonly List<Vector3> _vertices = new();
         private readonly List<int> _triangles = new();

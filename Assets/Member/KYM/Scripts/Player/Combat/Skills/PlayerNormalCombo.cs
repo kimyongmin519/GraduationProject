@@ -32,7 +32,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private AgentTrigger _trigger;
         private OverlapDamageCaster _damageCaster;
         private IWeaponAttackProvider _attackProvider;
-        private WeaponAttackSelection _currentAttack;
+        private WeaponAttackSelection _currentAttack; //하나의 모듈로 빼기
         private AttackStepData _step;
         private bool _previousManualMove;
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
@@ -52,8 +52,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
             influenceCollection = new StatInfluenceCollection();
             
-            /*influenceCollection.Add(new StatInfluenceInstance(statModule.GetSubStat(_skillModule.DamageStat), StatInfluenceType.Modifier,
-                )); // <- 내일 선한쌤께 질문*/
+            /*influenceCollection.Add(new StatInfluenceInstance(statModule.GetSubStat(_skillModule.DamageStat)
+                , StatInfluenceType.Modifier, _currentAttack.BaseDamage)
+                ); // <- 내일 선한쌤께 질문*/
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -127,7 +128,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         {
             /*DamageData damageData =
                 _currentAttack.CreateDamage(_step, _player, _player.transform.forward,
-                    statModule.GetSubStat(_skillModule.DamageStat).CurrentValue);*/ //보류
+                    statModule.GetSubStat(_skillModule.DamageStat).CurrentValue); //보류*/
 
             DamageData damageData =
                 _currentAttack.CreateDamage(_step, _player, _player.transform.forward);   

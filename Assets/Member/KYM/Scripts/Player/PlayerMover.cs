@@ -18,6 +18,7 @@ namespace Member.KYM.Scripts.Player
         private Vector3 _velocity;
         private float _verticalVelocity;
         private Vector3 _movementDirection;
+        private Transform _movementCamera;
         private CharacterController _characterController;
         private ModuleOwner _owner;
         private VfxModule _vfxModule;
@@ -43,7 +44,23 @@ namespace Member.KYM.Scripts.Player
         private bool IsInputDirectedRun => _player != null && _player.IsRunning && CanManualMove;
         private bool ShouldFaceMouse => IsCombatLocomotion && !IsInputDirectedRun;
         private bool RedirectRootMotion => ShouldFaceMouse || IsInputDirectedRun;
-        public Vector3 WorldMovementDirection => Quaternion.Euler(0f, -45f, 0f) * _movementDirection;
+        public Vector3 WorldMovementDirection
+        {
+            get
+            {
+                // 실제 출력 카메라를 기준으로 계산하여 시네머신 블렌딩 중 회전도 반영한다.
+                Vector3 forward = _movementCamera.forward;
+                forward.y = 0f;
+                if (forward.sqrMagnitude < 0.0001f)
+                {
+                    forward = _movementCamera.up;
+                    forward.y = 0f;
+                }
+                forward.Normalize();
+                Vector3 right = Vector3.Cross(Vector3.up, forward);
+                return right * _movementDirection.x + forward * _movementDirection.z;
+            }
+        }
         public Vector3 LocalMovementDirection => _owner.transform.InverseTransformDirection(WorldMovementDirection);
 
         public void UpdateMovementFacing()
@@ -63,6 +80,7 @@ namespace Member.KYM.Scripts.Player
         {
             _owner = owner;
             _player = owner as PlayerController;
+            _movementCamera = _player.PlayerInput.MainCam.transform;
             _combat = owner.GetModule<PlayerCombatModule>();
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();

@@ -11,11 +11,15 @@ namespace Member.KYM.Scripts.Player.Combat
     public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider, IAfterInitModule
     {
         [SerializeField] private WeaponDataSO handWeapon;
+        [Tooltip("에디터 플레이 중 값을 변경하면 무기 교체를 시도합니다. 전투 중 교체 제한은 유지됩니다.")]
         [SerializeField] private WeaponDataSO initWeapon;
         [SerializeField] private Transform weaponRoot;
         public WeaponDataSO CurrentWeaponData { get; private set; }
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
         private AnimationTrailTrigger _trailTrigger;
+#if UNITY_EDITOR
+        private WeaponDataSO _lastInspectorWeapon;
+#endif
 
         public event Action<WeaponType> OnWeaponChanged;
         public bool IsCombatLocked { get; private set; }
@@ -59,11 +63,12 @@ namespace Member.KYM.Scripts.Player.Combat
             if (weapon != null) weapon.gameObject.SetActive(true);
             OnWeaponChanged?.Invoke(data.WeaponType);
             
-            if (_trailTrigger !=null && weapon != null) //트레일 트리거가 존재할 때만 할 동작
+            if (_trailTrigger != null)
             {
-                WeaponTrail trail = weapon.GetComponentInChildren<WeaponTrail>(true);
-                if (trail != null)
-                    _trailTrigger.SetWeaponTrail(trail);
+                WeaponTrail trail = weapon != null
+                    ? weapon.GetComponentInChildren<WeaponTrail>(true)
+                    : null;
+                _trailTrigger.SetWeaponTrail(trail);
             }
             return true;
         }
@@ -75,8 +80,23 @@ namespace Member.KYM.Scripts.Player.Combat
 
         private void Start()
         {
+#if UNITY_EDITOR
+            _lastInspectorWeapon = initWeapon;
+#endif
             TryChangeWeapon(initWeapon);
         }
+
+#if UNITY_EDITOR
+        // 임시 테스트: 오브젝트 생성과 제거는 OnValidate 대신 플레이 루프에서 처리한다.
+        private void Update()
+        {
+            if (_lastInspectorWeapon == initWeapon) return;
+            _lastInspectorWeapon = initWeapon;
+
+            if (!TryChangeWeapon(initWeapon))
+                Debug.LogWarning("전투 중에는 테스트 무기도 교체할 수 없습니다.", this);
+        }
+#endif
 
         public bool TryUnequipWeapon() => TryChangeWeapon(handWeapon);
     }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
@@ -18,6 +19,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         [Header("투명도 페이드")]
         [SerializeField, Min(0f)] private float fadeDuration = 0.5f;
 
+        public UnityEvent OnStartCombat;
         private static readonly int OpacityHash = Shader.PropertyToID("_Opacity");
         private readonly Dictionary<GameObject, BarrierState> _barriers = new();
         private CombatZone _zone;
@@ -60,6 +62,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             foreach (GameObject barrier in deactivateOnEnter)
                 _barriers[barrier].Fade(false, fadeDuration);
+            
+            OnStartCombat?.Invoke();
         }
 
         // 외부에서 호출

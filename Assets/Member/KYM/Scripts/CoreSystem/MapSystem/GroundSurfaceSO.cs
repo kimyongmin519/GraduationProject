@@ -1,0 +1,11 @@
+﻿using GGMLib.ObjectPool.Runtime;
+using UnityEngine;
+
+namespace Member.KYM.Scripts.CoreSystem.MapSystem
+{
+    [CreateAssetMenu(fileName = "GroundSurface", menuName = "KymSO/Maps/Ground Surface", order = 0)]
+    public class GroundSurfaceSO : ScriptableObject
+    {
+        [field: SerializeField] public PoolItemSO FootstepEffect { get; private set; }
+    }
+}

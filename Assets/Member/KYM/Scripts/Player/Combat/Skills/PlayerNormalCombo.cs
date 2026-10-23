@@ -3,10 +3,10 @@ using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
-using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
-using Member.PJM.Scripts.Actor;
+using Member.PJM.Scripts.Actor.Stat;
+using Member.PJM.Scripts.Actor.Stat.Module;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
@@ -15,8 +15,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
     {
         [Header("히트 임팩트")]
         [SerializeField] private PoolItemSO impactVfxItem;
-        
-        //[SerializeField] private AssetNameSO[] comboEffects;
         
         [SerializeField] private float comboWindow = 0.4f; //이 시간안에 다시 입력하면 콤보가 이어진다.
 
@@ -27,11 +25,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [Header("임시")]
         [SerializeField] private float staminaAmount;
 
+        [Header("스탯 관련")]
         [SerializeField] private ActorStatModule statModule;
-        //[SerializeField] private List<MainStatInfluence>  mainStatInfluence;
+        private StatInfluenceCollection influenceCollection;
         
         private AgentTrigger _trigger;
-        private VfxModule _vfxModule;
         private OverlapDamageCaster _damageCaster;
         private IWeaponAttackProvider _attackProvider;
         private WeaponAttackSelection _currentAttack;
@@ -49,9 +47,13 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _attackProvider = _player.GetModule<IWeaponAttackProvider>();
             _trigger = _player.GetModule<AgentTrigger>();
             Debug.Assert(_trigger != null, "소드콤보 공격은 AgentTrigger 모듈이 필요합니다.");
-            _vfxModule = _player.GetModule<VfxModule>();
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             _damageCaster.InitCaster(_player);
+
+            influenceCollection = new StatInfluenceCollection();
+            
+            /*influenceCollection.Add(new StatInfluenceInstance(statModule.GetSubStat(_skillModule.DamageStat), StatInfluenceType.Modifier,
+                )); // <- 내일 선한쌤께 질문*/
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -85,7 +87,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _bufferedAttackTime = float.NegativeInfinity;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
-            _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             _damageCaster.OnHit += HandleHit;
             PlayCurrentStep();
@@ -120,17 +121,18 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
                 impactVfxItem, damage.HitPoint, rotation));
         }
-
-        private void HandleDamageCast()
-        {
-            if (!IsUsing) return;
-            _damageCaster.CastDamage(_damageCaster.transform.position, _player.transform.forward,
-                _currentAttack.CreateDamage(_step, _player, _player.transform.forward));
-        }
+        
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            _damageCaster.BeginDamageCast(_currentAttack.CreateDamage(_step, _player, _player.transform.forward));
+            /*DamageData damageData =
+                _currentAttack.CreateDamage(_step, _player, _player.transform.forward,
+                    statModule.GetSubStat(_skillModule.DamageStat).CurrentValue);*/ //보류
+
+            DamageData damageData =
+                _currentAttack.CreateDamage(_step, _player, _player.transform.forward);   
+            
+            _damageCaster.BeginDamageCast(damageData);
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
@@ -163,7 +165,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             ComboCounter++;
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
-            _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
             _damageCaster.OnHit -= HandleHit;
             _damageCaster.EndDamageCast();

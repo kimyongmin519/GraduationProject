@@ -18,8 +18,9 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         [SerializeField] private float currentValue;
 
         private readonly Dictionary<Guid, StatInfluenceInstance> _influences = new();
+        private bool _suppressNotifications;
 
-        public StatInfluenceValueTarget DefaultValueTarget => defaultValueTarget;
+        public StatInfluenceValueTarget DefaultValueTarget => defaultValueTarget;   
         public float CurrentValue => Mathf.Clamp(CalculateValue(currentValue, StatInfluenceValueTarget.CurrentValue), minValue, MaxValue);
         public float MaxValue => Mathf.Max(CalculateValue(maxValue, StatInfluenceValueTarget.MaxValue), minValue);
         public bool IsMax => Mathf.Approximately(CurrentValue, MaxValue);
@@ -27,8 +28,14 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
 
         private float CalculateValue(float initialValue, StatInfluenceValueTarget valueTarget)
         {
-            float modifier = 0f;
-            float multiplier = 1f;
+            GetInfluenceTotals(valueTarget, out float modifier, out float multiplier);
+            return (initialValue + modifier) * multiplier;
+        }
+
+        private void GetInfluenceTotals(StatInfluenceValueTarget valueTarget, out float modifier, out float multiplier)
+        {
+            modifier = 0f;
+            multiplier = 1f;
             foreach (StatInfluenceInstance influence in _influences.Values)
             {
                 if (influence.ValueTarget != valueTarget)
@@ -40,7 +47,51 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
                     multiplier += influence.Amount;
             }
 
-            return (initialValue + modifier) * multiplier;
+        }
+
+        /// <summary>SO의 기본 적용 대상 값을 일회성으로 변경하고 임시 influence는 즉시 해제합니다.</summary>
+        public float ApplyInstantChange(float amount)
+        {
+            if (float.IsNaN(amount) || float.IsInfinity(amount))
+                throw new ArgumentOutOfRangeException(nameof(amount));
+
+            float prevCurrent = CurrentValue;
+            float prevMax = MaxValue;
+            StatInfluenceValueTarget target = defaultValueTarget;
+            bool changesCurrent = target == StatInfluenceValueTarget.CurrentValue;
+            float previousValue = changesCurrent ? prevCurrent : prevMax;
+            GetInfluenceTotals(target, out float modifier, out float multiplier);
+            bool wasSuppressed = _suppressNotifications;
+            StatInfluenceInstance temporary = null;
+            _suppressNotifications = true;
+            try
+            {
+                // clamp로 가려진 초과량을 제거하고, 지정한 양만큼 최종 현재값이 변하도록 환산합니다.
+                float initialValue = previousValue / multiplier - modifier;
+                if (changesCurrent)
+                    currentValue = initialValue;
+                else
+                    maxValue = initialValue;
+
+                temporary = AddInfluence(StatInfluenceType.Modifier, amount / multiplier, target);
+                float result = changesCurrent ? CurrentValue : MaxValue;
+                temporary.Remove();
+
+                // 지속 influence를 이중 적용하지 않고 선택된 기준값에 결과를 확정합니다.
+                float committedValue = result / multiplier - modifier;
+                if (changesCurrent)
+                    currentValue = committedValue;
+                else
+                    maxValue = committedValue;
+            }
+            finally
+            {
+                temporary?.Remove();
+                _suppressNotifications = wasSuppressed;
+            }
+
+            NotifyChanged(prevCurrent, prevMax);
+            return (changesCurrent ? CurrentValue : MaxValue) - previousValue;
         }
 
         public StatInfluenceInstance AddInfluence(StatInfluenceType type, float amount,
@@ -81,16 +132,6 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         public void ClearInfluences(StatInfluenceValueTarget? valueTarget = null)
         {
             ClearInfluencesOfType(valueTarget ?? defaultValueTarget, null);
-        }
-
-        public void ClearModifiers(StatInfluenceValueTarget? valueTarget = null)
-        {
-            ClearInfluencesOfType(valueTarget ?? defaultValueTarget, StatInfluenceType.Modifier);
-        }
-
-        public void ClearMultipliers(StatInfluenceValueTarget? valueTarget = null)
-        {
-            ClearInfluencesOfType(valueTarget ?? defaultValueTarget, StatInfluenceType.Multiplier);
         }
 
         private void ClearInfluencesOfType(StatInfluenceValueTarget valueTarget, StatInfluenceType? type)
@@ -148,6 +189,9 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
 
         private void NotifyChanged(float prevCurrent, float prevMax)
         {
+            if (_suppressNotifications)
+                return;
+
             if (!Mathf.Approximately(MaxValue, prevMax))
                 OnMaxValueChanged?.Invoke(this, MaxValue, prevMax);
             if (!Mathf.Approximately(CurrentValue, prevCurrent))

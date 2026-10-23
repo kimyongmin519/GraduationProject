@@ -15,6 +15,29 @@ namespace Member.PJM.Scripts.Actor.Stat
             return influence;
         }
 
+        public bool TryUpdateInfluence(Guid id, float amount)
+        {
+            foreach (StatInfluenceInstance influence in _influences)
+            {
+                if (influence.Id != id)
+                    continue;
+
+                influence.SetAmount(amount);
+                return true;
+            }
+
+            return false;
+        }
+
+        public bool TryUpdateInfluence(StatInfluenceInstance influence, float amount)
+        {
+            if (!_influences.Contains(influence))
+                return false;
+
+            influence.SetAmount(amount);
+            return true;
+        }
+
         public void Remove(StatInfluenceInstance influence)
         {
             if (_influences.Remove(influence))

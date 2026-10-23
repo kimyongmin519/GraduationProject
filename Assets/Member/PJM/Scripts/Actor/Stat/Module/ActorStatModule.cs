@@ -17,6 +17,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
         private readonly Dictionary<ActorMainStatSO, ActorMainStatSO> _mainStats = new();
         private readonly Dictionary<ActorSubStatSO, ActorSubStatSO> _subStats = new();
         private bool _isInitialized;
+        
 
         public bool IsInitialized => _isInitialized;
 

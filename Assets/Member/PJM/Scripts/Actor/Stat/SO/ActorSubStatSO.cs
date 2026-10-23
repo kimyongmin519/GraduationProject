@@ -96,6 +96,27 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             return (changesCurrent ? CurrentValue : MaxValue) - previousValue;
         }
 
+        /// <summary>
+        /// 지속 influence를 건드리지 않고 최종 현재값을 amount만큼 변경합니다.
+        /// 스태미나/마나처럼 빈번하게 변하는 값에 사용하며, 실제 반영된 변화량을 반환합니다.
+        /// </summary>
+        public float ChangeCurrentValue(float amount)
+        {
+            if (float.IsNaN(amount) || float.IsInfinity(amount))
+                throw new ArgumentOutOfRangeException(nameof(amount));
+
+            float prevCurrent = CurrentValue;
+            float prevMax = MaxValue;
+            GetInfluenceTotals(StatInfluenceValueTarget.CurrentValue, out float modifier, out float multiplier);
+
+            // 지속 influence가 반영된 최종값 기준으로 증감한 뒤, 원본 currentValue로 환산해 보관합니다.
+            float targetCurrent = Mathf.Clamp(prevCurrent + amount, minValue, prevMax);
+            currentValue = targetCurrent / multiplier - modifier;
+
+            NotifyChanged(prevCurrent, prevMax);
+            return CurrentValue - prevCurrent;
+        }
+
         public StatInfluenceInstance AddInfluence(StatInfluenceType type, float amount,
             StatInfluenceValueTarget? valueTarget = null)
         {
@@ -109,7 +130,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             float prevMax = MaxValue;
             if (_runtimeInfluences.TryGetValue(influence.Id, out StatInfluenceInstance existing))
             {
-                if (existing.Amount == amount)
+                if (existing.Amount.Equals(amount))
                     return;
 
                 RemoveFromTotals(existing);

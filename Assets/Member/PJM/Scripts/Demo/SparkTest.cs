@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.PJM.Scripts.Demo
 {
@@ -21,7 +22,13 @@ namespace Member.PJM.Scripts.Demo
         [SerializeField] private QueryTriggerInteraction triggerInteraction = QueryTriggerInteraction.Collide;
         [SerializeField] private string hitTag = "Collidable";
         [SerializeField] private bool drawTrajectory = true;
-        [SerializeField, Range(0.05f, 1f)] private float sampleSpacingRatio = 0.5f;
+        [SerializeField, Min(0.01f)] private float sparkPointSpacing = 0.1f;
+        [Header("감지 간격")]
+        [Tooltip("전체 감지 간격(초)입니다. 0이면 매 프레임 검사합니다.")]
+        [SerializeField, Min(0f)] private float detectionInterval = 0.05f;
+        [Tooltip("동일 콜라이더를 다시 감지할 수 있는 간격(초)입니다.")]
+        [FormerlySerializedAs("sameColliderCooldown")]
+        [SerializeField, Min(0f)] private float sameColliderInterval = 0.2f;
 
         public readonly struct BladeFrame
         {
@@ -29,24 +36,28 @@ namespace Member.PJM.Scripts.Demo
             public readonly float Time;
             public readonly Vector3 Start;
             public readonly Vector3 End;
+            public readonly float Radius;
 
-            public BladeFrame(Vector3 start, Vector3 end)
+            public BladeFrame(Vector3 start, Vector3 end, float radius = 0f)
             {
                 Frame = UnityEngine.Time.frameCount;
                 Time = UnityEngine.Time.time;
                 Start = start;
                 End = end;
+                Radius = radius;
             }
         }
 
         private readonly List<BladeFrame> _trajectory = new();
-        private readonly HashSet<Collider> _hitColliders = new();
+        private readonly HashSet<(Collider collider, Vector3Int cell)> _detectedPoints = new();
+        private readonly Dictionary<Collider, float> _colliderCooldowns = new();
         private RaycastHit[] _castHits = new RaycastHit[16];
         private Collider[] _overlaps = new Collider[16];
         private bool _attacking;
         private Collider _sampledCollider;
         private BladeFrame _lastObservedFrame;
         private bool _hasObservedFrame;
+        private float _nextDetectionTime;
         public IReadOnlyList<BladeFrame> Trajectory => _trajectory.AsReadOnly();
 
         public Collider SourceCollider
@@ -69,14 +80,13 @@ namespace Member.PJM.Scripts.Demo
         }
 
         private bool HasValidSource => sourceCollider != null &&
-            ((bladeStart != null && bladeEnd != null) ||
-             (bladeStart == null && bladeEnd == null && sourceCollider is CapsuleCollider));
+            (sourceCollider is CapsuleCollider || (bladeStart != null && bladeEnd != null));
 
         private void ResetTrajectory()
         {
             _attacking = false;
             _trajectory.Clear();
-            _hitColliders.Clear();
+            _detectedPoints.Clear();
             _sampledCollider = sourceCollider;
             _hasObservedFrame = false;
         }
@@ -85,7 +95,7 @@ namespace Member.PJM.Scripts.Demo
         {
             get
             {
-                if (bladeStart != null || !(sourceCollider is CapsuleCollider capsule))
+                if (!(sourceCollider is CapsuleCollider capsule))
                     return Mathf.Max(bladeRadius, 0.001f);
                 Vector3 scale = capsule.transform.lossyScale;
                 float radialScale = capsule.direction == 0 ? Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z))
@@ -97,16 +107,18 @@ namespace Member.PJM.Scripts.Demo
 
         private void Awake()
         {
-            if (sourceCollider == null)
-                sourceCollider = GetComponentInChildren<Collider>(true);
 
-            bool hasMarkers = bladeStart != null && bladeEnd != null;
-            bool hasPartialMarkers = (bladeStart == null) != (bladeEnd == null);
-            if (sourceCollider != null && (hasPartialMarkers || (!hasMarkers && !(sourceCollider is CapsuleCollider))))
+            if (sourceCollider != null && !HasValidSource)
             {
                 Debug.LogError("SparkTest: Source Collider를 지정하세요. CapsuleCollider 외에는 Blade Start / Blade End도 필요합니다.", this);
             }
             ResetTrajectory();
+        }
+
+        private void Start()
+        {
+            if (sourceCollider == null)
+                sourceCollider = transform.Find("Weapons").GetComponentInChildren<Collider>(true);
         }
 
         private void LateUpdate()
@@ -161,7 +173,7 @@ namespace Member.PJM.Scripts.Demo
         private void StartRecording(bool includePreviousFrame = false)
         {
             _trajectory.Clear();
-            _hitColliders.Clear();
+            _detectedPoints.Clear();
             _attacking = true;
             // 직접 콜라이더를 켰을 때 첫 LateUpdate까지 지나간 경로도 검사합니다.
             if (includePreviousFrame && _hasObservedFrame &&
@@ -171,19 +183,22 @@ namespace Member.PJM.Scripts.Demo
 
         private BladeFrame ReadBladeFrame()
         {
-            BladeFrame current;
-            if (bladeStart != null)
-                current = new BladeFrame(bladeStart.position, bladeEnd.position);
-            else
+            if (sourceCollider is CapsuleCollider capsule)
             {
-                var capsule = (CapsuleCollider)sourceCollider;
                 Vector3 axis = capsule.direction == 0 ? Vector3.right
                     : capsule.direction == 1 ? Vector3.up : Vector3.forward;
-                Vector3 offset = axis * Mathf.Max(0f, capsule.height * 0.5f - capsule.radius);
-                current = new BladeFrame(capsule.transform.TransformPoint(capsule.center - offset),
-                    capsule.transform.TransformPoint(capsule.center + offset));
+                Vector3 scale = capsule.transform.lossyScale;
+                float axialScale = Mathf.Abs(capsule.direction == 0 ? scale.x
+                    : capsule.direction == 1 ? scale.y : scale.z);
+                float radius = SweepRadius;
+                Vector3 center = capsule.transform.TransformPoint(capsule.center);
+                Vector3 direction = capsule.transform.TransformDirection(axis).normalized;
+                // 검사 구의 반지름까지 포함한 전체 길이를 실제 캡슐 높이에 맞춥니다.
+                float halfSegment = Mathf.Max(0f, capsule.height * axialScale * 0.5f - radius);
+                Vector3 offset = direction * halfSegment;
+                return new BladeFrame(center - offset, center + offset, radius);
             }
-            return current;
+            return new BladeFrame(bladeStart.position, bladeEnd.position, SweepRadius);
         }
 
         private void CaptureFrame()
@@ -191,12 +206,23 @@ namespace Member.PJM.Scripts.Demo
             BladeFrame current = ReadBladeFrame();
             BladeFrame previous = _trajectory.Count > 0 ? _trajectory[_trajectory.Count - 1] : current;
             _trajectory.Add(current);
+            if (Time.time < _nextDetectionTime)
+                return;
+
+            _nextDetectionTime = Time.time + Mathf.Max(0f, detectionInterval);
+            _detectedPoints.Clear();
 
             // 애니메이션으로 움직인 대상 콜라이더 위치를 물리 쿼리에 반영합니다.
             Physics.SyncTransforms();
+            DetectFrame(previous, current);
+        }
+
+        private void DetectFrame(BladeFrame previous, BladeFrame current)
+        {
             float length = Mathf.Max(Vector3.Distance(previous.Start, previous.End),
                 Vector3.Distance(current.Start, current.End));
-            float spacing = SweepRadius * Mathf.Clamp(sampleSpacingRatio, 0.05f, 1f);
+            // 공간 샘플 간격은 검 두께로 자동 결정하고 시간 간격과 분리합니다.
+            float spacing = SweepRadius * 0.5f;
             int segments = Mathf.Max(1, Mathf.CeilToInt(length / spacing));
             float angle = Vector3.Angle(previous.End - previous.Start, current.End - current.Start) * Mathf.Deg2Rad;
             float travel = Mathf.Max(Vector3.Distance(previous.Start, current.Start),
@@ -210,7 +236,7 @@ namespace Member.PJM.Scripts.Demo
                 Vector3 previousBlade = previous.End - previous.Start;
                 Vector3 currentBlade = current.End - current.Start;
                 Vector3 blade = Vector3.Slerp(previousBlade, currentBlade, progress);
-                var toFrame = new BladeFrame(start, start + blade);
+                var toFrame = new BladeFrame(start, start + blade, SweepRadius);
                 for (int i = 0; i <= segments; i++)
                 {
                     float t = i / (float)segments;
@@ -282,7 +308,8 @@ namespace Member.PJM.Scripts.Demo
         {
             return other != null && other != sourceCollider &&
                 !other.transform.IsChildOf(transform.root) &&
-                !_hitColliders.Contains(other) && other.CompareTag(hitTag);
+                (!_colliderCooldowns.TryGetValue(other, out float nextTime) || Time.time >= nextTime) &&
+                other.CompareTag(hitTag);
         }
 
         private bool TryGetSurface(Collider other, Vector3 origin, Vector3 fallback, out RaycastHit hit)
@@ -323,13 +350,23 @@ namespace Member.PJM.Scripts.Demo
 
         private void SpawnSpark(Collider other, RaycastHit hit)
         {
-            _hitColliders.Add(other);
+            if (_colliderCooldowns.TryGetValue(other, out float nextTime) && Time.time < nextTime)
+                return;
+
+            // 이번 감지 안에서 같은 접촉 영역만 합칩니다.
+            float spacing = Mathf.Max(sparkPointSpacing, 0.01f);
+            Vector3Int cell = Vector3Int.FloorToInt(hit.point / spacing);
+            if (!_detectedPoints.Add((other, cell)))
+                return;
+
             Vector3 up = Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.99f
                 ? Vector3.forward : Vector3.up;
             PoolableVfx spark = poolManager.Pop<PoolableVfx>(sparkParticle);
             foreach (ParticleSystem particle in spark.GetComponentsInChildren<ParticleSystem>(true))
                 particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             spark.PlayVfx(hit.point + hit.normal * surfaceOffset, Quaternion.LookRotation(hit.normal, up));
+            // 첫 생성 즉시 쿨타임을 시작해 같은 검사 안의 후속 접촉점도 제한합니다.
+            _colliderCooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
             // 검이 비활성화되어도 풀 반환이 중단되지 않도록 VFX에서 실행합니다.
             spark.StartCoroutine(Push(spark));
         }
@@ -344,6 +381,9 @@ namespace Member.PJM.Scripts.Demo
         {
             _attacking = false;
             _hasObservedFrame = false;
+            _colliderCooldowns.Clear();
+            _detectedPoints.Clear();
+            _nextDetectionTime = 0f;
         }
 
         private void OnDrawGizmosSelected()
@@ -354,7 +394,9 @@ namespace Member.PJM.Scripts.Demo
             for (int i = 0; i < _trajectory.Count; i++)
             {
                 BladeFrame frame = _trajectory[i];
-                Gizmos.DrawLine(frame.Start, frame.End);
+                Vector3 direction = (frame.End - frame.Start).normalized;
+                Gizmos.DrawLine(frame.Start - direction * frame.Radius,
+                    frame.End + direction * frame.Radius);
                 if (i > 0)
                 {
                     Gizmos.DrawLine(_trajectory[i - 1].Start, frame.Start);
@@ -362,5 +404,6 @@ namespace Member.PJM.Scripts.Demo
                 }
             }
         }
+
     }
 }

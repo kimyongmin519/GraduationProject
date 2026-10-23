@@ -1,9 +1,9 @@
 using GGMLib.ModuleSystems;
-using Member.KYM.Scripts.Agents.StatSystem;
-using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -11,9 +11,8 @@ namespace Member.KYM.Scripts.Player
 
     public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable
     {
-        [SerializeField] private StatSO moveSpeedStat;
+        [SerializeField] private ActorSubStatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
-        //[SerializeField] private AssetNameSO footStepEffect;
         
         private Vector3 _velocity;
         private float _verticalVelocity;
@@ -22,7 +21,7 @@ namespace Member.KYM.Scripts.Player
         private CharacterController _characterController;
         private ModuleOwner _owner;
         private VfxModule _vfxModule;
-        private IStatModule _statModule; //스탯 모듈
+        private IActorStatModule _statModule; //스탯 모듈
         private Vector3 _autoVelocity;
         private float _moveSpeed; //변수 이름
         private PlayerRenderer _renderer;
@@ -85,23 +84,22 @@ namespace Member.KYM.Scripts.Player
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();
             _vfxModule = owner.GetModule<VfxModule>();
-            _statModule = owner.GetModule<IStatModule>();
+            _statModule = owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
         }
         
         public void AfterInit()
         {
-            //if (footStepEffect != null) _vfxModule?.StopVfx(footStepEffect.AssetHash);
-            _moveSpeed 
-                = _statModule.SubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange, moveSpeedStat.BaseValue);
+            /*_moveSpeed 
+                = _statModule.SubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange, moveSpeedStat.BaseValue);*/
         }
 
         private void OnDestroy()
         {
-            _statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange);
+            //_statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange);
         }
 
-        private void HandleMoveSpeedChange(StatSO stat, float currentValue, float prevValue)
+        private void HandleMoveSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
             _moveSpeed = currentValue;
         }

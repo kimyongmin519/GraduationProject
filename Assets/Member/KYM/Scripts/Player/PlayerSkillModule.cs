@@ -4,11 +4,11 @@ using System.Linq;
 using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.Player.Combat.Skills;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -18,7 +18,7 @@ namespace Member.KYM.Scripts.Player
     public class PlayerSkillModule : MonoBehaviour, IModule, ISkillModule, IAfterInitModule
     {
         [SerializeField] private AnimParamSO attackSpeedParam;
-        [SerializeField] private StatSO attackSpeedStat;
+        [SerializeField] private ActorSubStatSO attackSpeedStat;
         [field: SerializeField] public GameEventChannelSO CreateChannel { get; private set; }
         
         [Header("스탯 관련")] //나중에 몇개 더 추가 예정
@@ -29,7 +29,7 @@ namespace Member.KYM.Scripts.Player
         public PlayerController Player { get; private set; }
         public event Action OnCurrentSkillEnd;
 
-        private IStatModule _statModule;
+        private IActorStatModule _statModule;
         private IRenderer _renderer;
 
         private Dictionary<int, ISkill> _skillDict;
@@ -44,7 +44,7 @@ namespace Member.KYM.Scripts.Player
             Player = owner as PlayerController;
             _attackProvider = owner.GetModule<IWeaponAttackProvider>();
             Debug.Assert(Player != null, "플레이어 스킬 모듈은 플레이어의 자식으로 존재해야 합니다.");
-            _statModule = Owner.GetModule<IStatModule>();
+            _statModule = Owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "스킬 구동을 위한 필수 스탯모듈 누락");
             _renderer = Owner.GetModule<IRenderer>();
 
@@ -60,8 +60,8 @@ namespace Member.KYM.Scripts.Player
             Player.PlayerInput.OnAttackKeyPressed += HandleAttackKeyPressed;
             Player.PlayerInput.OnSlideKeyPressed += HandleSlideKeyPressed;
 
-            _atkSpeed = _statModule.SubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange
-                , attackSpeedStat.BaseValue);
+            /*_atkSpeed = _statModule.SubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange
+                , attackSpeedStat.BaseValue);*/
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
         }
 
@@ -73,14 +73,14 @@ namespace Member.KYM.Scripts.Player
                 Player.PlayerInput.OnAttackKeyPressed -= HandleAttackKeyPressed;
                 Player.PlayerInput.OnSlideKeyPressed -= HandleSlideKeyPressed;
             }
-            _statModule?.UnSubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange);
+            //_statModule?.UnSubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange);
         }
 
-        private void HandleAttackSpeedChange(StatSO stat, float currentValue, float prevValue)
+        /*private void HandleAttackSpeedChange(StatSO stat, float currentValue, float prevValue)
         {
             _atkSpeed = currentValue;
             _renderer.Animator.SetFloat(attackSpeedParam.ParamName, _atkSpeed);
-        }
+        }*/
         private void HandleSlideKeyPressed()
         {
             if (CanUseSkill(1))

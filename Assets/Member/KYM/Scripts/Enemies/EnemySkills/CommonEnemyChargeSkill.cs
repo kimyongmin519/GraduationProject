@@ -1,5 +1,4 @@
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
@@ -35,7 +34,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private INavMovement _movement;
         private NavAgentRenderer _navRenderer;
         private OverlapDamageCaster _damageCaster;
-        private IStatModule _statModule;
         
         private bool _previousStopped;
         private bool _previousNavigationPaused;
@@ -48,14 +46,12 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _movement = _ownerEnemy.GetModule<INavMovement>();
             _navRenderer = _renderer as NavAgentRenderer;
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
-            _statModule = _ownerEnemy.GetModule<IStatModule>();
             
             Debug.Assert(_trigger != null, "CommonEnemyChargeSkill은 AgentTrigger가 필요합니다.");
             Debug.Assert(_smoothRotate != null, "CommonEnemyChargeSkill은 ISmoothRotateMover가 필요합니다.");
             Debug.Assert(_movement != null, "CommonEnemyChargeSkill은 INavMovement가 필요합니다.");
             Debug.Assert(_navRenderer != null, "CommonEnemyChargeSkill은 NavAgentRenderer가 필요합니다.");
             Debug.Assert(_damageCaster != null, "CommonEnemyChargeSkill은 damageCaster가 필요합니다!");
-            Debug.Assert(_statModule != null, "CommonEnemyChargeSkill은 statModule이 필요합니다!");
             
             _damageCaster.InitCaster(_ownerEnemy);
         }
@@ -154,14 +150,13 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private void HandleDamageCast()
         {
             if (!IsUsing || _stage != ChargeStage.Attack) return;
-            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
-                _statModule.CalculateDamage(SkillData));
+            //_damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward);
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
             if (!IsUsing || _stage != ChargeStage.Attack || !IsAttackAnimation(animationEvent)) return;
-            _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
+            //_damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)

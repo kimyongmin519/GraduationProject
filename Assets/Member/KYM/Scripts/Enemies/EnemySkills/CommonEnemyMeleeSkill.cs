@@ -1,7 +1,7 @@
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.EnemySkills
@@ -20,7 +20,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
         private OverlapDamageCaster _damageCaster;
-        private IStatModule _statModule;
+        private IActorStatModule _statModule;
 
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -29,7 +29,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Debug.Assert(_trigger != null, $"애니메이션 트리거가 있어야 근접 공격 스킬이 정상적으로 작동합니다. {gameObject}");
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             Debug.Assert(_damageCaster != null, "CommonEnemyMeleeSkill은 데미지 캐스터를 필요로 합니다!");
-            _statModule = _ownerEnemy.GetModule<IStatModule>();
+            _statModule = _ownerEnemy.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "CommonEnemyMeleeSkill은 스탯 모듈을 필요로 합니다!");
                 
             if (isRotationAttack)
@@ -70,15 +70,15 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         private void HandleDamageCast()
         {
-            if (!IsUsing) return;
+            /*if (!IsUsing) return;
             _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
-                _statModule.CalculateDamage(SkillData));
+                _statModule.CalculateDamage(SkillData));*/
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            if (!IsUsing) return;
-            _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
+            /*if (!IsUsing) return;
+            _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));*/
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)

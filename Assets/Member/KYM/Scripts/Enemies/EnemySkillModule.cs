@@ -5,6 +5,8 @@ using Member.KYM.Scripts.CombatSystem;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -13,11 +15,11 @@ namespace Member.KYM.Scripts.Enemies
     public class EnemySkillModule : MonoBehaviour, IModule, ISkillModule, IAfterInitModule
     {
         [Header("어택 스피드 스탯")]
-        [SerializeField] private StatSO attackSpeedStat;
+        [SerializeField] private ActorSubStatSO attackSpeedStat;
         [SerializeField] private AnimParamSO attackSpeedParam;
 
         [Header("쿨다운 회복 속도 스탯")]
-        [SerializeField] private StatSO cooldownRecoverySpeedStat;
+        [SerializeField] private ActorSubStatSO cooldownRecoverySpeedStat;
 
         public ModuleOwner Owner { get; private set; }
         public AbstractEnemy Enemy { get; private set; }
@@ -26,7 +28,7 @@ namespace Member.KYM.Scripts.Enemies
 
         private Dictionary<int, ISkill> _skillDict;
         private ISkill _currentSkill;
-        private IStatModule _statModule;
+        private IActorStatModule _statModule;
         private IRenderer _renderer;
 
         private float _atkSpeed = 1f;
@@ -36,7 +38,7 @@ namespace Member.KYM.Scripts.Enemies
             Owner = owner;
             Enemy = Owner as AbstractEnemy;
             Debug.Assert(Enemy != null, "적의 스킬 모듈은 AbstractEnemy의 자식이어야 합니다.");
-            _statModule = Owner.GetModule<IStatModule>();
+            _statModule = Owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "스킬 구동을 위한 필수 스탯모듈 누락");
             _renderer = Owner.GetModule<IRenderer>();
 
@@ -51,7 +53,7 @@ namespace Member.KYM.Scripts.Enemies
 
         public void AfterInit()
         {
-            _atkSpeed = _statModule.SubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange
+            /*_atkSpeed = _statModule.SubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange
                 , attackSpeedStat.BaseValue);
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
             if (cooldownRecoverySpeedStat != null)
@@ -59,22 +61,22 @@ namespace Member.KYM.Scripts.Enemies
                 float recoverySpeed = _statModule.SubscribeStat(cooldownRecoverySpeedStat.AssetIndex,
                     HandleCooldownRecoverySpeedChange, cooldownRecoverySpeedStat.BaseValue);
                 ApplyCooldownRecoverySpeed(recoverySpeed);
-            }
+            }*/
         }
 
         private void OnDestroy()
         {
-            _statModule?.UnSubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange);
+            /*_statModule?.UnSubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange);
             if (cooldownRecoverySpeedStat != null)
-                _statModule?.UnSubscribeStat(cooldownRecoverySpeedStat.AssetIndex, HandleCooldownRecoverySpeedChange);
+                _statModule?.UnSubscribeStat(cooldownRecoverySpeedStat.AssetIndex, HandleCooldownRecoverySpeedChange);*/
         }
 
-        private void HandleCooldownRecoverySpeedChange(StatSO stat, float currentValue, float prevValue)
+        /*private void HandleCooldownRecoverySpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
             ApplyCooldownRecoverySpeed(currentValue);
-        }
+        }*/
 
-        private void ApplyCooldownRecoverySpeed(float speed)
+        /*private void ApplyCooldownRecoverySpeed(float speed)
         {
             if (_skillDict == null) return;
             foreach (ISkill skill in _skillDict.Values)
@@ -82,13 +84,13 @@ namespace Member.KYM.Scripts.Enemies
                 if (skill is ICooldownRecovery cooldownRecovery)
                     cooldownRecovery.SetCooldownRecoverySpeed(speed);
             }
-        }
+        }*/
 
-        private void HandleAttackSpeedChange(StatSO stat, float currentValue, float prevValue)
+        /*private void HandleAttackSpeedChange(StatSO stat, float currentValue, float prevValue)
         {
             _atkSpeed = currentValue;
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
-        }
+        }*/
 
         public bool CanUseAnySkill(GameObject target = null)
         {

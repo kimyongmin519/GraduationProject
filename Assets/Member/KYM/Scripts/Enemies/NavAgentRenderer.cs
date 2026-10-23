@@ -1,9 +1,10 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies
@@ -11,7 +12,7 @@ namespace Member.KYM.Scripts.Enemies
     public class NavAgentRenderer : AgentRenderer, IAfterInitModule
     {
         [SerializeField] private AnimParamSO moveSpeedMultiplierParam;
-        [SerializeField] private StatSO moveSpeedStat;
+        [SerializeField] private ActorSubStatSO moveSpeedStat;
         
         [Header("NavAgent의 position및 rotation 제어여부")]
         [SerializeField] private bool updateRotation;
@@ -47,7 +48,7 @@ namespace Member.KYM.Scripts.Enemies
         private INavMovement _navMovement;
         private IKnockbackable _knockback;
         private NavMeshAgent _navAgent;
-        private IStatModule _statModule;
+        private IActorStatModule _statModule;
         
         private Vector2 _velocity;
         private Vector2 _smoothDeltaPosition;
@@ -75,7 +76,7 @@ namespace Member.KYM.Scripts.Enemies
             _knockback = owner.GetModule<IKnockbackable>();
             _trigger = owner.GetModule<AgentTrigger>();
             Debug.Assert(_navMovement != null, "NavAgentRenderer는 INavMovement가 필요합니다.");
-            _statModule = owner.GetModule<IStatModule>();
+            _statModule = owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "NavAgentRenderer는 IStatModule 필요합니다.");
         }
 
@@ -86,19 +87,20 @@ namespace Member.KYM.Scripts.Enemies
             _navAgent.updatePosition = updatePosition;
             _navAgent.updateRotation = updateRotation;
 
-            _moveSpeedMultiplier = _statModule.SubscribeStat(
-                moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange, moveSpeedStat.BaseValue) * 0.1f;
+            /*_moveSpeedMultiplier = _statModule.SubscribeStat(
+                moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange, moveSpeedStat.BaseValue) * 0.1f;*/
             
             Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);
         }
 
         private void OnDestroy()
         {
-            if (_trigger != null) _trigger.OnAnimationEnd -= HandleTurnAnimationEnd;
-            _statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange);
+            if (_trigger != null)
+                _trigger.OnAnimationEnd -= HandleTurnAnimationEnd;
+            /*_statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange);*/
         }
 
-        private void HandleSpeedMultiplierChange(StatSO stat, float currentValue, float prevValue)
+        private void HandleSpeedMultiplierChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
             _moveSpeedMultiplier = currentValue;
             Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);

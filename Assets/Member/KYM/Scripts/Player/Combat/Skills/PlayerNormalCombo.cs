@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
@@ -5,6 +6,7 @@ using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.PJM.Scripts.Actor;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
@@ -24,6 +26,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         
         [Header("임시")]
         [SerializeField] private float staminaAmount;
+
+        [SerializeField] private ActorStatModule statModule;
+        //[SerializeField] private List<MainStatInfluence>  mainStatInfluence;
         
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;

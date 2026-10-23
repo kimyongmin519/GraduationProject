@@ -11,8 +11,8 @@ namespace Member.PJM.Scripts.Actor.Stat
     
     public enum StatInfluenceType
     {
-        Modifier,
-        Multiplier
+        Add,
+        Multiply
     }
 
     public enum StatInfluenceValueTarget
@@ -36,7 +36,7 @@ namespace Member.PJM.Scripts.Actor.Stat
         {
             if (target == null)
                 throw new ArgumentNullException(nameof(target));
-            if (type != StatInfluenceType.Modifier && type != StatInfluenceType.Multiplier)
+            if (type != StatInfluenceType.Add && type != StatInfluenceType.Multiply)
                 throw new ArgumentOutOfRangeException(nameof(type));
             StatInfluenceValueTarget resolvedTarget = valueTarget ?? target.DefaultValueTarget;
             if (resolvedTarget != StatInfluenceValueTarget.MaxValue && resolvedTarget != StatInfluenceValueTarget.CurrentValue)
@@ -51,7 +51,7 @@ namespace Member.PJM.Scripts.Actor.Stat
         public void SetAmount(float amount)
         {
             if (float.IsNaN(amount) || float.IsInfinity(amount) ||
-                (Type == StatInfluenceType.Multiplier && amount < 0f))
+                (Type == StatInfluenceType.Multiply && amount < 0f))
                 throw new ArgumentOutOfRangeException(nameof(amount));
 
             Target.SetInfluence(this, amount);

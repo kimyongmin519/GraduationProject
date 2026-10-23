@@ -510,7 +510,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 42c0645aa2f328742ad523eada32e3f4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Item.InventoryManager
-  items: []
+  items:
+  - itemData: {fileID: 11400000, guid: a15ce1fb74ca16b4fa127748dfa70380, type: 2}
+    count: 0
+  - itemData: {fileID: 11400000, guid: 8f3d5544d1b74d54e85c56fb6bb6279c, type: 2}
+    count: 0
+  - itemData: {fileID: 11400000, guid: 7efc0b4825eb6fd46bfeb206b1e7445f, type: 2}
+    count: 0
 --- !u!4 &1514671237
 Transform:
   m_ObjectHideFlags: 0
@@ -902,7 +908,7 @@ PrefabInstance:
     - target: {fileID: 3061466614222418345, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_Texture
       value: 
-      objectReference: {fileID: 8400000, guid: 2bb5c7053ea939c48ab63f63f287afc9, type: 2}
+      objectReference: {fileID: 8400000, guid: 61d9b9b6acc92ba4187b69daa85315a4, type: 2}
     - target: {fileID: 3120234764000351908, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_fontSize
       value: 40
@@ -930,6 +936,18 @@ PrefabInstance:
     - target: {fileID: 3134028493040929073, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3292959919040087696, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4281479730
+      objectReference: {fileID: 0}
+    - target: {fileID: 3292959919040087696, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
+    - target: {fileID: 3549014970445856968, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
+      propertyPath: m_Name
+      value: CoinIcon
       objectReference: {fileID: 0}
     - target: {fileID: 3849865404278961488, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_AnchorMax.x
@@ -1019,6 +1037,10 @@ PrefabInstance:
       propertyPath: m_fontSize
       value: 29.2
       objectReference: {fileID: 0}
+    - target: {fileID: 6257657908289958726, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
+      propertyPath: m_Name
+      value: Text
+      objectReference: {fileID: 0}
     - target: {fileID: 6276184727130573865, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 0
@@ -1078,6 +1100,10 @@ PrefabInstance:
     - target: {fileID: 6880632754175166911, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 365
+      objectReference: {fileID: 0}
+    - target: {fileID: 7498745941505475984, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
+      propertyPath: m_text
+      value: "\uAD11\uBB3C"
       objectReference: {fileID: 0}
     - target: {fileID: 7498745941505475984, guid: bca8874f88b1bb144a584cec5c944fe7, type: 3}
       propertyPath: m_fontSize
@@ -1180,10 +1206,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Item.PlayerEquipment
   weapon: {fileID: 0}
   armor: {fileID: 0}
-  artifacts:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
+  artifacts: []
 --- !u!4 &1918068003
 Transform:
   m_ObjectHideFlags: 0
@@ -1191,6 +1214,51 @@ Transform:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1918068001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2097525482
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2097525484}
+  - component: {fileID: 2097525483}
+  m_Layer: 0
+  m_Name: MoneyManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &2097525483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2097525482}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32f9833af737650428a31bdce76b6928, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Money.MoneyManager
+  money: 100
+--- !u!4 &2097525484
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2097525482}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
@@ -1210,3 +1278,4 @@ SceneRoots:
   - {fileID: 401717466}
   - {fileID: 1514671237}
   - {fileID: 1918068003}
+  - {fileID: 2097525484}

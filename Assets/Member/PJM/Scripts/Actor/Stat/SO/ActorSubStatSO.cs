@@ -190,10 +190,10 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         public void ResetForSpawn(float defaultCurrentValue)
         {
             ResetRuntimeState();
-            SetCurrentToMax(defaultCurrentValue, StatInfluenceValueTarget.CurrentValue);
+            InitializeValue(defaultCurrentValue, StatInfluenceValueTarget.CurrentValue);
         }
 
-        internal void SetCurrentToMax(float value, StatInfluenceValueTarget valueTarget)
+        internal void InitializeValue(float value, StatInfluenceValueTarget valueTarget)
         {
             float prevCurrent = CurrentValue;
             float prevMax = MaxValue;

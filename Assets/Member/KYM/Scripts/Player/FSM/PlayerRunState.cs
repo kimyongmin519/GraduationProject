@@ -28,9 +28,7 @@ namespace Member.KYM.Scripts.Player.FSM
             _staminaModule.TryUseStamina(Mathf.Min(cost, _staminaModule.CurrentStamina));
             if (_staminaModule.CurrentStamina > 0f) return;
             
-            bool hasMovementInput = (_player.PlayerInput.Movement.sqrMagnitude >= INPUT_DEADZONE * INPUT_DEADZONE)
-                                    && !_player.PlayerInput.IsSprintPressed;
-            _player.ChangeState(hasMovementInput ? PlayerState.WALK : PlayerState.IDLE, 0.15f);
+            _player.PlayerInput.SetSprintPressed(false);
         }
 
         protected override void HandleMovementChange(Vector2 movementKey)

@@ -1,6 +1,7 @@
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 
@@ -9,7 +10,10 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
     public class PlayerRollingSkill : AbstractPlayerSkill
     {
         [SerializeField] private AnimParamSO rollingParam;
-        //[SerializeField] private AssetNameSO rollingVfx;
+        
+        [Header("이펙트 관련")]
+        [SerializeField] private AssetNameSO rollingVfx;
+        [SerializeField] private float effectDuration;
         
         [Header("무적 판정")]
         [SerializeField] private bool useInvincible = true;
@@ -44,14 +48,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (!CanUseSkill(target) || !_player.StaminaModule.TryUseStamina(staminaAmount)) return;
 
             base.UseSkill(target);
-            /*if (rollingVfx != null)
-            {
-                _vfxModule?.PlayVfx(rollingVfx.AssetHash);
-            }*/
             
             ActiveInvincible();
             Vector3 direction = _movement.WorldMovementDirection;
             _movement.RotateTo(direction);
+            ShowRollingVfx();
             Rolling();
         }
 
@@ -64,6 +65,15 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             
         }
 
+        private async void ShowRollingVfx()
+        {
+            if (rollingVfx == null) return;
+            
+            _vfxModule.PlayVfx(rollingVfx.AssetHash);
+            await Awaitable.WaitForSecondsAsync(effectDuration);
+            _vfxModule.StopVfx(rollingVfx.AssetHash);
+        }
+
         private async void ActiveInvincible()
         {
             if (!useInvincible) return;
@@ -71,6 +81,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _healthModule.IsInvincible = true;
             await Awaitable.WaitForSecondsAsync(invincibilityDuration);
             _healthModule.IsInvincible = false;
+            if (rollingVfx != null)
+                _vfxModule.StopVfx(rollingVfx.AssetHash);
         }
 
         private void HandleAnimationEnd()
@@ -85,6 +97,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnAnimationEnd -= HandleAnimationEnd;
             _movement.SetMovementVelocity(Vector3.zero);
             base.StopSkill();
+        }
+
+        private void OnDisable()
+        {
+            if (IsUsing) StopSkill();
         }
 
     }

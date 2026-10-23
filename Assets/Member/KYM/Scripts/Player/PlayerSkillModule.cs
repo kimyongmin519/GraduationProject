@@ -9,7 +9,9 @@ using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.Player.Combat.Skills;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -18,6 +20,11 @@ namespace Member.KYM.Scripts.Player
         [SerializeField] private AnimParamSO attackSpeedParam;
         [SerializeField] private StatSO attackSpeedStat;
         [field: SerializeField] public GameEventChannelSO CreateChannel { get; private set; }
+        
+        [Header("스탯 관련")] //나중에 몇개 더 추가 예정
+        [field: FormerlySerializedAs("<StrengthStat>k__BackingField")]
+        [field:SerializeField] public ActorSubStatSO DamageStat { get; private set; }
+        
         public ModuleOwner Owner { get; private set; }
         public PlayerController Player { get; private set; }
         public event Action OnCurrentSkillEnd;

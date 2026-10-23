@@ -4,7 +4,6 @@ using System.Linq;
 using Member.KYM.Scripts.CombatSystem;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 using UnityEngine.UIElements;

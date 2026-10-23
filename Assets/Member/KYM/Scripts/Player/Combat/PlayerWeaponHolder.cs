@@ -18,7 +18,7 @@ namespace Member.KYM.Scripts.Player.Combat
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
         private AnimationTrailTrigger _trailTrigger;
 #if UNITY_EDITOR
-        private WeaponDataSO _lastInspectorWeapon;
+        private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
 #endif
 
         public event Action<WeaponType> OnWeaponChanged;

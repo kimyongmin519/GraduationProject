@@ -1,19 +1,16 @@
 using System;
-using Member.KYM.Scripts.Agents.StatSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.Boss.Effects
 {
     [CreateAssetMenu(fileName = "Boss stat effect", menuName = "KymSO/Boss/Effects/Stat")]
-    public class BossStatEffectSO : BossPhaseEffectSO
+    public class BossStatEffectSO : BossPhaseEffectSO //태윤이 스탯 모듈로 바꿔야함.
     {
-        [SerializeField] private StatSO stat;
-        [SerializeField] private float additive;
+        /*[SerializeField] private float additive;
         [SerializeField, Min(0f)] private float multiplier = 1f;
 
         public override BossPhaseEffect CreateEffect(AbstractEnemy owner)
         {
-            IStatModule stats = owner.GetModule<IStatModule>();
             if (stat == null || stats == null || !stats.TryGetStat(stat.AssetIndex, out StatSO runtimeStat))
                 throw new InvalidOperationException($"{name}: boss is missing the configured stat.");
             if (float.IsNaN(additive) || float.IsInfinity(additive) || multiplier < 0f
@@ -47,7 +44,7 @@ namespace Member.KYM.Scripts.Enemies.Boss.Effects
                 if (_stat == null) return;
                 _stat.RemoveModifier(_key);
                 _stat.RemoveMultiplier(_key);
-            }
-        }
+            }*/
+        //}
     }
 }

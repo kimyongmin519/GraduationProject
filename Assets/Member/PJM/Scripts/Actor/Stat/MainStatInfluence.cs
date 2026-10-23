@@ -11,7 +11,7 @@ namespace Member.PJM.Scripts.Actor.Stat
         public ActorMainStatSO mainStat;
         public List<SoftCap> softCaps;
 
-        [NonSerialized] public StatInfluenceInstance runtimeInfluence;
+        [NonSerialized] public StatInfluenceInstance AppliedInfluence;
     }
 
     [Serializable]

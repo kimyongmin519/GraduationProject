@@ -55,8 +55,13 @@ namespace Member.KYM.Scripts.Player
             Vector3 origin = curFoot.position + (Vector3.up * rayStartHeight);
 
             if (!Physics.Raycast(origin, Vector3.down,
-                    out RaycastHit hit, rayDistance, groundLayer, QueryTriggerInteraction.Ignore))
+                    out RaycastHit hit, rayDistance, groundLayer))
                 return;
+            
+            if (hit.collider.TryGetComponent(out WaterRippleSurface water))
+            {
+                water.AddRipple(hit.point);
+            }
             
             GroundSurface surface = hit.collider.GetComponent<GroundSurface>();
             

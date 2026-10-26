@@ -47,5 +47,15 @@ namespace Member.KYM.Scripts.Agents
             => (targetTrm.position - transform.position).sqrMagnitude <=  viewRadius * viewRadius;
         public int FindTargetsInRadius(float viewRadius)
             => Physics.OverlapSphereNonAlloc(transform.position, viewRadius, _colliderResults, whatIsTarget);
+        
+        public bool HasObstacle(Vector3 direction, float distance)
+        {
+            return Physics.Raycast(
+                transform.position,
+                direction.normalized,
+                distance,
+                whatIsObstacle,
+                QueryTriggerInteraction.Ignore);
+        }
     }
 }

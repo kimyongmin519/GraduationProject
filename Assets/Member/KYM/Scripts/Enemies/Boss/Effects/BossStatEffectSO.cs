@@ -1,32 +1,32 @@
-using System;
+using Member.PJM.Scripts.Actor.Stat;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.Boss.Effects
 {
     [CreateAssetMenu(fileName = "Boss stat effect", menuName = "KymSO/Boss/Effects/Stat")]
-    public class BossStatEffectSO : BossPhaseEffectSO //태윤이 스탯 모듈로 바꿔야함.
+    public class BossStatEffectSO : BossPhaseEffectSO
     {
-        /*[SerializeField] private float additive;
-        [SerializeField, Min(0f)] private float multiplier = 1f;
+        [SerializeField] private ActorSubStatSO stat;
+        [SerializeField] private float additive;
+        [Tooltip("배율 1.3은 30% 증가로 적용한다.")]
+        [SerializeField, Min(1f)] private float multiplier = 1f;
 
         public override BossPhaseEffect CreateEffect(AbstractEnemy owner)
         {
-            if (stat == null || stats == null || !stats.TryGetStat(stat.AssetIndex, out StatSO runtimeStat))
-                throw new InvalidOperationException($"{name}: boss is missing the configured stat.");
-            if (float.IsNaN(additive) || float.IsInfinity(additive) || multiplier < 0f
-                || float.IsNaN(multiplier) || float.IsInfinity(multiplier))
-                throw new InvalidOperationException($"{name}: invalid stat modifier.");
+            ActorSubStatSO runtimeStat = owner.GetModule<IActorStatModule>().GetSubStat(stat);
             return new StatEffect(runtimeStat, additive, multiplier);
         }
 
         private sealed class StatEffect : BossPhaseEffect
         {
-            private readonly StatSO _stat;
+            private readonly ActorSubStatSO _stat;
             private readonly float _additive;
             private readonly float _multiplier;
-            private readonly object _key = new object();
+            private readonly StatInfluenceCollection _influences = new();
 
-            public StatEffect(StatSO stat, float additive, float multiplier)
+            public StatEffect(ActorSubStatSO stat, float additive, float multiplier)
             {
                 _stat = stat;
                 _additive = additive;
@@ -35,16 +35,12 @@ namespace Member.KYM.Scripts.Enemies.Boss.Effects
 
             public override void Enter()
             {
-                _stat.AddModifier(_key, _additive);
-                _stat.AddMultiplier(_key, _multiplier);
+                _influences.Add(_stat.AddInfluence(StatInfluenceType.Add, _additive, StatInfluenceValueTarget.CurrentValue));
+                // Actor 스탯은 0.3을 30% 증가로 해석한다.
+                _influences.Add(_stat.AddInfluence(StatInfluenceType.Multiply, _multiplier - 1f, StatInfluenceValueTarget.CurrentValue));
             }
 
-            public override void Dispose()
-            {
-                if (_stat == null) return;
-                _stat.RemoveModifier(_key);
-                _stat.RemoveMultiplier(_key);
-            }*/
-        //}
+            public override void Dispose() => _influences.Clear();
+        }
     }
 }

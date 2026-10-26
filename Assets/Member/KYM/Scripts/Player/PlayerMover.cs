@@ -4,16 +4,23 @@ using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
-    
+
 
     public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable
     {
         [SerializeField] private ActorSubStatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
-        
+
+        #region stats
+
+        private ActorSubStatSO _runtimeMoveSpeed;
+
+        #endregion
+
         private Vector3 _velocity;
         private float _verticalVelocity;
         private Vector3 _movementDirection;
@@ -87,16 +94,21 @@ namespace Member.KYM.Scripts.Player
             _statModule = owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
         }
-        
+
         public void AfterInit()
         {
-            /*_moveSpeed 
-                = _statModule.SubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange, moveSpeedStat.BaseValue);*/
+            _runtimeMoveSpeed = _statModule.GetSubStat(moveSpeedStat);
+
+            _runtimeMoveSpeed.OnValueChanged += HandleMoveSpeedChange;
+
+            // 구독만 해서는 현재 값이 자동으로 전달되지 않는다.
+            _moveSpeed = _runtimeMoveSpeed.CurrentValue;
         }
 
         private void OnDestroy()
         {
-            //_statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange);
+            if (_runtimeMoveSpeed != null)
+                _runtimeMoveSpeed.OnValueChanged -= HandleMoveSpeedChange;
         }
 
         private void HandleMoveSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
@@ -168,11 +180,11 @@ namespace Member.KYM.Scripts.Player
             }
             if(CanManualMove)
                 _velocity = WorldMovementDirection;
-            else 
+            else
                 _velocity = _autoVelocity;
-            
+
             _velocity *= _moveSpeed * Time.fixedDeltaTime;
-//3명까지 - 회전에 러프를 적용시켜 보세요. 
+//3명까지 - 회전에 러프를 적용시켜 보세요.
             if (_velocity.sqrMagnitude > 0
                 && !ShouldFaceMouse
                 && (IsInputDirectedRun || !UseRootMotion || !_renderer.UpdateRotationByAnimator))
@@ -193,7 +205,7 @@ namespace Member.KYM.Scripts.Player
                 _verticalVelocity = -0.03f;
             else
                 _verticalVelocity += gravity * Time.fixedDeltaTime;
-            
+
             _velocity.y = _verticalVelocity * Time.fixedDeltaTime;
         }
 
@@ -210,6 +222,6 @@ namespace Member.KYM.Scripts.Player
             _knockbackVelocity = direction.normalized * speed;
             _knockbackRemaining = duration;
         }
-        
+
     }
 }

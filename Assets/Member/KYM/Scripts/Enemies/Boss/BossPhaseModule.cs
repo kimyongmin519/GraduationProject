@@ -100,7 +100,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
                 foreach (BossPhaseEffect effect in _effects.ToArray())
                 {
                     if (!IsAlive || !isActiveAndEnabled || _faulted) break;
-                    //effect.Tick(Time.deltaTime);
+                    effect.Tick(Time.deltaTime);
                 }
             }
             catch (Exception exception)
@@ -238,10 +238,10 @@ namespace Member.KYM.Scripts.Enemies.Boss
                     foreach (BossPhaseEffectSO definition in CurrentPhase.Effects)
                     {
                         if (definition == null) continue;
-                        //BossPhaseEffect effect = definition.CreateEffect(_owner);
-                        /*if (effect == null) throw new InvalidOperationException("페이즈 효과의 실행 객체가 생성되지 않았습니다.");
+                        BossPhaseEffect effect = definition.CreateEffect(_owner);
+                        if (effect == null) throw new InvalidOperationException("페이즈 효과의 실행 객체가 생성되지 않았습니다.");
                         _effects.Add(effect);
-                        effect.Enter();*/
+                        effect.Enter();
                     }
                 OnPhaseChanged?.Invoke(index, CurrentPhase);
                 return true;

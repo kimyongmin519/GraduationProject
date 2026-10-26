@@ -34,6 +34,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private INavMovement _movement;
         private NavAgentRenderer _navRenderer;
         private OverlapDamageCaster _damageCaster;
+        private DamageCalculateModule _damageCalculate;
         
         private bool _previousStopped;
         private bool _previousNavigationPaused;
@@ -54,6 +55,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Debug.Assert(_damageCaster != null, "CommonEnemyChargeSkill은 damageCaster가 필요합니다!");
             
             _damageCaster.InitCaster(_ownerEnemy);
+            _damageCalculate = _ownerEnemy.GetModule<DamageCalculateModule>();
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -150,13 +152,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private void HandleDamageCast()
         {
             if (!IsUsing || _stage != ChargeStage.Attack) return;
-            //_damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward);
+            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
+                _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
             if (!IsUsing || _stage != ChargeStage.Attack || !IsAttackAnimation(animationEvent)) return;
-            //_damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
+            _damageCaster.BeginDamageCast(_damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)

@@ -4493,8 +4493,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Agents.StaminaModule
   maxStamina: 100
   staminaRegainAmount: 1
-  staminaRegainInterval: 0.02
-  staminaRegainDelay: 1
+  staminaRegainInterval: 0.015
+  staminaRegainDelay: 0.75
 --- !u!4 &8812665663369881930 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6053683573221130861, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
@@ -4610,61 +4610,20 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 5283738727990951455, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-      propertyPath: statOverrides.Array.data[0].isUseOverride
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283738727990951455, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-      propertyPath: statOverrides.Array.data[0].overrideValue
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283738727990951455, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-      propertyPath: statOverrides.Array.data[1].isUseOverride
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 5283738727990951455, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-      propertyPath: statOverrides.Array.data[1].overrideValue
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 6246199401608835460, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
       propertyPath: m_Name
       value: PlayerStat
       objectReference: {fileID: 0}
-    m_RemovedComponents:
-    - {fileID: 5283738727990951455, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
+    m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 6246199401608835460, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 4796821008410776559}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
 --- !u!4 &887587478511851981 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4029715419688757440, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
   m_PrefabInstance: {fileID: 4304654856791978253}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &7859838573453246601 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 6246199401608835460, guid: c0e7e7417c301964f8aed0ee2876dc27, type: 3}
-  m_PrefabInstance: {fileID: 4304654856791978253}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &4796821008410776559
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7859838573453246601}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 77c976f831452174caf4762d9d1a293e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.Stat.Module.ActorStatModule
-  mainStatDefinitions:
-  - {fileID: 11400000, guid: 6ccac6881a11b0f41bc5ba6f73a6dcec, type: 2}
-  subStatDefinitions:
-  - {fileID: 11400000, guid: 6bf8a4304ffda29438839e9be3839aee, type: 2}
 --- !u!1001 &4724760769671813279
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4780,21 +4739,9 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3946026797896653235, guid: d646778a9df35bd42a73b8b4ea2460b5, type: 3}
-      propertyPath: statModule
-      value: 
-      objectReference: {fileID: 4796821008410776559}
-    - target: {fileID: 3946026797896653235, guid: d646778a9df35bd42a73b8b4ea2460b5, type: 3}
       propertyPath: staminaAmount
       value: 10
       objectReference: {fileID: 0}
-    - target: {fileID: 4806905041093319063, guid: d646778a9df35bd42a73b8b4ea2460b5, type: 3}
-      propertyPath: <DamageStat>k__BackingField
-      value: 
-      objectReference: {fileID: 11400000, guid: 6bf8a4304ffda29438839e9be3839aee, type: 2}
-    - target: {fileID: 4806905041093319063, guid: d646778a9df35bd42a73b8b4ea2460b5, type: 3}
-      propertyPath: <StrengthStat>k__BackingField
-      value: 
-      objectReference: {fileID: 11400000, guid: 6bf8a4304ffda29438839e9be3839aee, type: 2}
     - target: {fileID: 6282749721181872427, guid: d646778a9df35bd42a73b8b4ea2460b5, type: 3}
       propertyPath: staminaAmount
       value: 20
@@ -4890,7 +4837,7 @@ PrefabInstance:
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: initWeapon
       value: 
-      objectReference: {fileID: 11400000, guid: 74d4b8331eeddb54dbb587e81acf81bc, type: 2}
+      objectReference: {fileID: 11400000, guid: 69c220cf43076ce4da6d057157ea688a, type: 2}
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: weaponRoot
       value: 

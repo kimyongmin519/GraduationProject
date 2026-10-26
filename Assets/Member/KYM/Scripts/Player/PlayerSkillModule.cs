@@ -11,7 +11,6 @@ using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -20,11 +19,9 @@ namespace Member.KYM.Scripts.Player
         [SerializeField] private AnimParamSO attackSpeedParam;
         [SerializeField] private ActorSubStatSO attackSpeedStat;
         [field: SerializeField] public GameEventChannelSO CreateChannel { get; private set; }
-        
-        [Header("스탯 관련")] //나중에 몇개 더 추가 예정
-        [field: FormerlySerializedAs("<StrengthStat>k__BackingField")]
-        [field:SerializeField] public ActorSubStatSO DamageStat { get; private set; }
-        
+
+        private ActorSubStatSO _runtimeAttackSpeed;
+
         public ModuleOwner Owner { get; private set; }
         public PlayerController Player { get; private set; }
         public event Action OnCurrentSkillEnd;
@@ -37,7 +34,7 @@ namespace Member.KYM.Scripts.Player
         private IWeaponAttackProvider _attackProvider;
         public bool IsUsingSkill => _currentSkill is { IsUsing: true };
         private float _atkSpeed = 1f;
-        
+
         public void Initialize(ModuleOwner owner)
         {
             Owner = owner;
@@ -50,7 +47,7 @@ namespace Member.KYM.Scripts.Player
 
             _skillDict = GetComponentsInChildren<ISkill>()
                 .ToDictionary(skill => skill.SkillData.skillIndex);
-            
+
             foreach(ISkill skill in _skillDict.Values)
                 skill.InitializeSkill(this);
         }
@@ -60,9 +57,9 @@ namespace Member.KYM.Scripts.Player
             Player.PlayerInput.OnAttackKeyPressed += HandleAttackKeyPressed;
             Player.PlayerInput.OnSlideKeyPressed += HandleSlideKeyPressed;
 
-            /*_atkSpeed = _statModule.SubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange
-                , attackSpeedStat.BaseValue);*/
-            _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
+            _runtimeAttackSpeed = _statModule.GetSubStat(attackSpeedStat);
+            _runtimeAttackSpeed.OnValueChanged += HandleAttackSpeedChange;
+            HandleAttackSpeedChange(_runtimeAttackSpeed, _runtimeAttackSpeed.CurrentValue, 0f);
         }
 
 
@@ -73,14 +70,18 @@ namespace Member.KYM.Scripts.Player
                 Player.PlayerInput.OnAttackKeyPressed -= HandleAttackKeyPressed;
                 Player.PlayerInput.OnSlideKeyPressed -= HandleSlideKeyPressed;
             }
-            //_statModule?.UnSubscribeStat(attackSpeedStat.AssetIndex, HandleAttackSpeedChange);
+
+            if (_runtimeAttackSpeed != null)
+                _runtimeAttackSpeed.OnValueChanged -= HandleAttackSpeedChange;
         }
 
-        /*private void HandleAttackSpeedChange(StatSO stat, float currentValue, float prevValue)
+        private void HandleAttackSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            _atkSpeed = currentValue;
-            _renderer.Animator.SetFloat(attackSpeedParam.ParamName, _atkSpeed);
-        }*/
+            // Actor 공격속도 100을 애니메이션 기본 배율 1로 환산한다.
+            _atkSpeed = currentValue / 100f;
+            _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
+        }
+
         private void HandleSlideKeyPressed()
         {
             if (CanUseSkill(1))

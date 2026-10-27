@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DG.Tweening;
+using EasyTextEffects.Editor.MyBoxCopy.Extensions;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.Events;
@@ -31,7 +32,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             CacheBarriers(activateOnEnter);
             CacheBarriers(deactivateOnEnter);
         }
-
         private void CacheBarriers(GameObject[] barriers)
         {
             foreach (GameObject barrier in barriers)
@@ -44,17 +44,19 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private void OnEnable()
         {
             _zone.OnPlayerEnter += HandlePlayerEnter;
+            _zone.OnCombatCleared += EndCombat;
         }
 
         private void OnDisable()
         {
             _zone.OnPlayerEnter -= HandlePlayerEnter;
+            _zone.OnCombatCleared -= EndCombat;
         }
 
         private void HandlePlayerEnter(PlayerController player)
         {
             // 처음 입장할 때만 닫고, 전투 종료 후 재입장하면 닫지않음 (일단 임시)
-            if (_hasEntered) return;
+            if (_hasEntered || _zone.IsCleared) return;
             _hasEntered = true;
 
             foreach (GameObject barrier in activateOnEnter)

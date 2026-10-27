@@ -36,7 +36,7 @@ namespace Member.KYM.Scripts.CombatSystem
             return damage;
         }
 
-        public DamageData CreateDamage(SkillDataSO skill, Vector3 direction)
+        public DamageData  CreateDamage(SkillDataSO skill, Vector3 direction)
         {
             return CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
         }

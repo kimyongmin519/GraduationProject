@@ -1,4 +1,5 @@
 using GGMLib.EventSystem;
+using GGMLib.ModuleSystems;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
 
@@ -8,6 +9,24 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     {
         public static readonly ShowPoolingEffect ShowPoolingEffect = new();
         public static readonly ShowDisintegrateEffect ShowDisintegrate = new();
+        public static readonly ShowDamageText ShowDamageText = new();
+    }
+
+    public class ShowDamageText : GameEvent
+    {
+        public PoolItemSO ItemData;
+        public Vector3 Position;
+        public float DamageAmount;
+        public ModuleOwner Attacker;
+
+        public ShowDamageText InitData(PoolItemSO itemData, Vector3 position, float damageAmount, ModuleOwner attacker)
+        {
+            ItemData = itemData;
+            Position = position;
+            DamageAmount = damageAmount;
+            Attacker = attacker;
+            return this;
+        }
     }
 
     public class ShowPoolingEffect : GameEvent

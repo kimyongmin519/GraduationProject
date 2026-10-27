@@ -58,7 +58,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _trigger.OnFacingLocked += StopRotate;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
-            _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             
             if (isRotationAttack)
@@ -67,17 +66,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _renderer.PlayClip(RandAttackParamHash(), 0, crossFadeDuration);
         }
 
-        private void HandleDamageCast()
-        {
-            if (!IsUsing) return;
-            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
-                _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
-        }
-
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
             if (!IsUsing) return;
-            _damageCaster.BeginDamageCast(_damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
+
+            DamageData damageData = _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward);
+            
+            Debug.Log(damageData.DamageAmount);
+            _damageCaster.BeginDamageCast(damageData);
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
@@ -103,7 +99,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnFacingLocked -= StopRotate;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
-            _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
             if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
             base.StopSkill();

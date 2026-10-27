@@ -35,16 +35,12 @@ namespace Member.KDH._03.Scripts.UI
         private void OnEnable()
         {
             InventoryManager.OnInventoryChanged += Refresh;
+            Refresh();
         }
 
         private void OnDisable()
         {
             InventoryManager.OnInventoryChanged -= Refresh;
-        }
-
-        private void Start()
-        {
-            Refresh();
         }
 
         private void ChangeTab(Func<List<InventoryItem>> tab)

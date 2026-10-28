@@ -1,20 +1,26 @@
 using GGMLib.ModuleSystems;
-using Member.KYM.Scripts.Agents.StatSystem;
-using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
-    
+
 
     public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable
     {
-        [SerializeField] private StatSO moveSpeedStat;
+        [SerializeField] private ActorSubStatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
-        //[SerializeField] private AssetNameSO footStepEffect;
-        
+
+        #region stats
+
+        private ActorSubStatSO _runtimeMoveSpeed;
+
+        #endregion
+
         private Vector3 _velocity;
         private float _verticalVelocity;
         private Vector3 _movementDirection;
@@ -22,7 +28,7 @@ namespace Member.KYM.Scripts.Player
         private CharacterController _characterController;
         private ModuleOwner _owner;
         private VfxModule _vfxModule;
-        private IStatModule _statModule; //스탯 모듈
+        private IActorStatModule _statModule; //스탯 모듈
         private Vector3 _autoVelocity;
         private float _moveSpeed; //변수 이름
         private PlayerRenderer _renderer;
@@ -85,23 +91,27 @@ namespace Member.KYM.Scripts.Player
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();
             _vfxModule = owner.GetModule<VfxModule>();
-            _statModule = owner.GetModule<IStatModule>();
+            _statModule = owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
         }
-        
+
         public void AfterInit()
         {
-            //if (footStepEffect != null) _vfxModule?.StopVfx(footStepEffect.AssetHash);
-            _moveSpeed 
-                = _statModule.SubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange, moveSpeedStat.BaseValue);
+            _runtimeMoveSpeed = _statModule.GetSubStat(moveSpeedStat);
+
+            _runtimeMoveSpeed.OnValueChanged += HandleMoveSpeedChange;
+
+            // 구독만 해서는 현재 값이 자동으로 전달되지 않는다.
+            _moveSpeed = _runtimeMoveSpeed.CurrentValue;
         }
 
         private void OnDestroy()
         {
-            _statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleMoveSpeedChange);
+            if (_runtimeMoveSpeed != null)
+                _runtimeMoveSpeed.OnValueChanged -= HandleMoveSpeedChange;
         }
 
-        private void HandleMoveSpeedChange(StatSO stat, float currentValue, float prevValue)
+        private void HandleMoveSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
             _moveSpeed = currentValue;
         }
@@ -170,11 +180,11 @@ namespace Member.KYM.Scripts.Player
             }
             if(CanManualMove)
                 _velocity = WorldMovementDirection;
-            else 
+            else
                 _velocity = _autoVelocity;
-            
+
             _velocity *= _moveSpeed * Time.fixedDeltaTime;
-//3명까지 - 회전에 러프를 적용시켜 보세요. 
+//3명까지 - 회전에 러프를 적용시켜 보세요.
             if (_velocity.sqrMagnitude > 0
                 && !ShouldFaceMouse
                 && (IsInputDirectedRun || !UseRootMotion || !_renderer.UpdateRotationByAnimator))
@@ -195,7 +205,7 @@ namespace Member.KYM.Scripts.Player
                 _verticalVelocity = -0.03f;
             else
                 _verticalVelocity += gravity * Time.fixedDeltaTime;
-            
+
             _velocity.y = _verticalVelocity * Time.fixedDeltaTime;
         }
 
@@ -212,6 +222,6 @@ namespace Member.KYM.Scripts.Player
             _knockbackVelocity = direction.normalized * speed;
             _knockbackRemaining = duration;
         }
-        
+
     }
 }

@@ -35,11 +35,6 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
             CreateSubStats();
             RebindSubStatInfluences();
             RefreshAllSubStats();
-            foreach (ActorSubStatSO stat in _subStats.Values)
-            {
-                if (stat.DefaultValueTarget == StatInfluenceValueTarget.MaxValue)
-                    stat.InitializeValue(stat.MaxValue, StatInfluenceValueTarget.CurrentValue);
-            }
 
             SubscribeMainStats();
             _isInitialized = true;
@@ -95,16 +90,16 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
         {
             foreach (ActorSubStatSO subStat in _subStats.Values)
             {
-                if (subStat.influences == null)
+                if (subStat.mainStatInfluences == null)
                     continue;
 
-                for (int i = 0; i < subStat.influences.Count; i++)
+                for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
                 {
-                    MainStatInfluence influence = subStat.influences[i];
+                    MainStatInfluence influence = subStat.mainStatInfluences[i];
                     if (_mainStats.TryGetValue(influence.mainStat, out ActorMainStatSO mainStat))
                     {
                         influence.mainStat = mainStat;
-                        subStat.influences[i] = influence;
+                        subStat.mainStatInfluences[i] = influence;
                     }
                 }
             }
@@ -130,35 +125,35 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
 
         private void RefreshSubStat(ActorSubStatSO subStat)
         {
-            if (subStat.influences == null)
+            if (subStat.mainStatInfluences == null)
                 return;
 
-            for (int i = 0; i < subStat.influences.Count; i++)
+            for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
             {
-                MainStatInfluence influence = subStat.influences[i];
+                MainStatInfluence influence = subStat.mainStatInfluences[i];
                 if (influence.mainStat == null || influence.mainStat.Value <= 1)
                 {
-                    influence.runtimeInfluence?.Remove();
-                    influence.runtimeInfluence = null;
-                    subStat.influences[i] = influence;
+                    influence.AppliedInfluence?.Remove();
+                    influence.AppliedInfluence = null;
+                    subStat.mainStatInfluences[i] = influence;
 
                     continue;
                 }
 
-                if (influence.runtimeInfluence != null &&
-                    influence.runtimeInfluence.ValueTarget != subStat.DefaultValueTarget)
+                if (influence.AppliedInfluence != null &&
+                    influence.AppliedInfluence.ValueTarget != subStat.DefaultValueTarget)
                 {
-                    influence.runtimeInfluence.Remove();
-                    influence.runtimeInfluence = null;
+                    influence.AppliedInfluence.Remove();
+                    influence.AppliedInfluence = null;
                 }
 
                 float amount = CalculateInfluenceValue(influence);
-                if (influence.runtimeInfluence != null)
-                    influence.runtimeInfluence.SetAmount(amount);
+                if (influence.AppliedInfluence != null)
+                    influence.AppliedInfluence.SetAmount(amount);
                 else
-                    influence.runtimeInfluence = subStat.AddInfluence(StatInfluenceType.Modifier, amount);
+                    influence.AppliedInfluence = subStat.AddInfluence(StatInfluenceType.Add, amount);
 
-                subStat.influences[i] = influence;
+                subStat.mainStatInfluences[i] = influence;
             }
         }
 
@@ -181,14 +176,14 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
 
             foreach (ActorSubStatSO stat in _subStats.Values)
             {
-                if (stat.influences != null)
+                if (stat.mainStatInfluences != null)
                 {
-                    for (int i = 0; i < stat.influences.Count; i++)
+                    for (int i = 0; i < stat.mainStatInfluences.Count; i++)
                     {
-                        MainStatInfluence influence = stat.influences[i];
-                        influence.runtimeInfluence?.Remove();
-                        influence.runtimeInfluence = null;
-                        stat.influences[i] = influence;
+                        MainStatInfluence influence = stat.mainStatInfluences[i];
+                        influence.AppliedInfluence?.Remove();
+                        influence.AppliedInfluence = null;
+                        stat.mainStatInfluences[i] = influence;
                     }
                 }
 

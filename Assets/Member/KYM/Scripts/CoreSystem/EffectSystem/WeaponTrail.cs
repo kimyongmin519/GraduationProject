@@ -1,12 +1,9 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
-using NUnit.Framework;
 using UnityEngine;
-using UnityEngine.Serialization;
 using Vector3 = UnityEngine.Vector3;
 
 namespace Member.KYM.Scripts.CoreSystem.EffectSystem
@@ -30,7 +27,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         [SerializeField] private float sampleAddInterval;
         private double _lastSampleAddTime;
 
-        private readonly List<TrailSample> _samples = new();
+        private readonly Queue<TrailSample> _samples = new(64);
         private Mesh _trailMesh;
         private readonly List<Vector3> _vertices = new();
         private readonly List<int> _triangles = new();
@@ -91,7 +88,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
             if (_isEmitting)
             {
-                _samples.Add(new TrailSample
+                _samples.Enqueue(new TrailSample
                 {
                     Start = currentStart,
                     End = currentEnd,
@@ -100,9 +97,9 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             }
 
             while (_samples.Count > 0
-                   && currentTime - _samples[0].CreatedTime > trailLifetime)
+                   && currentTime - _samples.Peek().CreatedTime > trailLifetime)
             {
-                _samples.RemoveAt(0); //가장 오래된 샘플을 지운다.
+                _samples.Dequeue(); //가장 오래된 샘플을 지운다.
             }
         }
 
@@ -117,10 +114,9 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             
             Transform meshTransform = trailMeshFilter.transform;
 
-            for (int i = 0; i < _samples.Count; i++)
+            int i = 0;
+            foreach (TrailSample sample in _samples)
             {
-                TrailSample sample = _samples[i];
-                
                 Vector3 center = (sample.Start + sample.End) * 0.5f;
 
                 
@@ -133,18 +129,22 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
                 _vertices.Add(meshTransform.InverseTransformPoint(start));
                 _vertices.Add(meshTransform.InverseTransformPoint(end));
-                
-                if (i == 0) continue; //그리기 시작한거면 넘어가기
 
-                int index = (i - 1) * 2;
-                
-                _triangles.Add(index);
-                _triangles.Add(index + 1);
-                _triangles.Add(index + 2);
-                
-                _triangles.Add(index + 2);
-                _triangles.Add(index + 1);
-                _triangles.Add(index + 3);
+                if (i > 0) //그리기 시작한거는 넘어가고 그 이후부터 add
+                {
+                    int index = (i - 1) * 2;
+                    
+                    _triangles.Add(index);
+                    _triangles.Add(index + 1);
+                    _triangles.Add(index + 2);
+                    
+                    _triangles.Add(index + 2);
+                    _triangles.Add(index + 1);
+                    _triangles.Add(index + 3);
+                }
+
+
+                i++;
             }
 
             _trailMesh.SetVertices(_vertices);

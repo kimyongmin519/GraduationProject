@@ -4,11 +4,11 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.CameraSystem
 {
-    [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
+    [RequireComponent(typeof(Rigidbody))]
     [DisallowMultipleComponent]
     public class CameraZoneTrigger : MonoBehaviour
     {
-        [Header("이 구역에서 사용할 카메라")]
+        [Header("자기 휘하 자식에 있는 콜라이더가 카메라의 전 범위가 되며 Trigger로 설정해야한다.")]
         [SerializeField] private CinemachineCamera targetCamera;
         [SerializeField] private int activePriority = 10;
 
@@ -16,12 +16,12 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
         private PrioritySettings _previousPriority;
         private bool _previousEnabled;
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetActiveZone() => _activeZone = null;
-
         private void Awake()
         {
-            GetComponent<BoxCollider>().isTrigger = true;
+            BoxCollider[] boxColliders = GetComponentsInChildren<BoxCollider>();
+            foreach (BoxCollider boxCollider in boxColliders)
+                boxCollider.isTrigger = true;
+            
             Rigidbody body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;

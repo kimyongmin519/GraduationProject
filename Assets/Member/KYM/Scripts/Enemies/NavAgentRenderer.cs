@@ -1,9 +1,10 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies
@@ -11,8 +12,9 @@ namespace Member.KYM.Scripts.Enemies
     public class NavAgentRenderer : AgentRenderer, IAfterInitModule
     {
         [SerializeField] private AnimParamSO moveSpeedMultiplierParam;
-        [SerializeField] private StatSO moveSpeedStat;
-        
+        [SerializeField] private ActorSubStatSO moveSpeedStat;
+        private ActorSubStatSO _runtimeMoveSpeed;
+
         [Header("NavAgent의 position및 rotation 제어여부")]
         [SerializeField] private bool updateRotation;
         [SerializeField] private bool updatePosition;
@@ -34,7 +36,7 @@ namespace Member.KYM.Scripts.Enemies
         private float _turnClipDirection;
         private bool _turnClipEnded;
         private AgentTrigger _trigger;
-        
+
 
         public bool HasTurnAnimations => turnLeft90Param != null && turnRight90Param != null
             && turnLeft180Param != null && turnRight180Param != null && turnEndParam != null
@@ -43,12 +45,12 @@ namespace Member.KYM.Scripts.Enemies
             && Animator.HasState(0, turnLeft180Param.ParamHash)
             && Animator.HasState(0, turnRight180Param.ParamHash)
             && Animator.HasState(0, turnEndParam.ParamHash);
-        
+
         private INavMovement _navMovement;
         private IKnockbackable _knockback;
         private NavMeshAgent _navAgent;
-        private IStatModule _statModule;
-        
+        private IActorStatModule _statModule;
+
         private Vector2 _velocity;
         private Vector2 _smoothDeltaPosition;
         private float _moveSpeedMultiplier;
@@ -75,8 +77,8 @@ namespace Member.KYM.Scripts.Enemies
             _knockback = owner.GetModule<IKnockbackable>();
             _trigger = owner.GetModule<AgentTrigger>();
             Debug.Assert(_navMovement != null, "NavAgentRenderer는 INavMovement가 필요합니다.");
-            _statModule = owner.GetModule<IStatModule>();
-            Debug.Assert(_statModule != null, "NavAgentRenderer는 IStatModule 필요합니다.");
+            _statModule = owner.GetModule<IActorStatModule>();
+            Debug.Assert(_statModule != null, "NavAgentRenderer는 IActorStatModule 필요합니다.");
         }
 
         public void AfterInit()
@@ -86,21 +88,24 @@ namespace Member.KYM.Scripts.Enemies
             _navAgent.updatePosition = updatePosition;
             _navAgent.updateRotation = updateRotation;
 
-            _moveSpeedMultiplier = _statModule.SubscribeStat(
-                moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange, moveSpeedStat.BaseValue) * 0.1f;
-            
-            Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);
+            _runtimeMoveSpeed = _statModule.GetSubStat(moveSpeedStat);
+            _runtimeMoveSpeed.OnValueChanged += HandleSpeedMultiplierChange;
+            HandleSpeedMultiplierChange(_runtimeMoveSpeed, _runtimeMoveSpeed.CurrentValue, 0f);
         }
 
         private void OnDestroy()
         {
-            if (_trigger != null) _trigger.OnAnimationEnd -= HandleTurnAnimationEnd;
-            _statModule?.UnSubscribeStat(moveSpeedStat.AssetIndex, HandleSpeedMultiplierChange);
+            if (_trigger != null)
+                _trigger.OnAnimationEnd -= HandleTurnAnimationEnd;
+            if (_runtimeMoveSpeed != null)
+                _runtimeMoveSpeed.OnValueChanged -= HandleSpeedMultiplierChange;
         }
 
-        private void HandleSpeedMultiplierChange(StatSO stat, float currentValue, float prevValue)
+        private void HandleSpeedMultiplierChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            _moveSpeedMultiplier = currentValue;
+            // 기존 이동속도 10 기준 애니메이션 배율을 유지한다.
+            _moveSpeedMultiplier = currentValue * 0.1f;
+            _navAgent.speed = currentValue;
             Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);
         }
 
@@ -236,15 +241,15 @@ namespace Member.KYM.Scripts.Enemies
                 ResetVelocity();
                 return;
             }
-            
+
             float dx = Vector3.Dot(_owner.transform.right, worldDeltaPosition);
             float dy = Vector3.Dot(_owner.transform.forward, worldDeltaPosition);
-            
+
             Vector2 deltaPosition = new Vector2(dx, dy);
             float smooth = Mathf.Min(1, deltaTime / 0.1f);
-            
+
             _smoothDeltaPosition = Vector2.Lerp(_smoothDeltaPosition, deltaPosition, smooth);
-            
+
             if (!IsFinite(_smoothDeltaPosition.x) || !IsFinite(_smoothDeltaPosition.y))
             {
                 ResetVelocity();
@@ -252,7 +257,7 @@ namespace Member.KYM.Scripts.Enemies
             }
             _velocity = CalculateVelocity(_smoothDeltaPosition, deltaTime,
                 _navAgent.remainingDistance, _navAgent.stoppingDistance);
-            
+
             float deltaMagnitude = worldDeltaPosition.magnitude;
             if (deltaMagnitude > _navAgent.radius * 0.5f && IsFinite(Animator.rootPosition))
             {
@@ -284,17 +289,17 @@ namespace Member.KYM.Scripts.Enemies
         private static bool IsFinite(float value) => !float.IsNaN(value) && !float.IsInfinity(value);
 
         private static bool IsFinite(Vector3 value) => IsFinite(value.x) && IsFinite(value.y) && IsFinite(value.z);
-        
+
         private void ForceRotationControl()
         {
             if ((_navMovement as ISmoothRotateMover)?.IsSmoothRotating == true) return;
-            if(!forceRotation || _navAgent == null || !_navAgent.isOnNavMesh || _navMovement.IsArrived) 
+            if(!forceRotation || _navAgent == null || !_navAgent.isOnNavMesh || _navMovement.IsArrived)
                 return;
 
             Vector3 desiredDirection = _navAgent.steeringTarget - _owner.transform.position; //다음 바라보는 지점
             if (!IsFinite(desiredDirection)) return;
             if (desiredDirection.sqrMagnitude < 0.01f) return; //완전 정지상태에 가깝다면 회전안함.
-            
+
             desiredDirection.y = 0;
             Quaternion targetRotation = Quaternion.LookRotation(desiredDirection.normalized);
             _owner.transform.rotation = Quaternion.RotateTowards(

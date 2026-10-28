@@ -1,12 +1,8 @@
-using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
-using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
-using Member.PJM.Scripts.Actor.Stat;
-using Member.PJM.Scripts.Actor.Stat.Module;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
@@ -25,14 +21,12 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [Header("임시")]
         [SerializeField] private float staminaAmount;
 
-        [Header("스탯 관련")]
-        [SerializeField] private ActorStatModule statModule;
-        private StatInfluenceCollection influenceCollection;
+        private DamageCalculateModule _damageCalculate;
         
         private AgentTrigger _trigger;
         private OverlapDamageCaster _damageCaster;
         private IWeaponAttackProvider _attackProvider;
-        private WeaponAttackSelection _currentAttack;
+        private WeaponAttackSelection _currentAttack; //하나의 모듈로 빼기
         private AttackStepData _step;
         private bool _previousManualMove;
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
@@ -50,10 +44,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             _damageCaster.InitCaster(_player);
 
-            influenceCollection = new StatInfluenceCollection();
-            
-            /*influenceCollection.Add(new StatInfluenceInstance(statModule.GetSubStat(_skillModule.DamageStat), StatInfluenceType.Modifier,
-                )); // <- 내일 선한쌤께 질문*/
+            _damageCalculate = _player.GetModule<DamageCalculateModule>();
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -125,12 +116,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            /*DamageData damageData =
-                _currentAttack.CreateDamage(_step, _player, _player.transform.forward,
-                    statModule.GetSubStat(_skillModule.DamageStat).CurrentValue);*/ //보류
-
             DamageData damageData =
-                _currentAttack.CreateDamage(_step, _player, _player.transform.forward);   
+                _damageCalculate.CreateDamage(_currentAttack, _step, _player.transform.forward);
             
             _damageCaster.BeginDamageCast(damageData);
         }

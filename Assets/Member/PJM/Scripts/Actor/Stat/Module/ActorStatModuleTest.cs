@@ -44,7 +44,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
 
             int previousMainValue = mainStat.Value;
 
-            _testInfluences.Add(new StatInfluenceInstance(mainStat, StatInfluenceType.Modifier, testModifier));
+            _testInfluences.Add(new StatInfluenceInstance(mainStat, StatInfluenceType.Add, testModifier));
 
             bool mainStatChanged = mainStat.Value != previousMainValue;
             int changedMainValue = mainStat.Value;

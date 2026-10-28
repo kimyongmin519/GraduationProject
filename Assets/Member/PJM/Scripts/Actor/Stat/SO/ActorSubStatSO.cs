@@ -1,13 +1,15 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.PJM.Scripts.Actor.Stat.SO
 {
     [CreateAssetMenu(fileName = "Actor Sub Stat", menuName = "PJM/Actor/Actor Sub Stat", order = 1)]
     public class ActorSubStatSO : ScriptableObject, ICloneable, IStatInfluenceTarget
     {
-        public List<MainStatInfluence> influences;
+        [FormerlySerializedAs("influences")]
+        public List<MainStatInfluence> mainStatInfluences;
         public delegate void ValueChangeHandler(ActorSubStatSO subStat, float currentValue, float prevValue);
         public event ValueChangeHandler OnMaxValueChanged;
         public event ValueChangeHandler OnValueChanged;
@@ -17,7 +19,11 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         [SerializeField] private float maxValue = float.MaxValue;
         [SerializeField] private float currentValue;
 
-        private readonly Dictionary<Guid, StatInfluenceInstance> _influences = new();
+        private readonly Dictionary<Guid, StatInfluenceInstance> _runtimeInfluences = new();
+        private float _currentModifierTotal;
+        private float _currentMultiplierAmountTotal;
+        private float _maxModifierTotal;
+        private float _maxMultiplierAmountTotal;
         private bool _suppressNotifications;
 
         public StatInfluenceValueTarget DefaultValueTarget => defaultValueTarget;   
@@ -34,19 +40,15 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
 
         private void GetInfluenceTotals(StatInfluenceValueTarget valueTarget, out float modifier, out float multiplier)
         {
-            modifier = 0f;
-            multiplier = 1f;
-            foreach (StatInfluenceInstance influence in _influences.Values)
+            if (valueTarget == StatInfluenceValueTarget.CurrentValue)
             {
-                if (influence.ValueTarget != valueTarget)
-                    continue;
-
-                if (influence.Type == StatInfluenceType.Modifier)
-                    modifier += influence.Amount;
-                else
-                    multiplier += influence.Amount;
+                modifier = _currentModifierTotal;
+                multiplier = 1f + _currentMultiplierAmountTotal;
+                return;
             }
 
+            modifier = _maxModifierTotal;
+            multiplier = 1f + _maxMultiplierAmountTotal;
         }
 
         /// <summary>SO의 기본 적용 대상 값을 일회성으로 변경하고 임시 influence는 즉시 해제합니다.</summary>
@@ -73,7 +75,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
                 else
                     maxValue = initialValue;
 
-                temporary = AddInfluence(StatInfluenceType.Modifier, amount / multiplier, target);
+                temporary = AddInfluence(StatInfluenceType.Add, amount / multiplier, target);
                 float result = changesCurrent ? CurrentValue : MaxValue;
                 temporary.Remove();
 
@@ -94,6 +96,27 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             return (changesCurrent ? CurrentValue : MaxValue) - previousValue;
         }
 
+        /// <summary>
+        /// 지속 influence를 건드리지 않고 최종 현재값을 amount만큼 변경합니다.
+        /// 스태미나/마나처럼 빈번하게 변하는 값에 사용하며, 실제 반영된 변화량을 반환합니다.
+        /// </summary>
+        public float ChangeCurrentValue(float amount)
+        {
+            if (float.IsNaN(amount) || float.IsInfinity(amount))
+                throw new ArgumentOutOfRangeException(nameof(amount));
+
+            float prevCurrent = CurrentValue;
+            float prevMax = MaxValue;
+            GetInfluenceTotals(StatInfluenceValueTarget.CurrentValue, out float modifier, out float multiplier);
+
+            // 지속 influence가 반영된 최종값 기준으로 증감한 뒤, 원본 currentValue로 환산해 보관합니다.
+            float targetCurrent = Mathf.Clamp(prevCurrent + amount, minValue, prevMax);
+            currentValue = targetCurrent / multiplier - modifier;
+
+            NotifyChanged(prevCurrent, prevMax);
+            return CurrentValue - prevCurrent;
+        }
+
         public StatInfluenceInstance AddInfluence(StatInfluenceType type, float amount,
             StatInfluenceValueTarget? valueTarget = null)
         {
@@ -105,8 +128,17 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             ValidateTarget(influence);
             float prevCurrent = CurrentValue;
             float prevMax = MaxValue;
+            if (_runtimeInfluences.TryGetValue(influence.Id, out StatInfluenceInstance existing))
+            {
+                if (existing.Amount.Equals(amount))
+                    return;
+
+                RemoveFromTotals(existing);
+            }
+
             influence.CommitAmount(amount);
-            _influences[influence.Id] = influence;
+            _runtimeInfluences[influence.Id] = influence;
+            AddToTotals(influence);
             NotifyChanged(prevCurrent, prevMax);
         }
 
@@ -119,12 +151,13 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         public void RemoveInfluence(Guid id, StatInfluenceValueTarget? valueTarget = null)
         {
             StatInfluenceValueTarget target = valueTarget ?? defaultValueTarget;
-            if (!_influences.TryGetValue(id, out StatInfluenceInstance influence) || influence.ValueTarget != target)
+            if (!_runtimeInfluences.TryGetValue(id, out StatInfluenceInstance influence) || influence.ValueTarget != target)
                 return;
 
             float prevCurrent = CurrentValue;
             float prevMax = MaxValue;
-            _influences.Remove(id);
+            _runtimeInfluences.Remove(id);
+            RemoveFromTotals(influence);
             influence.MarkRemoved();
             NotifyChanged(prevCurrent, prevMax);
         }
@@ -139,17 +172,18 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             float prevCurrent = CurrentValue;
             float prevMax = MaxValue;
             var removedIds = new List<Guid>();
-            foreach (StatInfluenceInstance influence in _influences.Values)
+            foreach (StatInfluenceInstance influence in _runtimeInfluences.Values)
             {
                 if (influence.ValueTarget != valueTarget || (type.HasValue && influence.Type != type.Value))
                     continue;
 
+                RemoveFromTotals(influence);
                 influence.MarkRemoved();
                 removedIds.Add(influence.Id);
             }
 
             foreach (Guid id in removedIds)
-                _influences.Remove(id);
+                _runtimeInfluences.Remove(id);
 
             NotifyChanged(prevCurrent, prevMax);
         }
@@ -159,9 +193,13 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         {
             float prevCurrent = CurrentValue;
             float prevMax = MaxValue;
-            foreach (StatInfluenceInstance influence in _influences.Values)
+            foreach (StatInfluenceInstance influence in _runtimeInfluences.Values)
                 influence.MarkRemoved();
-            _influences.Clear();
+            _runtimeInfluences.Clear();
+            _currentModifierTotal = 0f;
+            _currentMultiplierAmountTotal = 0f;
+            _maxModifierTotal = 0f;
+            _maxMultiplierAmountTotal = 0f;
             NotifyChanged(prevCurrent, prevMax);
         }
 
@@ -202,6 +240,42 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         {
             if (!ReferenceEquals(influence.Target, this))
                 throw new ArgumentException("영향의 대상 스탯이 일치하지 않습니다.", nameof(influence));
+        }
+
+        private void AddToTotals(StatInfluenceInstance influence)
+        {
+            float amount = influence.Amount;
+            if (influence.ValueTarget == StatInfluenceValueTarget.CurrentValue)
+            {
+                if (influence.Type == StatInfluenceType.Add)
+                    _currentModifierTotal += amount;
+                else
+                    _currentMultiplierAmountTotal += amount;
+                return;
+            }
+
+            if (influence.Type == StatInfluenceType.Add)
+                _maxModifierTotal += amount;
+            else
+                _maxMultiplierAmountTotal += amount;
+        }
+
+        private void RemoveFromTotals(StatInfluenceInstance influence)
+        {
+            float amount = influence.Amount;
+            if (influence.ValueTarget == StatInfluenceValueTarget.CurrentValue)
+            {
+                if (influence.Type == StatInfluenceType.Add)
+                    _currentModifierTotal -= amount;
+                else
+                    _currentMultiplierAmountTotal -= amount;
+                return;
+            }
+
+            if (influence.Type == StatInfluenceType.Add)
+                _maxModifierTotal -= amount;
+            else
+                _maxMultiplierAmountTotal -= amount;
         }
 
         public object Clone() => Instantiate(this);

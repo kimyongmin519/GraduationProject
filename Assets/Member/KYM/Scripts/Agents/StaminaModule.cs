@@ -1,12 +1,14 @@
 ﻿using System;
+using System.Reflection;
+using EasyTextEffects.Editor.MyBoxCopy.Extensions;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Agents
 {
     public class StaminaModule : MonoBehaviour, IModule
     {
-
         [SerializeField, Min(0f)] private float maxStamina = 100f;
         [SerializeField, Min(0f)] private float staminaRegainAmount = 1f;
         [Tooltip("회복이 시작된 뒤 한 번 회복할 때마다 인터벌")]
@@ -19,12 +21,21 @@ namespace Member.KYM.Scripts.Agents
         public float CurrentStamina => _currentStamina;
         public float MaxStamina => maxStamina;
 
+        private ModuleOwner _owner;
+        private ISkillModule _skillModule;
+
         public event Action<float, float> OnStaminaChanged;
 
         public void Initialize(ModuleOwner owner)
         {
+            _owner = owner;
+            
             _currentStamina = maxStamina;
             _regainTimer = 0f;
+
+            _skillModule = owner.GetModule<ISkillModule>();
+            Debug.Assert(_skillModule != null, "StaminaModule을 사용하는 오너는 ISkillModule을 가지고 있어야합니다!");
+            
             OnStaminaChanged?.Invoke(_currentStamina, maxStamina);
         }
 
@@ -45,7 +56,7 @@ namespace Member.KYM.Scripts.Agents
 
         private void Update()
         {
-            if (_currentStamina >= maxStamina || staminaRegainAmount <= 0f) return;
+            if (_currentStamina >= maxStamina || _skillModule.IsUsingSkill) return;
 
             _regainTimer -= Time.deltaTime;
             if (_regainTimer > 0f) return;

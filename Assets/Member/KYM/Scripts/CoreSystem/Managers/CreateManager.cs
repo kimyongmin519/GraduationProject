@@ -2,6 +2,8 @@ using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.Player;
+using Member.KYM.Scripts.UI;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.Managers
@@ -15,12 +17,29 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         {
             createChannel.AddListener<ShowPoolingEffect>(HandleShowPoolingEffect);
             createChannel.AddListener<ShowDisintegrateEffect>(HandleDisintegrateEffect);
+            createChannel.AddListener<ShowDamageText>(HandleShowDamageText);
         }
 
         private void OnDestroy()
         {
             createChannel.RemoveListener<ShowPoolingEffect>(HandleShowPoolingEffect);
             createChannel.RemoveListener<ShowDisintegrateEffect>(HandleDisintegrateEffect);
+            createChannel.RemoveListener<ShowDamageText>(HandleShowDamageText);
+        }
+
+        private void HandleShowDamageText(ShowDamageText evt)
+        {
+            FloatingDamageText text = poolManager.Pop<FloatingDamageText>(evt.ItemData);
+            text.OnDisplayEnd += HandleDamageTextEnd;
+            
+            bool isPlayer = evt.Attacker is PlayerController;
+            text.Play(evt.Position, evt.DamageAmount, isPlayer);
+        }
+
+        private void HandleDamageTextEnd(FloatingDamageText text)
+        {
+            text.OnDisplayEnd -= HandleDamageTextEnd;
+            poolManager.Push(text);
         }
 
         private void HandleDisintegrateEffect(ShowDisintegrateEffect evt)

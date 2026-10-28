@@ -12,26 +12,11 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         
         private readonly Dictionary<Guid, StatInfluenceInstance> _modifiers = new();
         private readonly Dictionary<Guid, StatInfluenceInstance> _multipliers = new();
-        private float Modifier
-        {
-            get
-            {
-                float total = 0f;
-                foreach (var influence in _modifiers.Values)
-                    total += influence.Amount;
-                return total;
-            }
-        }
-        private float Multiplier
-        {
-            get
-            {
-                float val = 1;
-                foreach (var modifier in _multipliers.Values)
-                    val += modifier.Amount;
-                return val;
-            }
-        }
+        private float _modifierTotal;
+        private float _multiplierAmountTotal;
+
+        private float Modifier => _modifierTotal;
+        private float Multiplier => 1f + _multiplierAmountTotal;
         
         public int Value 
             => Mathf.RoundToInt(Mathf.Clamp((baseValue + Modifier) * Multiplier, minValue, maxValue));
@@ -54,6 +39,8 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
                 influence.MarkRemoved();
             _modifiers.Clear();
             _multipliers.Clear();
+            _modifierTotal = 0f;
+            _multiplierAmountTotal = 0f;
             
         }
 
@@ -68,8 +55,17 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
         private void SetModifier(StatInfluenceInstance influence, float amount)
         {
             int prevValue = Value;
+            if (_modifiers.TryGetValue(influence.Id, out StatInfluenceInstance existing))
+            {
+                if (existing.Amount == amount)
+                    return;
+
+                _modifierTotal -= existing.Amount;
+            }
+
             influence.CommitAmount(amount);
             _modifiers[influence.Id] = influence;
+            _modifierTotal += amount;
 
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -81,6 +77,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             if (!_modifiers.Remove(key, out StatInfluenceInstance influence))
                 return;
 
+            _modifierTotal -= influence.Amount;
             influence.MarkRemoved();
             
             TryInvokeValueChanged(Value, prevValue);
@@ -93,6 +90,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             foreach (var influence in _modifiers.Values)
                 influence.MarkRemoved();
             _modifiers.Clear();
+            _modifierTotal = 0f;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -105,8 +103,17 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
                 throw new ArgumentOutOfRangeException(nameof(multiplier));
 
             int prevValue = Value;
+            if (_multipliers.TryGetValue(influence.Id, out StatInfluenceInstance existing))
+            {
+                if (existing.Amount == multiplier)
+                    return;
+
+                _multiplierAmountTotal -= existing.Amount;
+            }
+
             influence.CommitAmount(multiplier);
             _multipliers[influence.Id] = influence;
+            _multiplierAmountTotal += multiplier;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -118,6 +125,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             if (!_multipliers.Remove(key, out StatInfluenceInstance influence))
                 return;
 
+            _multiplierAmountTotal -= influence.Amount;
             influence.MarkRemoved();
             
             TryInvokeValueChanged(Value, prevValue);
@@ -130,6 +138,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             foreach (var influence in _multipliers.Values)
                 influence.MarkRemoved();
             _multipliers.Clear();
+            _multiplierAmountTotal = 0f;
             
             TryInvokeValueChanged(Value, prevValue);
         }
@@ -147,7 +156,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             if (!ReferenceEquals(influence.Target, this))
                 throw new ArgumentException("영향의 대상 스탯이 일치하지 않습니다.", nameof(influence));
 
-            if (influence.Type == StatInfluenceType.Modifier)
+            if (influence.Type == StatInfluenceType.Add)
             {
                 if (amount != Math.Truncate(amount) || amount < int.MinValue || (double)amount > int.MaxValue)
                     throw new ArgumentOutOfRangeException(nameof(amount), "메인 스탯 modifier는 정수여야 합니다.");
@@ -162,7 +171,7 @@ namespace Member.PJM.Scripts.Actor.Stat.SO
             if (!ReferenceEquals(influence.Target, this))
                 throw new ArgumentException("영향의 대상 스탯이 일치하지 않습니다.", nameof(influence));
 
-            if (influence.Type == StatInfluenceType.Modifier)
+            if (influence.Type == StatInfluenceType.Add)
                 RemoveModifier(influence.Id);
             else
                 RemoveMultiplier(influence.Id);

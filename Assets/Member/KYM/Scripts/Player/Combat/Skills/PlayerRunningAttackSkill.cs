@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private AgentTrigger _trigger;
         private OverlapDamageCaster _damageCaster;
+        private DamageCalculateModule _damageCalculate;
         private bool _previousManualMove;
         private bool _previousRootMotion;
         
@@ -32,6 +33,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger = _player.GetModule<AgentTrigger>();
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             _damageCaster.InitCaster(_player);
+            _damageCalculate = _player.GetModule<DamageCalculateModule>();
             Debug.Assert(_trigger != null, "달리기 공격은 AgentTrigger가 필요합니다.");
         }
 
@@ -88,12 +90,12 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         {
             if (!IsUsing) return;
             _damageCaster.CastDamage(_damageCaster.transform.position, _player.transform.forward,
-                _attack.CreateDamage(_step, _player, _player.transform.forward));
+                _damageCalculate.CreateDamage(_attack, _step, _player.transform.forward));
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            _damageCaster.BeginDamageCast(_attack.CreateDamage(_step, _player, _player.transform.forward));
+            _damageCaster.BeginDamageCast(_damageCalculate.CreateDamage(_attack, _step, _player.transform.forward));
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)

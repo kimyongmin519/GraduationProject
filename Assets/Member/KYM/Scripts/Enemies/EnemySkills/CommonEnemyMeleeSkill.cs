@@ -1,5 +1,4 @@
 using Member.KYM.Scripts.Agents;
-using Member.KYM.Scripts.Agents.StatSystem;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
@@ -20,7 +19,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
         private OverlapDamageCaster _damageCaster;
-        private IStatModule _statModule;
+        private DamageCalculateModule _damageCalculate;
 
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -29,8 +28,8 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Debug.Assert(_trigger != null, $"애니메이션 트리거가 있어야 근접 공격 스킬이 정상적으로 작동합니다. {gameObject}");
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
             Debug.Assert(_damageCaster != null, "CommonEnemyMeleeSkill은 데미지 캐스터를 필요로 합니다!");
-            _statModule = _ownerEnemy.GetModule<IStatModule>();
-            Debug.Assert(_statModule != null, "CommonEnemyMeleeSkill은 스탯 모듈을 필요로 합니다!");
+            _damageCalculate = _ownerEnemy.GetModule<DamageCalculateModule>();
+            Debug.Assert(_damageCalculate != null, "근접 공격은 데미지 계산 모듈이 필요합니다.");
                 
             if (isRotationAttack)
             {
@@ -59,7 +58,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _trigger.OnFacingLocked += StopRotate;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
-            _trigger.OnDamageCast += HandleDamageCast;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             
             if (isRotationAttack)
@@ -68,17 +66,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _renderer.PlayClip(RandAttackParamHash(), 0, crossFadeDuration);
         }
 
-        private void HandleDamageCast()
-        {
-            if (!IsUsing) return;
-            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
-                _statModule.CalculateDamage(SkillData));
-        }
-
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
             if (!IsUsing) return;
-            _damageCaster.BeginDamageCast(_statModule.CalculateDamage(SkillData));
+
+            DamageData damageData = _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward);
+            
+            Debug.Log(damageData.DamageAmount);
+            _damageCaster.BeginDamageCast(damageData);
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
@@ -104,7 +99,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnFacingLocked -= StopRotate;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
-            _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
             if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
             base.StopSkill();

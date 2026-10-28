@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 
@@ -15,6 +17,13 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         public event Action<PlayerController> OnPlayerEnter;
         public event Action OnPlayerExit;
 
+        [Header("에너미 감지 부분")]
+        [SerializeField] private LayerMask enemyLayer;
+
+        private readonly HashSet<AbstractEnemy> _enemies = new();
+        public bool IsCleared { get; private set; }
+        public event Action OnCombatCleared;
+
         private void Awake()
         {
             _bounds = GetComponent<BoxCollider>();
@@ -30,6 +39,61 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             Rigidbody body = GetComponent<Rigidbody>();
             body.isKinematic = true;
             body.useGravity = false;
+        }
+
+        private void Start()
+        {
+            CollectEnemy();
+        }
+
+        private void CollectEnemy()
+        {
+            Vector3 center = transform.TransformPoint(_bounds.center);
+
+            Vector3 scale = transform.lossyScale;
+            scale = new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)); //혹시라도 -로 사이즈가 책정되어있을 수 있기 때문에
+            
+            Vector3 halfExtents =
+                Vector3.Scale(_bounds.size * 0.5f, scale);
+            
+            Collider[] results = Physics.OverlapBox(center, halfExtents, transform.rotation, enemyLayer);
+
+            foreach (Collider result in results)
+            {
+                AbstractEnemy enemy =
+                    result.GetComponentInParent<AbstractEnemy>();
+
+                if (enemy == null) continue;
+
+                if (_enemies.Add(enemy))
+                {
+                    enemy.OnDeath.AddListener(HandleEnemyDeath);
+                }
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (AbstractEnemy enemy in _enemies)
+            {
+                if (enemy != null)
+                    enemy.OnDeath.RemoveListener(HandleEnemyDeath);
+            }
+        }
+
+        private void HandleEnemyDeath()
+        {
+            if (IsCleared || _enemies.Count == 0) return;
+
+            foreach (AbstractEnemy enemy in _enemies)
+            {
+                if (enemy != null && !enemy.IsDead)
+                    return;
+            }
+
+            // 전투 상태와 무기 교체 잠금만 해제.
+            _playerCombat?.ExitZone(this);
+            OnCombatCleared?.Invoke();
         }
 
         private void OnTriggerEnter(Collider other) => Register(other);
@@ -51,7 +115,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 OnPlayerEnter?.Invoke(player);
             }
             // 비활성화 후 구역 내부에서 다시 활성화된 플레이어도 복구한다.
-            if (other == _playerCollider) _playerCombat.EnterZone(this);
+            if (other == _playerCollider && !IsCleared)
+                _playerCombat.EnterZone(this);
         }
 
         private void OnTriggerExit(Collider other)

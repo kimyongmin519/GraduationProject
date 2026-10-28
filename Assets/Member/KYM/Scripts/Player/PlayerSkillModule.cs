@@ -94,14 +94,16 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackKeyPressed()
         {
-            if (_currentSkill is PlayerNormalCombo { IsUsing: true } combo)
+            bool runningAttack = Player.IsRunning && _attackProvider != null
+                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
+            bool heavyAttack = !runningAttack && Player.PlayerInput.IsHeavyAttackPressed;
+
+            if (!heavyAttack && _currentSkill is PlayerNormalCombo { IsUsing: true } combo)
             {
                 combo.BufferNextAttack();
                 return;
             }
-            bool runningAttack = Player.IsRunning && _attackProvider != null
-                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
-            int skillIndex = runningAttack ? 2 : 0;
+            int skillIndex = runningAttack ? 2 : heavyAttack ? 3 : 0;
             if (CanUseSkill(skillIndex))
             {
                 Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절

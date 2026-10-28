@@ -32,7 +32,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
         private StaminaModule _staminaModule;
         
-        public float _attackSpeed = 1f;
         public int ComboCounter { get; set; } = 0; //현재 카운터
 
         public override void InitializeSkill(ISkillModule skillModule)

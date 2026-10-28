@@ -5,7 +5,7 @@ using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace Member.PJM.Scripts
+namespace Member.PJM.Scripts.UI
 {
     public class StatBarUI : MonoBehaviour
     {

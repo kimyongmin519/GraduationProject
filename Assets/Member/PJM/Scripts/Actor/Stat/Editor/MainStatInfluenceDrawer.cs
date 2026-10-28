@@ -39,7 +39,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Editor
                 row.height = line;
 
                 var points = new List<SoftCap>();
-                for (int i = 0; i < caps.arraySize; i++)
+                for (int i = 0; i < caps.arraySize; ++i)
                 {
                     SerializedProperty item = caps.GetArrayElementAtIndex(i);
                     points.Add(new SoftCap

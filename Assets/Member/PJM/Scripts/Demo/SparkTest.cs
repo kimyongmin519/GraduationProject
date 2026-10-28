@@ -237,7 +237,7 @@ namespace Member.PJM.Scripts.Demo
                 Vector3 currentBlade = current.End - current.Start;
                 Vector3 blade = Vector3.Slerp(previousBlade, currentBlade, progress);
                 var toFrame = new BladeFrame(start, start + blade, SweepRadius);
-                for (int i = 0; i <= segments; i++)
+                for (int i = 0; i <= segments; ++i)
                 {
                     float t = i / (float)segments;
                     Vector3 from = Vector3.Lerp(fromFrame.Start, fromFrame.End, t);
@@ -267,7 +267,7 @@ namespace Member.PJM.Scripts.Demo
                 Array.Resize(ref _castHits, _castHits.Length * 2);
             }
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; ++i)
             {
                 Collider other = _castHits[i].collider;
                 if (!CanHit(other))
@@ -294,7 +294,7 @@ namespace Member.PJM.Scripts.Demo
                 Array.Resize(ref _overlaps, _overlaps.Length * 2);
             }
 
-            for (int i = 0; i < count; i++)
+            for (int i = 0; i < count; ++i)
             {
                 Collider other = _overlaps[i];
                 if (!CanHit(other))
@@ -391,7 +391,7 @@ namespace Member.PJM.Scripts.Demo
             if (!drawTrajectory)
                 return;
             Gizmos.color = Color.yellow;
-            for (int i = 0; i < _trajectory.Count; i++)
+            for (int i = 0; i < _trajectory.Count; ++i)
             {
                 BladeFrame frame = _trajectory[i];
                 Vector3 direction = (frame.End - frame.Start).normalized;

@@ -115,7 +115,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
                 if (subStat.mainStatInfluences == null)
                     continue;
 
-                for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
+                for (int i = 0; i < subStat.mainStatInfluences.Count; ++i)
                 {
                     MainStatInfluence influence = subStat.mainStatInfluences[i];
                     if (_mainStats.TryGetValue(influence.mainStat, out ActorMainStatSO mainStat))
@@ -150,7 +150,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
             if (subStat.mainStatInfluences == null)
                 return;
 
-            for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
+            for (int i = 0; i < subStat.mainStatInfluences.Count; ++i)
             {
                 MainStatInfluence influence = subStat.mainStatInfluences[i];
                 if (influence.mainStat == null || influence.mainStat.Value <= 1)
@@ -200,7 +200,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
             {
                 if (stat.mainStatInfluences != null)
                 {
-                    for (int i = 0; i < stat.mainStatInfluences.Count; i++)
+                    for (int i = 0; i < stat.mainStatInfluences.Count; ++i)
                     {
                         MainStatInfluence influence = stat.mainStatInfluences[i];
                         influence.AppliedInfluence?.Remove();

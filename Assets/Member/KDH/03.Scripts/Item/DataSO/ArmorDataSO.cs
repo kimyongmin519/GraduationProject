@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Item.DataSO
 {
@@ -6,5 +6,6 @@ namespace Member.KDH._03.Scripts.Item.DataSO
     public class ArmorDataSO : EquipmentItemDataSO
     {
         public int defense;
+        public GameObject armorPrefab;
     }
 }

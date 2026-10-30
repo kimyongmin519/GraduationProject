@@ -34,7 +34,7 @@ namespace Member.PJM.Scripts.Actor.Stat
         {
             float total = 0f;
             // 기본 스탯 1에는 보너스가 없고, 각 도달 수치의 증가량을 누적합니다.
-            for (int value = 1; value < mainValue; value++)
+            for (int value = 1; value < mainValue; ++value)
                 total += ratioCurve.Evaluate(value + 1);
 
             return total;

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.PJM.Scripts.Actor.Stat.SO;
@@ -5,14 +6,28 @@ using UnityEngine;
 
 namespace Member.PJM.Scripts.Actor.Stat.Module
 {
+    [Serializable]
+    public struct MainStat
+    {
+        public ActorMainStatSO mainStat;
+        [Range(1, 100)] public int defaultValue;
+    }
+    
+    [Serializable]
+    public struct SubStat
+    {
+        public ActorSubStatSO subStat;
+        [Min(0)] public float defaultValue;
+    }
+    
     /// <summary>
     /// 액터별 런타임 스탯 복제본을 관리하는 공용 모듈입니다.
     /// 플레이어와 모든 적의 ModuleOwner 하위에 동일하게 사용할 수 있습니다.
     /// </summary>
     public class ActorStatModule : MonoBehaviour, IModule, IActorStatModule
     {
-        [SerializeField] private List<ActorMainStatSO> mainStatDefinitions = new();
-        [SerializeField] private List<ActorSubStatSO> subStatDefinitions = new();
+        [SerializeField] private List<MainStat> mainStatDefinitions = new();
+        [SerializeField] private List<SubStat> subStatDefinitions = new();
 
         private readonly Dictionary<ActorMainStatSO, ActorMainStatSO> _mainStats = new();
         private readonly Dictionary<ActorSubStatSO, ActorSubStatSO> _subStats = new();
@@ -62,28 +77,35 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
 
         private void CreateMainStats()
         {
-            foreach (ActorMainStatSO definition in mainStatDefinitions)
+            foreach (MainStat definition in mainStatDefinitions)
             {
-                if (definition == null || !_mainStats.TryAdd(definition, Instantiate(definition)))
+                if (definition.mainStat == null || _mainStats.ContainsKey(definition.mainStat))
+                {
                     Debug.LogError($"{name}: 메인 스탯 정의가 비어 있거나 중복되었습니다.", this);
-            }
+                    continue;
+                }
 
-            foreach (ActorMainStatSO stat in _mainStats.Values)
-            {
-                stat.ResetRuntimeState();
+                ActorMainStatSO runtimeStat = Instantiate(definition.mainStat);
+                runtimeStat.ResetForSpawn(definition.defaultValue);
+                _mainStats.Add(definition.mainStat, runtimeStat);
             }
         }
 
         private void CreateSubStats()
         {
-            foreach (ActorSubStatSO definition in subStatDefinitions)
+            foreach (SubStat definition in subStatDefinitions)
             {
-                if (definition == null || !_subStats.TryAdd(definition, Instantiate(definition)))
+                if (definition.subStat == null || _subStats.ContainsKey(definition.subStat))
+                {
                     Debug.LogError($"{name}: 서브 스탯 정의가 비어 있거나 중복되었습니다.", this);
-            }
+                    continue;
+                }
 
-            foreach (ActorSubStatSO stat in _subStats.Values)
-                stat.ResetRuntimeState();
+                ActorSubStatSO runtimeStat = Instantiate(definition.subStat);
+                runtimeStat.ResetRuntimeState();
+                runtimeStat.InitializeValue(definition.defaultValue, runtimeStat.DefaultValueTarget);
+                _subStats.Add(definition.subStat, runtimeStat);
+            }
         }
 
         private void RebindSubStatInfluences()
@@ -93,7 +115,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
                 if (subStat.mainStatInfluences == null)
                     continue;
 
-                for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
+                for (int i = 0; i < subStat.mainStatInfluences.Count; ++i)
                 {
                     MainStatInfluence influence = subStat.mainStatInfluences[i];
                     if (_mainStats.TryGetValue(influence.mainStat, out ActorMainStatSO mainStat))
@@ -128,7 +150,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
             if (subStat.mainStatInfluences == null)
                 return;
 
-            for (int i = 0; i < subStat.mainStatInfluences.Count; i++)
+            for (int i = 0; i < subStat.mainStatInfluences.Count; ++i)
             {
                 MainStatInfluence influence = subStat.mainStatInfluences[i];
                 if (influence.mainStat == null || influence.mainStat.Value <= 1)
@@ -178,7 +200,7 @@ namespace Member.PJM.Scripts.Actor.Stat.Module
             {
                 if (stat.mainStatInfluences != null)
                 {
-                    for (int i = 0; i < stat.mainStatInfluences.Count; i++)
+                    for (int i = 0; i < stat.mainStatInfluences.Count; ++i)
                     {
                         MainStatInfluence influence = stat.mainStatInfluences[i];
                         influence.AppliedInfluence?.Remove();

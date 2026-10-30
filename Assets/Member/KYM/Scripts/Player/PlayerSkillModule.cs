@@ -77,8 +77,7 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            // Actor 공격속도 100을 애니메이션 기본 배율 1로 환산한다.
-            _atkSpeed = currentValue / 100f;
+            _atkSpeed = currentValue * 0.01f; //공격속도 기본값은 100이지만 애니메이터 속도는 1이기 때문에 0.01로 곱해준다.
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
         }
 
@@ -94,14 +93,16 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackKeyPressed()
         {
-            if (_currentSkill is PlayerNormalCombo { IsUsing: true } combo)
+            bool runningAttack = Player.IsRunning && _attackProvider != null
+                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
+            bool heavyAttack = !runningAttack && Player.PlayerInput.IsHeavyAttackPressed;
+
+            if (!heavyAttack && _currentSkill is PlayerNormalCombo { IsUsing: true } combo)
             {
                 combo.BufferNextAttack();
                 return;
             }
-            bool runningAttack = Player.IsRunning && _attackProvider != null
-                && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
-            int skillIndex = runningAttack ? 2 : 0;
+            int skillIndex = runningAttack ? 2 : heavyAttack ? 3 : 0;
             if (CanUseSkill(skillIndex))
             {
                 Player.ChangeState(FSM.PlayerState.SKILL, 0); //스킬은 애니메이션을 스킬에서 조절

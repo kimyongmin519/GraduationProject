@@ -33,6 +33,7 @@ Transform:
   - {fileID: 2739737121189228276}
   - {fileID: 5848687171158136354}
   - {fileID: 3734279451891421081}
+  - {fileID: 8272417901854369453}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4806905041093319063
@@ -50,6 +51,68 @@ MonoBehaviour:
   attackSpeedParam: {fileID: 11400000, guid: 9096bbe88d67dad438f08d87a1669caf, type: 2}
   attackSpeedStat: {fileID: 11400000, guid: e225ce818be7fbb45a1d2f65a56d0e23, type: 2}
   <CreateChannel>k__BackingField: {fileID: 11400000, guid: d8c3103cfdd0b754b9d2f0f648abd887, type: 2}
+--- !u!1001 &53756228434815336
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1676173471271629090}
+    m_Modifications:
+    - target: {fileID: 2789244016517270067, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_Name
+      value: PlayerHeavyAttack
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+--- !u!4 &8272417901854369453 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 8247062069645332421, guid: 7328611c9d8945b4f89dff35637f59e4, type: 3}
+  m_PrefabInstance: {fileID: 53756228434815336}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &1605778943290219546
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -60,7 +123,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 40515128312077855, guid: 20916bb3ebbce2d4eb4581f1c57c338f, type: 3}
       propertyPath: m_Name
-      value: PlayerRollingSkill
+      value: PlayerRolling
       objectReference: {fileID: 0}
     - target: {fileID: 3480542633794925294, guid: 20916bb3ebbce2d4eb4581f1c57c338f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -101,6 +164,10 @@ PrefabInstance:
     - target: {fileID: 3480542633794925294, guid: 20916bb3ebbce2d4eb4581f1c57c338f, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5728650276824767514, guid: 20916bb3ebbce2d4eb4581f1c57c338f, type: 3}
+      propertyPath: staminaAmount
+      value: 15
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -162,7 +229,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4530654501171247873, guid: ba8f74133d7657d45a55c431a445877f, type: 3}
       propertyPath: m_Name
-      value: PlayerRunAttackSkill
+      value: PlayerRunAttack
+      objectReference: {fileID: 0}
+    - target: {fileID: 8545734939290189639, guid: ba8f74133d7657d45a55c431a445877f, type: 3}
+      propertyPath: staminaAmount
+      value: 20
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -225,6 +296,10 @@ PrefabInstance:
     - target: {fileID: 2890533389871459645, guid: 36847a2a5ac2fc04a835f04828eb952b, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5761391743702344364, guid: 36847a2a5ac2fc04a835f04828eb952b, type: 3}
+      propertyPath: staminaAmount
+      value: 10
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

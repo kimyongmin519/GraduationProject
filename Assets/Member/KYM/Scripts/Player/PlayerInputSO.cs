@@ -15,6 +15,7 @@ namespace Member.KYM.Scripts.Player
         public event Action<bool> OnSprintKeyPressed;
         public event Action OnInteractKeyPressed;
         public bool IsSprintPressed { get; private set; }
+        public bool IsHeavyAttackPressed => _controls.Player.Sprint.IsPressed();
         
         public delegate void SkillKeyPress(int keyCode, bool isPressed);
         public event SkillKeyPress OnSkillKeyPressed;
@@ -44,6 +45,7 @@ namespace Member.KYM.Scripts.Player
             {
                 _controls = new Controls();
                 _controls.Player.SetCallbacks(this);
+                _controls.Player.Sprint.wantsInitialStateCheck = true;
             }
             _controls.Player.Enable();
         }
@@ -62,7 +64,7 @@ namespace Member.KYM.Scripts.Player
 
         public void OnSprint(InputAction.CallbackContext context)
         {
-            // 달리기 입력은 Slide 액션의 Hold에서 처리한다.
+            // 기존 Shift 바인딩은 강공격 보조키로 읽고, 달리기는 Slide의 Hold에서 처리한다.
         }
 
         public void OnAttack(InputAction.CallbackContext context)

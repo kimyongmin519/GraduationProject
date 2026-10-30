@@ -103,8 +103,7 @@ namespace Member.KYM.Scripts.Enemies
 
         private void HandleSpeedMultiplierChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            // 기존 이동속도 10 기준 애니메이션 배율을 유지한다.
-            _moveSpeedMultiplier = currentValue * 0.1f;
+            _moveSpeedMultiplier = currentValue;
             _navAgent.speed = currentValue;
             Animator.SetFloat(moveSpeedMultiplierParam.ParamHash, _moveSpeedMultiplier);
         }

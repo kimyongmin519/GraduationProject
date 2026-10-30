@@ -214,8 +214,10 @@ namespace Member.KYM.Scripts.Enemies.Boss
         public bool AllowsSkill(int skillIndex)
         {
             if (!CanStartSkill || CurrentCombatProfile.skills == null) return false;
+            float healthRatio = _owner.Health.CurrentHealth / _owner.Health.MaxHealth;
             foreach (CombatSkillEntry entry in CurrentCombatProfile.skills)
-                if (entry != null && entry.skillIndex == skillIndex && entry.weight > 0f) return true;
+                if (entry != null && entry.skillIndex == skillIndex && entry.weight > 0f
+                    && entry.IsHealthInRange(healthRatio)) return true;
             return false;
         }
 

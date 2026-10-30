@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     public enum WeaponAttackType
     {
         Normal,
-        Running
+        Running,
+        Heavy
     }
 }

@@ -45,6 +45,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
             Vector3 offset = target.transform.position - enemy.transform.position;
             offset.y = 0f;
             float distance = offset.magnitude;
+            float healthRatio = enemy.Health.CurrentHealth / enemy.Health.MaxHealth;
             double totalWeight = 0d;
 
             foreach (CombatSkillEntry entry in profile.skills)
@@ -57,6 +58,8 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
                 if (distance < entry.minPreferredDistance || distance > entry.maxPreferredDistance)
                     continue;
+
+                if (!entry.IsHealthInRange(healthRatio)) continue;
 
                 if (!skillModule.CanUseSkill(entry.skillIndex, target)) continue;
 

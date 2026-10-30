@@ -9,11 +9,10 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private readonly GameEventChannelSO _channel;
         private readonly PlayerController _player;
 
-        public ReachZoneObjective(ReachZoneObjectiveDataSO data, TutorialContext context)
-            : base(data)
+        public ReachZoneObjective(ReachZoneObjectiveDataSO data, TutorialContext context) : base(data)
         {
             _data = data;
-            _channel = context.GameplayChannel;
+            _channel = context.TutorialChannel;
             _player = context.Player;
         }
 

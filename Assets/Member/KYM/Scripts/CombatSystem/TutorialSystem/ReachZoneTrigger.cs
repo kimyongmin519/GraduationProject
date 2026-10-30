@@ -3,13 +3,15 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 {
     [RequireComponent(typeof(BoxCollider))]
     public class ReachZoneTrigger : MonoBehaviour
     {
-        [SerializeField] private GameEventChannelSO gameplayChannel;
+        [FormerlySerializedAs("gameplayChannel")]
+        [SerializeField] private GameEventChannelSO tutorialChannel;
         [SerializeField] private AssetNameSO location;
 
         private readonly HashSet<Collider> _playerColliders = new();
@@ -27,7 +29,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
 
-            gameplayChannel.RaiseEvent(new LocationReachedEvent(player, location));
+            tutorialChannel.RaiseEvent(new LocationReachedEvent(player, location));
         }
 
         private void OnTriggerExit(Collider other)

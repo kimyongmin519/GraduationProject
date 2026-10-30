@@ -42,8 +42,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         {
             if (!IsRunning || IsCompleted) return;
 
-            CurrentCount = Mathf.Clamp(
-                CurrentCount + amount, 0, ObjectiveData.TargetCount);
+            CurrentCount = Mathf.Clamp(CurrentCount + amount, 0, ObjectiveData.TargetCount);
 
             OnProgressChanged?.Invoke(this);
 

@@ -6,12 +6,12 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
     public sealed class TutorialContext
     {
         public PlayerController Player { get; }
-        public GameEventChannelSO GameplayChannel { get; }
+        public GameEventChannelSO TutorialChannel { get; }
 
-        public TutorialContext(PlayerController player, GameEventChannelSO gameplayChannel)
+        public TutorialContext(PlayerController player, GameEventChannelSO tutorialChannel)
         {
             Player = player;
-            GameplayChannel = gameplayChannel;
+            TutorialChannel = tutorialChannel;
         }
     }
 }

@@ -1,0 +1,35 @@
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.Player;
+
+namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
+{
+    public sealed class ReachZoneObjective : TutorialObjective
+    {
+        private readonly ReachZoneObjectiveDataSO _data;
+        private readonly GameEventChannelSO _channel;
+        private readonly PlayerController _player;
+
+        public ReachZoneObjective(ReachZoneObjectiveDataSO data, TutorialContext context) : base(data)
+        {
+            _data = data;
+            _channel = context.TutorialChannel;
+            _player = context.Player;
+        }
+
+        protected override void OnBegin()
+        {
+            _channel.AddListener<LocationReachedEvent>(HandleLocationReached);
+        }
+
+        protected override void OnEnd()
+        {
+            _channel.RemoveListener<LocationReachedEvent>(HandleLocationReached);
+        }
+
+        private void HandleLocationReached(LocationReachedEvent evt)
+        {
+            if (evt.Player != _player || evt.Location != _data.TargetLocation) return;
+            AddProgress();
+        }
+    }
+}

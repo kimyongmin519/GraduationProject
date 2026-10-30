@@ -77,8 +77,7 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleAttackSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            Debug.Log(currentValue);
-            _atkSpeed = currentValue / 100f; //공격속도 기본값은 100이지만 애니메이터 속도는 1이기 때문에 100으로 나눠준다.
+            _atkSpeed = currentValue * 0.01f; //공격속도 기본값은 100이지만 애니메이터 속도는 1이기 때문에 0.01로 곱해준다.
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
         }
 

@@ -83,7 +83,7 @@ namespace Member.KYM.Scripts.Enemies
 
         private void HandleAttackSpeedChange(ActorSubStatSO stat, float currentValue, float prevValue)
         {
-            _atkSpeed = currentValue / 100f;
+            _atkSpeed = currentValue * 0.01f; //플레이어 스킬 모듈과 동일
             _renderer.Animator.SetFloat(attackSpeedParam.ParamHash, _atkSpeed);
         }
 

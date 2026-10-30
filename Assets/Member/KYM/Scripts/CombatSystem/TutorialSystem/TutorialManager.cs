@@ -3,13 +3,15 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 {
     public class TutorialManager : MonoBehaviour
     {
         [SerializeField] private PlayerController player;
-        [SerializeField] private GameEventChannelSO gameplayChannel;
+        [FormerlySerializedAs("gameplayChannel")]
+        [SerializeField] private GameEventChannelSO tutorialChannel;
         [SerializeField] private TutorialStepDataSO[] steps = Array.Empty<TutorialStepDataSO>();
 
         private int _currentIdx;
@@ -24,11 +26,10 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         [ContextMenu("튜토리얼 시작")]
         public void BeginTutorial()
         {
-            if (_currentStep != null || _currentIdx >= steps.Length
-                || !Application.isPlaying || !isActiveAndEnabled)
+            if (_currentStep != null || _currentIdx >= steps.Length || !Application.isPlaying)
                 return;
 
-            _context ??= new TutorialContext(player, gameplayChannel);
+            _context ??= new TutorialContext(player, tutorialChannel);
             BeginCurrentStep();
         }
 

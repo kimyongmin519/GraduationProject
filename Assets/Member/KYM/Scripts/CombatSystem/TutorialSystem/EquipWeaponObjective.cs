@@ -8,13 +8,10 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private readonly EquipWeaponObjectiveDataSO _data;
         private readonly PlayerWeaponHolder _weaponHolder;
 
-        public EquipWeaponObjective(
-            EquipWeaponObjectiveDataSO data,
-            TutorialContext context) : base(data)
+        public EquipWeaponObjective(EquipWeaponObjectiveDataSO data, TutorialContext context) : base(data)
         {
             _data = data;
-            _weaponHolder =
-                context.Player.GetModule<PlayerWeaponHolder>();
+            _weaponHolder = context.Player.GetModule<PlayerWeaponHolder>();
         }
 
         protected override void OnBegin()

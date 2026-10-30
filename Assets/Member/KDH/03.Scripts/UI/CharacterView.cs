@@ -1,4 +1,5 @@
 using Member.KDH._03.Scripts.Item;
+using Member.KDH._03.Scripts.Item.DataSO;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using UnityEngine;
 
@@ -9,23 +10,35 @@ namespace Member.KDH._03.Scripts.UI
         public Camera previewCamera;
         public Transform model;
         public Transform weaponRoot;
+        public string armorBoneName = "mixamorig:Spine2";
         public float rotateSpeed = 0.5f;
 
         private GameObject weaponObject;
+        private GameObject armorObject;
+        private Transform armorRoot;
 
         private void OnEnable()
         {
             PlayerEquipment.OnEquipmentChanged += RefreshWeapon;
+            PlayerEquipment.OnEquipmentChanged += RefreshArmor;
         }
 
         private void OnDisable()
         {
             PlayerEquipment.OnEquipmentChanged -= RefreshWeapon;
+            PlayerEquipment.OnEquipmentChanged -= RefreshArmor;
         }
 
         private void Start()
         {
+            foreach (Transform child in model.GetComponentsInChildren<Transform>())
+            {
+                if (child.name == armorBoneName)
+                    armorRoot = child;
+            }
+
             RefreshWeapon();
+            RefreshArmor();
         }
 
         public void Rotate(float amount)
@@ -45,6 +58,23 @@ namespace Member.KDH._03.Scripts.UI
             weaponObject = Instantiate(weapon.WeaponPrefab, weaponRoot).gameObject;
             weaponObject.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
             SetLayer(weaponObject.transform, gameObject.layer);
+        }
+
+        private void RefreshArmor()
+        {
+            if (armorRoot == null)
+                return;
+
+            if (armorObject != null)
+                Destroy(armorObject);
+
+            ArmorDataSO armor = PlayerEquipment.Instance.armor;
+            if (armor == null || armor.armorPrefab == null)
+                return;
+
+            armorObject = Instantiate(armor.armorPrefab, armorRoot);
+            armorObject.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            SetLayer(armorObject.transform, gameObject.layer);
         }
 
         private void SetLayer(Transform target, int layer)

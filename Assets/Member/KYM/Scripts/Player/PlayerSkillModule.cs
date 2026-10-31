@@ -28,6 +28,7 @@ namespace Member.KYM.Scripts.Player
 
         private IActorStatModule _statModule;
         private IRenderer _renderer;
+        private PlayerControlModule _controlModule;
 
         private Dictionary<int, ISkill> _skillDict;
         private ISkill _currentSkill;
@@ -39,6 +40,7 @@ namespace Member.KYM.Scripts.Player
         {
             Owner = owner;
             Player = owner as PlayerController;
+            _controlModule = owner.GetModule<PlayerControlModule>();
             _attackProvider = owner.GetModule<IWeaponAttackProvider>();
             Debug.Assert(Player != null, "플레이어 스킬 모듈은 플레이어의 자식으로 존재해야 합니다.");
             _statModule = Owner.GetModule<IActorStatModule>();
@@ -124,7 +126,7 @@ namespace Member.KYM.Scripts.Player
 
         public bool CanUseSkill(int skillIndex, GameObject target = null)
         {
-            if (Player.IsDead || Player.IsHit || Player.IsInIntro) return false;
+            if (Player.IsDead || Player.IsHit || _controlModule.IsLocked) return false;
             if (_currentSkill is { IsUsing: true })
                 return false; //현재 스킬이 있고 사용중이라면 아직 캔슬 구현 안했으니 사용하지 마라.
 

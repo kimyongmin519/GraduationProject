@@ -3,7 +3,6 @@ using Member.KYM.Scripts.Agents.FSM;
 using Member.KYM.Scripts.Player.FSM;
 using Member.KYM.Scripts.Player.FSM.Interface;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player
 {
@@ -14,9 +13,9 @@ namespace Member.KYM.Scripts.Player
         [SerializeField] private PlayerState initialState = PlayerState.IDLE;
         
         private StateMachine _stateMachine;
+        private PlayerControlModule _controlModule;
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
         public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
-        public bool IsInIntro => _stateMachine?.CurrentState is PlayerDownState or PlayerWakeUpState;
         public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
             || _stateMachine?.CurrentState is PlayerWalkState;
         public StaminaModule StaminaModule { get; private set; }
@@ -24,6 +23,7 @@ namespace Member.KYM.Scripts.Player
         protected override void InitializeModules()
         {
             base.InitializeModules();
+            _controlModule = GetModule<PlayerControlModule>();
             _stateMachine = new StateMachine(this, playerStates.states);
             StaminaModule = GetModule<StaminaModule>();
         }
@@ -43,6 +43,7 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleSprintKeyPressed(bool isPressed)
         {
+            if (_controlModule.IsLocked) return;
             if (_stateMachine.CurrentState is not ICanSprintState) return;
 
             bool hasMovementInput = PlayerInput.Movement.sqrMagnitude > 0.01f;
@@ -58,6 +59,7 @@ namespace Member.KYM.Scripts.Player
 
         protected override void HandleHitEvent()
         {
+            if (_controlModule.IsLocked) return;
             ChangeState(PlayerState.HIT, 0.05f);
         }
 
@@ -72,21 +74,9 @@ namespace Member.KYM.Scripts.Player
             ChangeState(initialState, transitionDuration: 0);
         }
 
-        /// <summary>
-        /// 초반 튜토리얼 연출 전용
-        /// </summary>
-        [ContextMenu("WakeUp")]
-        public void WakeUp()
-        {
-            if (_stateMachine.CurrentState is PlayerDownState)
-                ChangeState(PlayerState.WAKE_UP, 0.1f);
-        }
-        
-        
-
         private void Update()
         {
-            _stateMachine.UpdateMachine();
+            if (!_controlModule.IsLocked) _stateMachine.UpdateMachine();
         }
         
         public void ChangeState(PlayerState newState, float transitionDuration)

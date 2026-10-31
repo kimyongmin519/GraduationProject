@@ -3,6 +3,7 @@ using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.InputSystem;
 using UnityEngine.Serialization;
 using UnityEngine.Timeline;
 
@@ -14,10 +15,12 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         [SerializeField] private PlayerController player;
         [SerializeField] private TimelineManager timeline;
         [SerializeField] private TimelineAsset introTimeline;
-        [FormerlySerializedAs("onIntroCompleted")] [SerializeField] private UnityEvent OnIntroCompleted;
+        [SerializeField] private bool startToPlay = false;
+        [SerializeField] private UnityEvent OnIntroCompleted;
 
-        private bool _introActive;
+        private bool _introActive = true;
         private PlayerControlModule _controlModule;
+
 
         private void OnEnable()
         {
@@ -32,13 +35,23 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _introActive = true;
             _controlModule = player.GetModule<PlayerControlModule>();
             _controlModule.LockControl();
-            
+
             player.ChangeState(PlayerState.IDLE, 0f);
-            
+
             timeline.Play(introTimeline);
             timeline.Pause();
+
+            if (startToPlay)
+                PlayIntro();
         }
 
+
+        private void Update()
+        {
+            // 임시 스킵 입력은 게임 조작 잠금과 별도로 받는다.
+            if (_introActive && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
+                SkipIntro();
+        }
 
         public void PlayIntro()
         {

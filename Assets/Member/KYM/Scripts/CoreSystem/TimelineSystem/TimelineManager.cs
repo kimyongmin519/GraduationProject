@@ -55,6 +55,26 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             if (IsPaused) _director.Resume();
         }
 
+        public void SkipTo(double time)
+        {
+            if (!IsPlaying) return;
+            double targetTime = Math.Clamp(time, 0d, _director.duration);
+            // 목표 구간에 도달한 뒤 다시 눌러도 이전 시점으로 돌아가지 않는다.
+            if (_director.time >= targetTime) return;
+
+            _director.Pause();
+            _director.time = targetTime;
+            _director.Evaluate();
+            if (!IsPlaying) return;
+
+            if (targetTime >= _director.duration)
+            {
+                _director.Stop();
+                Finish();
+            }
+            else _director.Resume();
+        }
+
         public void Cancel()
         {
             if (!IsPlaying) return;

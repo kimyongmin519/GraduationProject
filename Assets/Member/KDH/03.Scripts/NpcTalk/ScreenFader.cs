@@ -10,6 +10,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
         private void Awake()
         {
             canvasGroup.alpha = 0f;
+            canvasGroup.gameObject.SetActive(true);
         }
         
         public IEnumerator Fade(float alpha, float time)

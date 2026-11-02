@@ -12,13 +12,18 @@ namespace Member.KDH._03.Scripts.UI
 
         private void OnEnable()
         {
-            PlayerEquipment.OnEquipmentChanged += Refresh;
+            PlayerEquipment.OnEquipmentChanged += OnEquipmentChanged;
             Refresh();
         }
 
         private void OnDisable()
         {
-            PlayerEquipment.OnEquipmentChanged -= Refresh;
+            PlayerEquipment.OnEquipmentChanged -= OnEquipmentChanged;
+        }
+
+        private void OnEquipmentChanged(EquipmentItemDataSO newItem, EquipmentItemDataSO oldItem)
+        {
+            Refresh();
         }
 
         private void Refresh()

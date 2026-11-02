@@ -28,13 +28,13 @@ namespace Member.KDH._03.Scripts.UI
         private void OnEnable()
         {
             InventorySlot.OnSlotClicked += Show;
-            PlayerEquipment.OnEquipmentChanged += RefreshButton;
+            PlayerEquipment.OnEquipmentChanged += OnEquipmentChanged;
         }
 
         private void OnDisable()
         {
             InventorySlot.OnSlotClicked -= Show;
-            PlayerEquipment.OnEquipmentChanged -= RefreshButton;
+            PlayerEquipment.OnEquipmentChanged -= OnEquipmentChanged;
         }
 
         private void Show(AbstractItemDataSO item)
@@ -61,6 +61,11 @@ namespace Member.KDH._03.Scripts.UI
             if (item is ConsumableItemDataSO consumable)
                 return "회복량 " + consumable.healAmount;
             return "";
+        }
+
+        private void OnEquipmentChanged(EquipmentItemDataSO newItem, EquipmentItemDataSO oldItem)
+        {
+            RefreshButton();
         }
 
         private void RefreshButton()

@@ -44,7 +44,7 @@ namespace Member.KDH._03.Scripts.Interaction
         {
             box.SetActive(true);
             text.text = target.GetInteractText() + " [F]";
-            transform.position = Camera.main.WorldToScreenPoint(target.GetTransform().position + offset);
+            box.transform.position = Camera.main.WorldToScreenPoint(target.GetTransform().position + offset);
         }
 
         private void Hide()

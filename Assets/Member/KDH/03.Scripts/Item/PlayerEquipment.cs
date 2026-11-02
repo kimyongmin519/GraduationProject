@@ -1,52 +1,82 @@
-﻿using Member.KDH._03.Scripts.Item.DataSO;
+using Member.KDH._03.Scripts.Item.DataSO;
+using System;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using Member.KYM.Scripts.Player;
+using Member.KYM.Scripts.Player.Combat;
 using UnityEngine;
-using Action = System.Action;
 
 namespace Member.KDH._03.Scripts.Item
 {
     public class PlayerEquipment : MonoBehaviour
     {
         public static PlayerEquipment Instance;
-        public static event Action OnEquipmentChanged;
+        public static event Action<EquipmentItemDataSO, EquipmentItemDataSO> OnEquipmentChanged;
 
         public WeaponDataSO weapon;
         public ArmorDataSO armor;
         public ArtifactDataSO[] artifacts = new ArtifactDataSO[3];
+        public string armorBoneName = "mixamorig:Spine2";
+
+        private PlayerWeaponHolder weaponHolder;
+        private Transform armorBone;
+        private GameObject armorObject;
 
         private void Awake()
         {
             Instance = this;
         }
 
+        private void Start()
+        {
+            weaponHolder = FindFirstObjectByType<PlayerWeaponHolder>();
+
+            PlayerController player = FindFirstObjectByType<PlayerController>();
+            foreach (Transform child in player.GetComponentsInChildren<Transform>())
+            {
+                if (child.name == armorBoneName)
+                    armorBone = child;
+            }
+        }
+
         public void Equip(EquipmentItemDataSO item)
         {
             InventoryManager.Instance.RemoveItem(item);
 
+            EquipmentItemDataSO oldItem = null;
+
             if (item is WeaponDataSO newWeapon)
             {
-                ReturnToInventory(weapon);
+                oldItem = weapon;
                 weapon = newWeapon;
+                ChangeWeapon();
             }
             else if (item is ArmorDataSO newArmor)
             {
-                ReturnToInventory(armor);
+                oldItem = armor;
                 armor = newArmor;
+                ChangeArmor();
             }
             else if (item is ArtifactDataSO newArtifact)
             {
-                EquipArtifact(newArtifact);
+                oldItem = EquipArtifact(newArtifact);
             }
 
-            OnEquipmentChanged?.Invoke();
+            ReturnToInventory(oldItem);
+            OnEquipmentChanged?.Invoke(item, oldItem);
         }
 
         public void Unequip(EquipmentItemDataSO item)
         {
             if (item == weapon)
+            {
                 weapon = null;
+                ChangeWeapon();
+            }
             else if (item == armor)
+            {
                 armor = null;
+                ChangeArmor();
+            }
             else
             {
                 for (int i = 0; i < artifacts.Length; i++)
@@ -57,7 +87,7 @@ namespace Member.KDH._03.Scripts.Item
             }
 
             ReturnToInventory(item);
-            OnEquipmentChanged?.Invoke();
+            OnEquipmentChanged?.Invoke(null, item);
         }
 
         public bool IsEquipped(AbstractItemDataSO item)
@@ -74,19 +104,38 @@ namespace Member.KDH._03.Scripts.Item
             return false;
         }
 
-        private void EquipArtifact(ArtifactDataSO newArtifact)
+        private ArtifactDataSO EquipArtifact(ArtifactDataSO newArtifact)
         {
             for (int i = 0; i < artifacts.Length; i++)
             {
                 if (artifacts[i] == null)
                 {
                     artifacts[i] = newArtifact;
-                    return;
+                    return null;
                 }
             }
 
-            ReturnToInventory(artifacts[0]);
+            ArtifactDataSO oldArtifact = artifacts[0];
             artifacts[0] = newArtifact;
+            return oldArtifact;
+        }
+
+        private void ChangeWeapon()
+        {
+            if (!weaponHolder.TryChangeWeapon(weapon))
+                Debug.LogWarning("전투 중이라 무기를 바꿀 수 없음");
+        }
+
+        private void ChangeArmor()
+        {
+            if (armorObject != null)
+                Destroy(armorObject);
+
+            if (armor == null || armor.armorPrefab == null)
+                return;
+
+            armorObject = Instantiate(armor.armorPrefab, armorBone);
+            armorObject.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         }
 
         private void ReturnToInventory(EquipmentItemDataSO item)

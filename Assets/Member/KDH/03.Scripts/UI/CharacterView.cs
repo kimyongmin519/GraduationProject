@@ -19,14 +19,12 @@ namespace Member.KDH._03.Scripts.UI
 
         private void OnEnable()
         {
-            PlayerEquipment.OnEquipmentChanged += RefreshWeapon;
-            PlayerEquipment.OnEquipmentChanged += RefreshArmor;
+            PlayerEquipment.OnEquipmentChanged += OnEquipmentChanged;
         }
 
         private void OnDisable()
         {
-            PlayerEquipment.OnEquipmentChanged -= RefreshWeapon;
-            PlayerEquipment.OnEquipmentChanged -= RefreshArmor;
+            PlayerEquipment.OnEquipmentChanged -= OnEquipmentChanged;
         }
 
         private void Start()
@@ -44,6 +42,15 @@ namespace Member.KDH._03.Scripts.UI
         public void Rotate(float amount)
         {
             model.Rotate(0f, -amount * rotateSpeed, 0f);
+        }
+
+        private void OnEquipmentChanged(EquipmentItemDataSO newItem, EquipmentItemDataSO oldItem)
+        {
+            if (newItem is WeaponDataSO || oldItem is WeaponDataSO)
+                RefreshWeapon();
+
+            if (newItem is ArmorDataSO || oldItem is ArmorDataSO)
+                RefreshArmor();
         }
 
         private void RefreshWeapon()

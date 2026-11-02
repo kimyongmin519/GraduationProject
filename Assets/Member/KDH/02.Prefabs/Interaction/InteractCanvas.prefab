@@ -439,7 +439,6 @@ GameObject:
   - component: {fileID: 6370666351842980027}
   - component: {fileID: 2822011182478605907}
   - component: {fileID: 1338433430912966492}
-  - component: {fileID: 6643475526090216377}
   m_Layer: 5
   m_Name: Fader
   m_TagString: Untagged
@@ -516,19 +515,6 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
---- !u!114 &6643475526090216377
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3598557017943001990}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 41ff272acd4f36540b09059657d890cc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.ScreenFader
-  canvasGroup: {fileID: 1338433430912966492}
 --- !u!1 &6634418587267640748
 GameObject:
   m_ObjectHideFlags: 0
@@ -538,7 +524,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 4559017492534196235}
-  - component: {fileID: 8795864563140155796}
   m_Layer: 5
   m_Name: TalkUI
   m_TagString: Untagged
@@ -566,22 +551,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &8795864563140155796
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6634418587267640748}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 27cea0182c9859d4497f14f2ec2aa58c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueUI
-  panel: {fileID: 2460357871159659677}
-  speakerText: {fileID: 6098070155988195125}
-  lineText: {fileID: 5701920122110037307}
-  typingSpeed: 0.04
 --- !u!1 &6641573754349776597
 GameObject:
   m_ObjectHideFlags: 0
@@ -731,6 +700,9 @@ GameObject:
   - component: {fileID: 5029725459199285875}
   - component: {fileID: 6190593214156137721}
   - component: {fileID: 773692154815933324}
+  - component: {fileID: 1322027344162052032}
+  - component: {fileID: 1343759568995271078}
+  - component: {fileID: 699453175242796501}
   m_Layer: 5
   m_Name: InteractCanvas
   m_TagString: Untagged
@@ -824,6 +796,50 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1322027344162052032
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7192998610740472026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b59a52f0500f634cbc2359d68b47749, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.PlayerInteractUI
+  box: {fileID: 8900524808924510221}
+  text: {fileID: 124140104868616368}
+  offset: {x: 0, y: 1.5, z: 0}
+--- !u!114 &1343759568995271078
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7192998610740472026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27cea0182c9859d4497f14f2ec2aa58c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Script.NpcTalk.TalkUI
+  panel: {fileID: 6634418587267640748}
+  speakerText: {fileID: 6098070155988195125}
+  lineText: {fileID: 5701920122110037307}
+  typingSpeed: 0.04
+--- !u!114 &699453175242796501
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7192998610740472026}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41ff272acd4f36540b09059657d890cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.NpcTalk.ScreenFader
+  canvasGroup: {fileID: 1338433430912966492}
 --- !u!1 &8371001177468787925
 GameObject:
   m_ObjectHideFlags: 0
@@ -909,7 +925,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8181849532519596666}
-  - component: {fileID: 4355332573248472885}
   m_Layer: 5
   m_Name: InteractPrompt
   m_TagString: Untagged
@@ -937,18 +952,3 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &4355332573248472885
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8900524808924510221}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b59a52f0500f634cbc2359d68b47749, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Script.Interaction.InteractPrompt
-  box: {fileID: 8371001177468787925}
-  text: {fileID: 124140104868616368}
-  offset: {x: 0, y: 1.5, z: 0}

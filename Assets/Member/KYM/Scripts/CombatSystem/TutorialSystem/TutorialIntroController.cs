@@ -16,6 +16,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         [SerializeField] private TimelineManager timeline;
         [SerializeField] private TimelineAsset introTimeline;
         [SerializeField] private bool startToPlay = false;
+        [Tooltip("스킵하면 이동할 Timeline 시간(초). 해당 시점부터 남은 연출을 재생합니다.")]
+        [SerializeField, Min(0f)] private float skipTime;
         [SerializeField] private UnityEvent OnIntroCompleted;
 
         private bool _introActive = true;
@@ -59,8 +61,11 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             timeline.Resume();
         }
 
-        // 스킵도 정상 완료와 동일하게 후속 튜토리얼을 진행한다.
-        public void SkipIntro() => CompleteIntro();
+        public void SkipIntro()
+        {
+            if (!_introActive) return;
+            timeline.SkipTo(skipTime);
+        }
 
         private void CompleteIntro()
         {

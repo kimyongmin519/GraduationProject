@@ -22,7 +22,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
 
         public override bool CanUseSkill(GameObject target = null)
-            => target != null && NormalizedCooldown >= 1f;
+        {
+            if (target == null || NormalizedCooldown < 1f) return false;
+
+            Vector3 distanceToTarget = target.transform.position - _ownerEnemy.transform.position;
+            distanceToTarget.y = 0f;
+
+            return distanceToTarget.sqrMagnitude <= SkillData.skillRange * SkillData.skillRange;
+        }
 
         public override void UseSkill(GameObject target = null)
         {
@@ -35,7 +42,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Vector3 direction = (_ownerEnemy.transform.position - target!.transform.position).normalized;
             _ownerEnemy.transform.forward = direction;
 
-            _renderer.PlayClip(rollAnimParam.ParamHash, 0 , crossFadeDuration);
+            _renderer.PlayClip(rollAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0);
             _trigger.OnAnimationEnd += StopSkill;
         }
 

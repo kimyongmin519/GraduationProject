@@ -89,7 +89,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
                 return;
             }
 
-            _renderer.PlayClip(_currentClipHash, 0f, crossFadeDuration);
+            _renderer.PlayClip(_currentClipHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0f);
         }
 
         private void Update()

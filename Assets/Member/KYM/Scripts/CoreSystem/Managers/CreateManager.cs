@@ -60,6 +60,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         private void HandleShowPoolingEffect(ShowPoolingEffect evt)
         {
             PoolableVfx vfx = poolManager.Pop<PoolableVfx>(evt.ItemData);
+            vfx.transform.localScale = Vector3.one * evt.Scale;
             vfx.OnVfxEnd += HandleVfxEnd;
             vfx.PlayVfx(evt.Position, evt.Rotation);
         }

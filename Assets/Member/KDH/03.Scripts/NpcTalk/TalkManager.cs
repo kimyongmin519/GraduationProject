@@ -1,6 +1,5 @@
 using System.Collections;
 using Member.KYM.Scripts.Player;
-using Script.NpcTalk;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.NpcTalk

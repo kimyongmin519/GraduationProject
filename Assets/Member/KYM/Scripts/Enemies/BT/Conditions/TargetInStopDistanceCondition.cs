@@ -2,7 +2,7 @@ using System;
 using Unity.Behavior;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.Enemies.BT.Actions
+namespace Member.KYM.Scripts.Enemies.BT.Conditions
 {
     [Serializable, Unity.Properties.GeneratePropertyBag]
     [Condition(name: "TargetInStopDistance", story: "[Enemy] check [TargetGameObject] in stopDistance", category: "Conditions", id: "6faeaaefeee62134d17f46c6f9ac4c2c")]

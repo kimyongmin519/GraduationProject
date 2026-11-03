@@ -30,8 +30,7 @@ namespace Member.KYM.Scripts.Enemies.Boss.BT
 
             AnimParamSO clip = ResolveClip(phases?.CurrentPhase, AnimationType.Value, DefaultClip?.Value);
             if (clip == null) return Status.Failure;
-            enemy.Renderer.PlayClip(clip.ParamHash, Position?.Value ?? 0f,
-                CrossDuration?.Value ?? 0.2f, Layer?.Value ?? 0);
+            enemy.Renderer.PlayClip(clip.ParamHash, crossFadeDuration: CrossDuration?.Value ?? 0.2f, normalizedTime: Position?.Value ?? 0f, layerIndex: Layer?.Value ?? 0);
             return Status.Success;
         }
 

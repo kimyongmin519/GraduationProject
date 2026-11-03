@@ -17,7 +17,7 @@ namespace Member.KYM.Scripts.Agents
             Animator = GetComponent<Animator>();
         }
 
-        public virtual void PlayClip(int clipHash, float normalizedTime, float crossFadeDuration, int layerIndex = 0)
+        public virtual void PlayClip(int clipHash,float crossFadeDuration, float normalizedTime, int layerIndex = 0)
         {
             Animator.CrossFadeInFixedTime(clipHash, crossFadeDuration, layerIndex, normalizedTime);
         }

@@ -93,7 +93,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _step = _currentAttack.AttackData.AttackSteps[ComboCounter];
             Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
             _movement.RotateTo(direction);
-            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
+            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, normalizedTime: 0f, crossFadeDuration: 0.05f);
         }
         
         private bool IsCurrentStep(AnimationEvent animationEvent)

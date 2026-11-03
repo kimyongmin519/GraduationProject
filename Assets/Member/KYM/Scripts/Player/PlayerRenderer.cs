@@ -113,16 +113,16 @@ namespace Member.KYM.Scripts.Player
             }
         }
 
-        public override void PlayClip(int clipHash, float normalizedTime, float crossFadeDuration, int layerIndex = 0)
+        public override void PlayClip(int clipHash, float crossFadeDuration, float normalizedTime, int layerIndex = 0)
         {
             _currentClipHash = clipHash;
-            base.PlayClip(clipHash, normalizedTime, crossFadeDuration, _weaponLayerIndex);
+            base.PlayClip(clipHash, crossFadeDuration: crossFadeDuration, normalizedTime: normalizedTime, layerIndex: _weaponLayerIndex);
         }
 
         /// <summary>현재 장착한 무기 레이어에서 애니메이션을 재생한다.</summary>
         public void PlayWeaponClip(int clipHash, float normalizedTime, float crossFadeDuration)
         {
-            PlayClip(clipHash, normalizedTime, crossFadeDuration);
+            PlayClip(clipHash, crossFadeDuration: crossFadeDuration, normalizedTime: normalizedTime);
         }
 
         protected override void ApplyRootMotion()

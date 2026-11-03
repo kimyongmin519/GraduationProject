@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-namespace Script.NpcTalk
+namespace Member.KDH._03.Scripts.NpcTalk
 {
     [Serializable]
     public class TalkLine

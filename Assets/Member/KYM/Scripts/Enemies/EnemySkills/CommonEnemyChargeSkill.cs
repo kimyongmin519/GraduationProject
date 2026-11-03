@@ -87,7 +87,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
                 StopSkill();
                 return;
             }
-            _renderer.PlayClip(prepareAnimParam.ParamHash, 0f, crossFadeDuration);
+            _renderer.PlayClip(prepareAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0f);
         }
 
         private void Update()
@@ -117,7 +117,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
                 && (state.shortNameHash == prepareAnimParam.ParamHash || state.fullPathHash == prepareAnimParam.ParamHash))
             {
                 _stage = ChargeStage.Charge;
-                _renderer.PlayClip(chargeAnimParam.ParamHash, 0f, crossFadeDuration);
+                _renderer.PlayClip(chargeAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0f);
             }
             else if (_stage == ChargeStage.Charge
                 && (state.shortNameHash == chargeAnimParam.ParamHash || state.fullPathHash == chargeAnimParam.ParamHash))
@@ -139,7 +139,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             
             _stage = ChargeStage.Attack;
             _smoothRotate.BeginSmoothRotate(_target, rotateSpeed, 0f);
-            _renderer.PlayClip(attackAnimParam.ParamHash, 0f, crossFadeDuration);
+            _renderer.PlayClip(attackAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0f);
         }
 
         private bool IsAttackAnimation(AnimationEvent animationEvent)

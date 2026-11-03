@@ -1,3 +1,4 @@
+using EasyTextEffects.Editor.MyBoxCopy.Extensions;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
@@ -36,6 +37,8 @@ namespace Member.KYM.Scripts.Player
         private PlayerCombatModule _combat;
         private Vector3 _knockbackVelocity;
         private float _knockbackRemaining;
+        
+        private PlayerClimbModule _climbModule;
         public bool IsKnockbackActive => _knockbackRemaining > 0f;
 
         private void OnDisable()
@@ -92,6 +95,7 @@ namespace Member.KYM.Scripts.Player
             _characterController = owner.GetComponent<CharacterController>();
             _vfxModule = owner.GetModule<VfxModule>();
             _statModule = owner.GetModule<IActorStatModule>();
+            _climbModule = owner.GetModule<PlayerClimbModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
         }
 
@@ -126,6 +130,14 @@ namespace Member.KYM.Scripts.Player
             if (IsKnockbackActive || !isActiveAndEnabled || !UseRootMotion || _characterController == null
                 || !_characterController.enabled) return;
 
+            if (_player.IsClimbing)
+            {
+                Vector3 climbDelta = _climbModule.CalculateRootMotionDelta(deltaPosition);
+
+                _characterController.Move(climbDelta);
+                return;
+            }
+            
             // 수직 이동은 기존 중력 계산을 사용한다.
             deltaPosition.y = 0f;
             if (RedirectRootMotion)
@@ -159,9 +171,19 @@ namespace Member.KYM.Scripts.Player
         private void FixedUpdate()
         {
             if (_characterController == null || !_characterController.enabled) return;
-            CalculateMovement();
-            ApplyGravity();
-            Move();
+
+            if (_player.IsClimbing)
+            {
+                _velocity = Vector3.zero;
+                _verticalVelocity = 0;
+                //루트모션으로 움직일 것 이기 대문에
+            }
+            else
+            {
+                CalculateMovement();
+                ApplyGravity();
+                Move();
+            }
             _knockbackRemaining = Mathf.Max(0f, _knockbackRemaining - Time.fixedDeltaTime);
         }
 

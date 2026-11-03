@@ -11,8 +11,13 @@ GameObject:
   - component: {fileID: 6213217395482704831}
   - component: {fileID: 4795157682807717653}
   - component: {fileID: 3269316801823960984}
-  - component: {fileID: 2229751694642481821}
   - component: {fileID: 7499587516168535546}
+  - component: {fileID: 2848595026917589636}
+  - component: {fileID: 6448422015948312427}
+  - component: {fileID: 6950937850324764045}
+  - component: {fileID: 184267212861317664}
+  - component: {fileID: 1437734973445841673}
+  - component: {fileID: 3651393892507432881}
   m_Layer: 3
   m_Name: Cliff Platform B
   m_TagString: Collidable
@@ -93,8 +98,21 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!64 &2229751694642481821
-MeshCollider:
+--- !u!114 &7499587516168535546
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173258209967353057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e73bb0369c9d4f7e86b32c47ab0bebee, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.MapSystem.GroundSurface
+  <SurfaceData>k__BackingField: {fileID: 11400000, guid: bf4d84c206213d54f99a12bb1f44f68b, type: 2}
+--- !u!65 &2848595026917589636
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -111,20 +129,111 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 0
-  m_CookingOptions: 30
-  m_Mesh: {fileID: 4189127522857216353, guid: d7e8148ed92e9184cabf7dadcfdf61c7, type: 3}
---- !u!114 &7499587516168535546
-MonoBehaviour:
+  serializedVersion: 3
+  m_Size: {x: 1.0890002, y: 0.19799966, z: 0.9900002}
+  m_Center: {x: -0.033831, y: 0.65790045, z: -0.08476654}
+--- !u!65 &6448422015948312427
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8173258209967353057}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e73bb0369c9d4f7e86b32c47ab0bebee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.MapSystem.GroundSurface
-  <SurfaceData>k__BackingField: {fileID: 11400000, guid: bf4d84c206213d54f99a12bb1f44f68b, type: 2}
+  serializedVersion: 3
+  m_Size: {x: 0.7920002, y: 0.19799966, z: 0.09900004}
+  m_Center: {x: 0.015669018, y: 0.65790045, z: 0.45973358}
+--- !u!65 &6950937850324764045
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173258209967353057}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.09899998, y: 0.19799966, z: 0.79200006}
+  m_Center: {x: 0.5601691, y: 0.65790045, z: -0.08476646}
+--- !u!65 &184267212861317664
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173258209967353057}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.09899998, y: 0.19799966, z: 0.69300014}
+  m_Center: {x: -0.6278311, y: 0.65790045, z: -0.23326656}
+--- !u!65 &1437734973445841673
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173258209967353057}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.19799998, y: 0.19799966, z: 0.09899992}
+  m_Center: {x: 0.015669044, y: 0.65790045, z: -0.6292666}
+--- !u!65 &3651393892507432881
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8173258209967353057}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.6534002, y: 1.2870007, z: 0.59400016}
+  m_Center: {x: -0.033831, y: -0.0845997, z: -0.08476654}

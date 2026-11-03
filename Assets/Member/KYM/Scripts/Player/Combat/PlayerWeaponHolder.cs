@@ -1,6 +1,7 @@
 ﻿using System;
 using GGMLib.Helpers;
 using GGMLib.ModuleSystems;
+using Member.KDH._03.Scripts.Item;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
@@ -17,6 +18,8 @@ namespace Member.KYM.Scripts.Player.Combat
         public WeaponDataSO CurrentWeaponData { get; private set; }
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
         private AnimationTrailTrigger _trailTrigger;
+        private PlayerEquipment _equipment; //후에 수정, 만약에 없다면 아래에서 예외처리함.
+            
 #if UNITY_EDITOR
         private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
 #endif
@@ -24,9 +27,25 @@ namespace Member.KYM.Scripts.Player.Combat
         public event Action<WeaponType> OnWeaponChanged;
         public bool IsCombatLocked { get; private set; }
 
+        public override void Initialize(ModuleOwner owner)
+        {
+            base.Initialize(owner);
+            _equipment = owner.GetModule<PlayerEquipment>(); //없어도 상관없음 (후에 구조 수정)
+            _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
+        }
+        
+        public void AfterInit()
+        {
+            /*if (_equipment != null)
+            {
+                _equipment.
+            }*/
+        }
+
         // 전투 판정 시스템에서 전투 시작/종료 시 호출한다. 스킬 종료로 해제하지 않는다.
         public void SetCombatLocked(bool locked) => IsCombatLocked = locked;
-
+        
+        
         public bool TryGetAttack(WeaponAttackType type, out WeaponAttackSelection selection)
         {
             selection = default;
@@ -71,11 +90,6 @@ namespace Member.KYM.Scripts.Player.Combat
                 _trailTrigger.SetWeaponTrail(trail);
             }
             return true;
-        }
-        
-        public void AfterInit()
-        {
-            _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
         }
 
         private void Start()

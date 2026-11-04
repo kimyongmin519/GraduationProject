@@ -21,7 +21,7 @@ namespace Member.KYM.Scripts.Player
         
         public bool EnterFromTop { get; private set; } //위에서 내려가기 시작했는지
         public Transform EnterPoint => EnterFromTop
-            ? CurrentLadder.TopPoint :  CurrentLadder.BottomPoint;
+            ? CurrentLadder.TopEnterPoint : CurrentLadder.BottomEnterPoint;
 
         private IRenderer _renderer;
         
@@ -81,20 +81,32 @@ namespace Member.KYM.Scripts.Player
 
         public Vector3 CalculateRootMotionDelta(Vector3 deltaPosition)
         {
-            if (Mathf.Approximately(_climbInput, 0f)) return Vector3.zero;
-            
+            if (Mathf.Approximately(_climbInput, 0f))
+                return Vector3.zero;
+
             Vector3 axis = CurrentLadder.ClimbDirection;
-            Vector3 bottom = CurrentLadder.BottomPoint.position;
+            float distance = Vector3.Dot(_player.transform.position - CurrentLadder.BottomPoint.position, axis);
+            float movement = Vector3.Dot(deltaPosition, axis);
+            float remainingUp = Mathf.Max(0f, CurrentLadder.ClimbLength - distance);
+            float remainingDown = Mathf.Max(0f, distance);
 
-            float currentDistance
-                = Vector3.Dot(_player.transform.position - bottom, axis); //사다리 아래에서 부터 플레이어까지의 축 방향 거리
+            return axis * Mathf.Clamp(movement, -remainingDown, remainingUp);
+        }
 
-            float moveDistance = Vector3.Dot(deltaPosition, axis);
+        public bool TryGetExitPoint(out Transform exitPoint)
+        {
+            exitPoint = null;
+            if (_climbInput == 0f) return false;
 
-            float nextDistance = Mathf.Clamp(
-                currentDistance + moveDistance, 0f, CurrentLadder.ClimbLength);
+            bool movingUp = _climbInput > 0f;
+            Transform destination = movingUp ? CurrentLadder.TopPoint : CurrentLadder.BottomPoint;
+            float distance = Vector3.Distance(_player.transform.position, destination.position);
+            float exitDistance = movingUp ? CurrentLadder.TopExitDistance : CurrentLadder.BottomExitDistance;
+            if (distance > exitDistance) return false;
+
+            exitPoint = movingUp ? CurrentLadder.TopExitPoint : CurrentLadder.BottomExitPoint;
             
-            return axis * (nextDistance - currentDistance);
+            return exitPoint != null;
         }
     }
 }

@@ -13,6 +13,9 @@ namespace Member.KYM.Scripts.Enemies
     [CreateAssetMenu(fileName = "Enemy data", menuName = "KymSO/Agent/Enemy data", order = 35)]
     public class EnemyDataSO : ScriptableObject
     {
+        [SerializeField] private string displayName;
+        public string DisplayName => string.IsNullOrWhiteSpace(displayName) ? name : displayName;
+
         [field: SerializeField] public float DetectRadius { get; private set; } = 5f;
         [field: SerializeField] public float ViewAngle { get; private set; } = 160f;
         [field: SerializeField] public float StopDistance { get; private set; } = 1f;

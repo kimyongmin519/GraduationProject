@@ -7,43 +7,43 @@ using UnityEngine.Timeline;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
-    [RequireComponent(typeof(BossZone))]
     [DisallowMultipleComponent]
     public class BossIntroController : MonoBehaviour
     {
+        [SerializeField] private BossZone bossZone;
         [SerializeField] private TimelineManager timeline;
         [SerializeField] private TimelineAsset introTimeline;
         [SerializeField] private BehaviorGraphAgent bossBehavior;
 
-        private BossZone _zone;
         private PlayerController _player;
         private PlayerControlModule _control;
         private bool _completed;
 
+        public event System.Action OnIntroCompleted;
+
         private void Awake()
         {
-            if (timeline == null || introTimeline == null || bossBehavior == null)
+            if (bossZone == null || timeline == null || introTimeline == null || bossBehavior == null)
             {
-                Debug.LogError("보스 인트로의 타임라인과 보스 행동 그래프를 연결해야 합니다.", this);
+                Debug.LogError("보스존, 인트로 타임라인과 보스 행동 그래프를 연결해야 합니다.", this);
                 enabled = false;
                 return;
             }
 
-            _zone = GetComponent<BossZone>();
             bossBehavior.enabled = false;
         }
 
         private void OnEnable()
         {
-            _zone.OnPlayerEnter += HandlePlayerEnter;
-            _zone.OnPlayerExit += CancelIntro;
+            bossZone.OnPlayerEnter += HandlePlayerEnter;
+            bossZone.OnPlayerExit += CancelIntro;
             timeline.OnCompleted += CompleteIntro;
             timeline.OnCancelled += ReleasePlayer;
         }
 
         private void HandlePlayerEnter(PlayerController player)
         {
-            if (!_completed && !_zone.IsCleared && !player.IsDead)
+            if (!_completed && !bossZone.IsCleared && !player.IsDead)
                 _player = player;
         }
 
@@ -69,6 +69,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _completed = true;
             ReleasePlayer();
             bossBehavior.enabled = true;
+            OnIntroCompleted?.Invoke();
         }
 
         private void CancelIntro()
@@ -91,10 +92,10 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void OnDisable()
         {
-            if (_zone == null) return;
+            if (bossZone == null || timeline == null) return;
 
-            _zone.OnPlayerEnter -= HandlePlayerEnter;
-            _zone.OnPlayerExit -= CancelIntro;
+            bossZone.OnPlayerEnter -= HandlePlayerEnter;
+            bossZone.OnPlayerExit -= CancelIntro;
             timeline.OnCompleted -= CompleteIntro;
             timeline.OnCancelled -= ReleasePlayer;
             CancelIntro();

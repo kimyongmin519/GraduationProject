@@ -7,10 +7,12 @@ namespace Member.KYM.Scripts.Player.FSM
     {
         private PlayerClimbModule _climbModule;
         private bool _previousManualMove; //그전 이동 가능 여부를 저장하기 위함.
+        private PlayerMover _playerMover;
         
         public PlayerClimbState(Agent agent, int stateClipHash) : base(agent, stateClipHash)
         {
             _climbModule = _player.GetModule<PlayerClimbModule>();
+            _playerMover = _player.GetModule<PlayerMover>();
         }
 
         public override void Enter(float transitionDuration, int layerIndex = 0)
@@ -23,10 +25,21 @@ namespace Member.KYM.Scripts.Player.FSM
             _controlMovement.SetMovementVelocity(Vector3.zero);
             _controlMovement.RotateTo(-_climbModule.CurrentLadder.transform.forward);
             
+            _playerMover.Teleport(_climbModule.EnterPoint.position);
+            
             _climbModule.PlayClimbAnimation(!_climbModule.EnterFromTop, transitionDuration);
             
             _player.PlayerInput.OnMovementChange += _climbModule.SetClimbInput;
             _climbModule.SetClimbInput(_player.PlayerInput.Movement);
+        }
+        
+        public override void Update()
+        {
+            if (!_climbModule.TryGetExitPoint(out Transform exitPoint))
+                return;
+
+            _player.GetModule<PlayerMover>().Teleport(exitPoint.position);
+            _player.ChangeState(PlayerState.IDLE, 0.2f);
         }
         
         public override void Exit()

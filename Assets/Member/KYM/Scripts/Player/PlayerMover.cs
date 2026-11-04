@@ -74,6 +74,13 @@ namespace Member.KYM.Scripts.Player
 
         public void UpdateMovementFacing()
         {
+            // 등반 중에는 사다리 방향을 유지하고 전투 모드의 마우스 회전을 건너뛴다.
+            if (_player.IsClimbing)
+            {
+                RotateTo(-_climbModule.CurrentLadder.transform.forward);
+                return;
+            }
+
             if (!IsKnockbackActive && ShouldFaceMouse && _player.PlayerInput.TryGetWorldMousePosition(out Vector3 point))
                 RotateTo(point - _owner.transform.position);
         }
@@ -134,7 +141,9 @@ namespace Member.KYM.Scripts.Player
             {
                 Vector3 climbDelta = _climbModule.CalculateRootMotionDelta(deltaPosition);
 
+                Physics.SyncTransforms();
                 _characterController.Move(climbDelta);
+
                 return;
             }
             
@@ -145,6 +154,7 @@ namespace Member.KYM.Scripts.Player
             _characterController.Move(deltaPosition);
             if (_renderer.UpdateRotationByAnimator && !RedirectRootMotion)
                 _owner.transform.rotation *= deltaRotation;
+            
         }
 
         public void SetMovementDirection(Vector2 movementInput)
@@ -158,6 +168,19 @@ namespace Member.KYM.Scripts.Player
                     _vfxModule.StopVfx(footStepEffect.AssetHash);
             }*/
             _movementDirection = newMovement;
+        }
+        
+        public void Teleport(Vector3 position)
+        {
+            bool wasEnabled = _characterController.enabled;
+            
+            _characterController.enabled = false;
+            _owner.transform.position = position;
+            _characterController.enabled = wasEnabled;
+
+            _velocity = Vector3.zero;
+            _autoVelocity = Vector3.zero;
+            _verticalVelocity = 0f;
         }
 
         public void RotateTo(Vector3 direction)

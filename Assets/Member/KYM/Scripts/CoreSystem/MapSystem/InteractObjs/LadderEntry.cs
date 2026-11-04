@@ -1,7 +1,6 @@
 ﻿using System;
 using Member.KDH._03.Scripts.Interaction;
 using Member.KYM.Scripts.Player;
-using Unity.Collections;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
@@ -9,11 +8,9 @@ namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
     [RequireComponent(typeof(BoxCollider))]
     public class LadderEntry : MonoBehaviour, IInteractable
     {
-        [Header("디버깅 전용")]
-        [ReadOnly][SerializeField] private bool enterFromTop;
-
         private Ladder _ladder;
         private PlayerInteract _playerInteract;
+        private PlayerController _player;
         private PlayerClimbModule _climbModule;
 
         private void Awake()
@@ -27,20 +24,45 @@ namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
             if (!other.TryGetComponent(out PlayerInteract interact)) return;
 
             _playerInteract = interact;
-            _climbModule = interact.GetComponentInParent<PlayerController>().GetModule<PlayerClimbModule>();
+            _player = interact.GetComponentInParent<PlayerController>();
+            _climbModule = _player.GetModule<PlayerClimbModule>();
 
             //인터랙트 시스템에 현재 입구를 등록
-            _playerInteract.SetInteractable(this);
+            if (!_player.IsClimbing)
+                _playerInteract.SetInteractable(this);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (_playerInteract == null || other.gameObject != _playerInteract.gameObject) return;
+
+            if (_player.IsClimbing)
+                _playerInteract.ClearInteractable(this);
+            else if (_playerInteract.GetInteractableObject() == null)
+                _playerInteract.SetInteractable(this);
         }
 
         public void Interact()
         {
-            _climbModule.BeginClimb(_ladder, enterFromTop);
+            if (_player == null || _player.IsClimbing) return;
+
+            _climbModule.BeginClimb(_ladder, IsCloserToTop());
+            if (_player != null && _player.IsClimbing)
+                _playerInteract.ClearInteractable(this);
         }
 
         public string GetInteractText()
         {
-            return enterFromTop ? "내려가기" : "올라가기";
+            return IsCloserToTop() ? "내려가기" : "올라가기";
+        }
+
+        private bool IsCloserToTop()
+        {
+            if (_playerInteract == null) return false;
+
+            Vector3 position = _playerInteract.transform.position;
+            return (position - _ladder.TopPoint.position).sqrMagnitude
+                < (position - _ladder.BottomPoint.position).sqrMagnitude;
         }
 
         public Transform GetTransform() => transform;
@@ -58,6 +80,7 @@ namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
 
             _playerInteract.ClearInteractable(this);
             _playerInteract = null;
+            _player = null;
             _climbModule = null;
         }
 

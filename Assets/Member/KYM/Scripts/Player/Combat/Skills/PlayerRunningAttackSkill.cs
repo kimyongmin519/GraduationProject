@@ -66,7 +66,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _damageCaster.OnHit += HandleHit;
-            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, 0f, 0.05f);
+            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, normalizedTime: 0f, crossFadeDuration: 0.05f);
             
         }
 

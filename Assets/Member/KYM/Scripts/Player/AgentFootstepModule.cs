@@ -28,8 +28,9 @@ namespace Member.KYM.Scripts.Player
 
         [Header("이펙트 관련")]
         [SerializeField] private GameEventChannelSO createChannel;
+        [Min(0f), SerializeField] private float footEffectScale = 1f;
 
-        [Header("블렌드 트리 중복 이벤트 제한")]
+        [Header("블렌드 트리 이벤트 중복 방지용")]
         [SerializeField, Min(0f)] private float duplicateEventInterval = 0.15f;
 
         private readonly Queue<(Foots Foot, float Time)> _recentFootsteps = new(8);
@@ -80,7 +81,7 @@ namespace Member.KYM.Scripts.Player
                 = Quaternion.FromToRotation(Vector3.up, hit.normal); //시작 방향을 목표 방향으로 돌리는 쿼터니언을 뽑는다.
             
             createChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
-                            effect, hit.point + hit.normal * 0.02f, rotation));
+                            effect, hit.point + hit.normal * 0.02f, rotation, footEffectScale));
         }
 
         private bool TryAcceptFootstep(Foots foot)

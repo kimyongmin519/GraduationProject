@@ -2,7 +2,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 
-namespace Script.NpcTalk
+namespace Member.KDH._03.Scripts.NpcTalk
 {
     public class TalkUI : MonoBehaviour
     {

@@ -181,7 +181,7 @@ namespace Member.KYM.Scripts.Enemies
             _turnClipDirection = direction;
             _turnClipStartTime = Time.time;
             _turnClipEnded = false;
-            base.PlayClip(_turnClipHash, 0f, turnCrossFadeDuration);
+            base.PlayClip(_turnClipHash, crossFadeDuration: turnCrossFadeDuration, normalizedTime: 0f);
         }
 
         private void HandleTurnAnimationEnd()
@@ -198,19 +198,19 @@ namespace Member.KYM.Scripts.Enemies
             AnimatorStateInfo state = Animator.IsInTransition(0)
                 ? Animator.GetNextAnimatorStateInfo(0) : Animator.GetCurrentAnimatorStateInfo(0);
             if (state.shortNameHash == _turnClipHash && turnEndParam != null)
-                base.PlayClip(turnEndParam.ParamHash, 0f, turnCrossFadeDuration);
+                base.PlayClip(turnEndParam.ParamHash, crossFadeDuration: turnCrossFadeDuration, normalizedTime: 0f);
             _turnClipHash = 0;
             _turnClipEnded = false;
             _smoothDeltaPosition = Vector2.zero;
         }
 
-        public override void PlayClip(int clipHash, float normalizedTime, float crossFadeDuration, int layerIndex = 0)
+        public override void PlayClip(int clipHash, float crossFadeDuration,float normalizedTime, int layerIndex = 0)
         {
             // 공격·피격 등 새 동작은 회전을 중단하고 그 애니메이션을 우선한다.
             _navMovement?.CancelTurn();
             _turnClipHash = 0;
             _turnClipEnded = false;
-            base.PlayClip(clipHash, normalizedTime, crossFadeDuration, layerIndex);
+            base.PlayClip(clipHash, crossFadeDuration: crossFadeDuration, normalizedTime: normalizedTime, layerIndex: layerIndex);
         }
 
         private void OnDisable()

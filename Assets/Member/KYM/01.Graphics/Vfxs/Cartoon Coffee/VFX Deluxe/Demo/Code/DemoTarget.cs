@@ -1,9 +1,6 @@
-﻿using System.Collections;
-using System.Collections.Generic;
-using UnityEngine;
+﻿using UnityEngine;
 
-
-namespace CartoonCoffee
+namespace Member.KYM._01.Graphics.Vfxs.Cartoon_Coffee.VFX_Deluxe.Demo.Code
 {
     public class DemoTarget : MonoBehaviour
     {

@@ -57,8 +57,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
                 nav.velocity = Vector3.zero;
                 // 렌더러를 활성화한 상태로 유지해 전환 애니메이션의 루트 모션을 적용한다.
                 _trigger.OnAnimationEndDetailed += HandlePhaseAnimationEnd;
-                _owner.Renderer.PlayClip(_data.TransitionAnimation.ParamHash, 0f,
-                    _data.TransitionCrossFade);
+                _owner.Renderer.PlayClip(_data.TransitionAnimation.ParamHash, crossFadeDuration: _data.TransitionCrossFade, normalizedTime: 0f);
                 return true;
             }
             catch (Exception exception)

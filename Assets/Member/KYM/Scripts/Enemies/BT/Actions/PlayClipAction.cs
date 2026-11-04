@@ -23,7 +23,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
             if (Enemy.Value == null || Enemy.Value.Renderer == null || Clip.Value == null)
                 return Status.Failure;
 
-            Enemy.Value.Renderer.PlayClip(Clip.Value.ParamHash, Position.Value, CrossDuration.Value, Layer.Value);
+            Enemy.Value.Renderer.PlayClip(Clip.Value.ParamHash, crossFadeDuration: CrossDuration.Value, normalizedTime: Position.Value, layerIndex: Layer.Value);
             return Status.Success;
         }
     }

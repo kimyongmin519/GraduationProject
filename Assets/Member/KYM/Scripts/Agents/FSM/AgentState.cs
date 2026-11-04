@@ -16,7 +16,7 @@ namespace Member.KYM.Scripts.Agents.FSM
 
         public virtual void Enter(float transitionDuration, int layerIndex = 0)
         {
-            _renderer.PlayClip(_stateClipHash, 0f, transitionDuration, layerIndex);
+            _renderer.PlayClip(_stateClipHash, crossFadeDuration: transitionDuration, normalizedTime: 0f, layerIndex: layerIndex);
         }
 
         public virtual void Update() { }

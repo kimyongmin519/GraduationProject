@@ -8,8 +8,8 @@ namespace Member.KYM.Scripts.Enemies
     {
         public int skillIndex;
 
-        public float minPreferredDistance;
-        public float maxPreferredDistance;
+        [Tooltip("스킬을 선택할 최소 거리입니다. 최대 거리는 해당 스킬 데이터의 사거리(skillRange)를 사용합니다.")]
+        [Min(0f)] public float minPreferredDistance;
 
         [Header("사용 가능한 체력 비율")]
         [Range(0f, 1f)] public float minHealthRatio = 0f;

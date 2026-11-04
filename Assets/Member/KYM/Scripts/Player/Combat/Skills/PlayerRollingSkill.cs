@@ -61,7 +61,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger.OnAnimationEnd += HandleAnimationEnd;
             _movement.CanManualMove = false;
             _movement.SetMovementVelocity(Vector3.zero);
-            _renderer.PlayClip(rollingParam.ParamHash, 0f, 0.02f);
+            _renderer.PlayClip(rollingParam.ParamHash, crossFadeDuration: 0.02f, normalizedTime: 0f);
             
         }
 

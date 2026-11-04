@@ -40,11 +40,10 @@ namespace Member.KYM.Scripts.Enemies.BT.Conditions
             {
                 if (entry == null || entry.skillIndex < 0
                     || !(entry.weight > 0f) || float.IsInfinity(entry.weight)
-                    || !(entry.minPreferredDistance >= 0f)
-                    || !(entry.maxPreferredDistance >= entry.minPreferredDistance))
+                    || !(entry.minPreferredDistance >= 0f))
                     continue;
 
-                if (distance < entry.minPreferredDistance || distance > entry.maxPreferredDistance)
+                if (distance < entry.minPreferredDistance)
                     continue;
 
                 if (!entry.IsHealthInRange(healthRatio)) continue;

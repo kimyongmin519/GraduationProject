@@ -2,8 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
+using LitMotion;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.PJM.Scripts.Actor.Stat.Module;
+using Member.PJM.Scripts.Actor.Stat.SO;
+using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.Serialization;
 
 namespace Member.PJM.Scripts.Demo
@@ -23,12 +29,17 @@ namespace Member.PJM.Scripts.Demo
         [SerializeField] private string hitTag = "Collidable";
         [SerializeField] private bool drawTrajectory = true;
         [SerializeField, Min(0.01f)] private float sparkPointSpacing = 0.1f;
-        [Header("감지 간격")]
+        
         [Tooltip("전체 감지 간격(초)입니다. 0이면 매 프레임 검사합니다.")]
         [SerializeField, Min(0f)] private float detectionInterval = 0.05f;
         [Tooltip("동일 콜라이더를 다시 감지할 수 있는 간격(초)입니다.")]
         [FormerlySerializedAs("sameColliderCooldown")]
         [SerializeField, Min(0f)] private float sameColliderInterval = 0.2f;
+
+        [Header("피격 테스트")]
+        [SerializeField] private ActorSubStatSO targetStatDefinition;
+
+        [SerializeField] private Volume cameraEffectPp;
 
         public readonly struct BladeFrame
         {
@@ -58,6 +69,9 @@ namespace Member.PJM.Scripts.Demo
         private BladeFrame _lastObservedFrame;
         private bool _hasObservedFrame;
         private float _nextDetectionTime;
+
+        private Coroutine _curTimeEffect;
+        
         public IReadOnlyList<BladeFrame> Trajectory => _trajectory.AsReadOnly();
 
         public Collider SourceCollider
@@ -107,7 +121,6 @@ namespace Member.PJM.Scripts.Demo
 
         private void Awake()
         {
-
             if (sourceCollider != null && !HasValidSource)
             {
                 Debug.LogError("SparkTest: Source Collider를 지정하세요. CapsuleCollider 외에는 Blade Start / Blade End도 필요합니다.", this);
@@ -204,7 +217,7 @@ namespace Member.PJM.Scripts.Demo
         private void CaptureFrame()
         {
             BladeFrame current = ReadBladeFrame();
-            BladeFrame previous = _trajectory.Count > 0 ? _trajectory[_trajectory.Count - 1] : current;
+            BladeFrame previous = _trajectory.Count > 0 ? _trajectory[^1] : current;
             _trajectory.Add(current);
             if (Time.time < _nextDetectionTime)
                 return;
@@ -353,6 +366,24 @@ namespace Member.PJM.Scripts.Demo
             if (_colliderCooldowns.TryGetValue(other, out float nextTime) && Time.time < nextTime)
                 return;
 
+            if (other.TryGetComponent(out ActorStatModule statModule))
+            {
+                statModule.TryGetSubStat(targetStatDefinition, out ActorSubStatSO targetStat);
+                targetStat.ChangeCurrentValue(-10);
+                Debug.Log($"{targetStat.CurrentValue} / {targetStat.MaxValue}");
+
+                other.TryGetComponent(out CinemachineCollisionImpulseSource impulseSource);
+                impulseSource.GenerateImpulse();
+
+                cameraEffectPp.profile.TryGet<ChromaticAberration>(out var cA);
+                LMotion.Create(1f, cA.intensity.value, 0.2f)
+                    .WithEase(Ease.OutQuad)
+                    .Bind(x => cA.intensity.value = x);
+                
+                if (_curTimeEffect != null) StopCoroutine(_curTimeEffect);
+                _curTimeEffect = StartCoroutine(SlashTimeEffect());
+            }
+
             // 이번 감지 안에서 같은 접촉 영역만 합칩니다.
             float spacing = Mathf.Max(sparkPointSpacing, 0.01f);
             Vector3Int cell = Vector3Int.FloorToInt(hit.point / spacing);
@@ -369,6 +400,14 @@ namespace Member.PJM.Scripts.Demo
             _colliderCooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
             // 검이 비활성화되어도 풀 반환이 중단되지 않도록 VFX에서 실행합니다.
             spark.StartCoroutine(Push(spark));
+        }
+
+        private IEnumerator SlashTimeEffect()
+        {
+            Time.timeScale = 0.25f;
+            yield return new WaitForSecondsRealtime(0.2f);
+            Time.timeScale = 1f;
+            _curTimeEffect = null;
         }
 
         private IEnumerator Push(PoolableVfx poolable)

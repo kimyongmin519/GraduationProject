@@ -35,7 +35,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         public override void UseSkill(GameObject target = null)
         {
             base.UseSkill(target);
-            _renderer.PlayClip(attackAnimParam.ParamHash, 0, crossFadeDuration);
+            _renderer.PlayClip(attackAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0);
             _trigger.OnAnimationEnd += StopSkill;
         }
 

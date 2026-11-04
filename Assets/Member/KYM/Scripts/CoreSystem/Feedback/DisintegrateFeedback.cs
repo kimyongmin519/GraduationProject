@@ -6,7 +6,7 @@ using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CombatSystem.Feedback
+namespace Member.KYM.Scripts.CoreSystem.Feedback
 {
     public class DisintegrateFeedback : AbstractFeedback
     {

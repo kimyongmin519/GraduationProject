@@ -34,12 +34,14 @@ namespace Member.KYM.Scripts.CoreSystem.Events
         public PoolItemSO ItemData;
         public Vector3 Position;
         public Quaternion Rotation;
+        public float Scale;
 
-        public ShowPoolingEffect InitData(PoolItemSO itemData, Vector3 position, Quaternion rotation)
+        public ShowPoolingEffect InitData(PoolItemSO itemData, Vector3 position, Quaternion rotation, float scale = 1f)
         {
             ItemData = itemData;
             Position = position;
             Rotation = rotation;
+            Scale = scale;
             return this;
         }
     }

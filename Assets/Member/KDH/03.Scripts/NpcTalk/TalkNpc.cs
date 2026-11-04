@@ -1,5 +1,4 @@
 using Member.KDH._03.Scripts.Interaction;
-using Script.NpcTalk;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.NpcTalk

@@ -17,7 +17,9 @@ namespace Member.KYM.Scripts.Player
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
         public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
         public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
-            || _stateMachine?.CurrentState is PlayerWalkState;
+            || _stateMachine?.CurrentState is PlayerWalkState; //정상 조작 이동하는 상태인가?
+        public bool IsClimbing =>
+            _stateMachine?.CurrentState is PlayerClimbState;
         public StaminaModule StaminaModule { get; private set; }
 
         protected override void InitializeModules()

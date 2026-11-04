@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         {
             base.UseSkill(target);
             _trigger.OnAnimationEnd += StopSkill;
-            _renderer.PlayClip(animParam.ParamHash, 0, crossFadeDuration);
+            _renderer.PlayClip(animParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0);
         }
 
         public override void StopSkill()

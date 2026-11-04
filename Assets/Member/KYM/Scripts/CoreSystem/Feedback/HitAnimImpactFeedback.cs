@@ -2,7 +2,7 @@
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CombatSystem.Feedback
+namespace Member.KYM.Scripts.CoreSystem.Feedback
 {
     public class HitImpactAnimFeedback : AbstractFeedback
     {

@@ -63,7 +63,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             if (isRotationAttack)
                 _smoothRotate.BeginSmoothRotate(target.transform, rotateSpeed, 999); //어차피 이벤트로 회전이 멈추기 때문에 걍 999
             
-            _renderer.PlayClip(RandAttackParamHash(), 0, crossFadeDuration);
+            _renderer.PlayClip(RandAttackParamHash(), crossFadeDuration: crossFadeDuration, normalizedTime: 0);
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)

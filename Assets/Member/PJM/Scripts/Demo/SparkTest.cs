@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
 using LitMotion;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.PJM.Scripts.Feedback;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using Unity.Cinemachine;
@@ -69,8 +70,6 @@ namespace Member.PJM.Scripts.Demo
         private BladeFrame _lastObservedFrame;
         private bool _hasObservedFrame;
         private float _nextDetectionTime;
-
-        private Coroutine _curTimeEffect;
         
         public IReadOnlyList<BladeFrame> Trajectory => _trajectory.AsReadOnly();
 
@@ -90,6 +89,7 @@ namespace Member.PJM.Scripts.Demo
             sourceCollider = collider;
             bladeStart = start;
             bladeEnd = end;
+            SetSourceColliderEnabled(false);
             ResetTrajectory();
         }
 
@@ -109,14 +109,48 @@ namespace Member.PJM.Scripts.Demo
         {
             get
             {
-                if (!(sourceCollider is CapsuleCollider capsule))
+                if (sourceCollider == null)
                     return Mathf.Max(bladeRadius, 0.001f);
-                Vector3 scale = capsule.transform.lossyScale;
-                float radialScale = capsule.direction == 0 ? Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z))
-                    : capsule.direction == 1 ? Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z))
-                    : Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
-                return Mathf.Max(capsule.radius * radialScale, 0.001f);
+
+                if (sourceCollider is CapsuleCollider capsule)
+                {
+                    Vector3 scale = capsule.transform.lossyScale;
+                    float radialScale = capsule.direction == 0 ? Mathf.Max(Mathf.Abs(scale.y), Mathf.Abs(scale.z))
+                        : capsule.direction == 1 ? Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z))
+                        : Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y));
+                    return Mathf.Max(capsule.radius * radialScale, 0.001f);
+                }
+
+                if (sourceCollider is SphereCollider sphere)
+                {
+                    Vector3 scale = sphere.transform.lossyScale;
+                    float maxScale = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+                    return Mathf.Max(sphere.radius * maxScale, 0.001f);
+                }
+
+                Vector3 size = sourceCollider is BoxCollider box
+                    ? Vector3.Scale(box.size, Abs(sourceCollider.transform.lossyScale))
+                    : sourceCollider.bounds.size;
+                // 긴 축은 검 길이로 보고, 나머지 두 축 중 큰 값을 OverlapSphere 반경으로 사용합니다.
+                return Mathf.Max(Middle(size.x, size.y, size.z) * 0.5f, 0.001f);
             }
+        }
+
+        private static Vector3 Abs(Vector3 value) => new(Mathf.Abs(value.x), Mathf.Abs(value.y), Mathf.Abs(value.z));
+
+        private static float Middle(float a, float b, float c)
+        {
+            return a + b + c - Mathf.Min(a, b, c) - Mathf.Max(a, b, c);
+        }
+
+        private void SetSourceColliderEnabled(bool toggle)
+        {
+            if (sourceCollider == null || sourceCollider.enabled == toggle)
+                return;
+
+            sourceCollider.enabled = toggle;
+            // 같은 프레임에 수행하는 SphereCast/OverlapSphere와 물리 충돌에 즉시 반영합니다.
+            Physics.SyncTransforms();
         }
 
         private void Awake()
@@ -125,13 +159,18 @@ namespace Member.PJM.Scripts.Demo
             {
                 Debug.LogError("SparkTest: Source Collider를 지정하세요. CapsuleCollider 외에는 Blade Start / Blade End도 필요합니다.", this);
             }
+            SetSourceColliderEnabled(false);
             ResetTrajectory();
         }
 
         private void Start()
         {
             if (sourceCollider == null)
-                sourceCollider = transform.Find("Weapons").GetComponentInChildren<Collider>(true);
+            {
+                Transform weapons = transform.Find("Weapons");
+                if (weapons != null)
+                    SetSourceCollider(weapons.GetComponentInChildren<Collider>(true), bladeStart, bladeEnd);
+            }
         }
 
         private void LateUpdate()
@@ -169,7 +208,7 @@ namespace Member.PJM.Scripts.Demo
                 return;
             if (_sampledCollider != sourceCollider)
                 ResetTrajectory();
-            sourceCollider.enabled = true;
+            SetSourceColliderEnabled(true);
             StartRecording();
             CaptureFrame();
         }
@@ -179,8 +218,7 @@ namespace Member.PJM.Scripts.Demo
             if (_attacking && HasValidSource && _sampledCollider == sourceCollider)
                 CaptureFrame();
             _attacking = false;
-            if (sourceCollider != null)
-                sourceCollider.enabled = false;
+            SetSourceColliderEnabled(false);
         }
 
         private void StartRecording(bool includePreviousFrame = false)
@@ -290,9 +328,9 @@ namespace Member.PJM.Scripts.Demo
                 float travel = Mathf.Clamp(_castHits[i].distance, 0f, distance);
                 Vector3 origin = from + delta / distance * travel;
                 if (TryGetSurface(other, origin, -delta.normalized, out RaycastHit surface))
-                    SpawnSpark(other, surface);
+                    DoAttack(other, surface);
                 else
-                    SpawnSpark(other, _castHits[i]);
+                    DoAttack(other, _castHits[i]);
             }
         }
 
@@ -313,7 +351,7 @@ namespace Member.PJM.Scripts.Demo
                 if (!CanHit(other))
                     continue;
                 if (TryGetSurface(other, origin, -transform.forward, out RaycastHit surface))
-                    SpawnSpark(other, surface);
+                    DoAttack(other, surface);
             }
         }
 
@@ -361,7 +399,7 @@ namespace Member.PJM.Scripts.Demo
             return other.Raycast(new Ray(origin + normal * reach, -normal), out hit, reach * 2f);
         }
 
-        private void SpawnSpark(Collider other, RaycastHit hit)
+        private void DoAttack(Collider other, RaycastHit hit)
         {
             if (_colliderCooldowns.TryGetValue(other, out float nextTime) && Time.time < nextTime)
                 return;
@@ -379,10 +417,17 @@ namespace Member.PJM.Scripts.Demo
                 LMotion.Create(1f, cA.intensity.value, 0.2f)
                     .WithEase(Ease.OutQuad)
                     .Bind(x => cA.intensity.value = x);
-                
-                if (_curTimeEffect != null) StopCoroutine(_curTimeEffect);
-                _curTimeEffect = StartCoroutine(SlashTimeEffect());
+
+                LMotion.Create(0.1f, 1f, 0.2f)
+                    .WithEase(Ease.OutQuad)
+                    .Bind(x => Time.timeScale = x);
+
+                other.TryGetComponent(out DismemberTest dm);
+                dm.DoDismember();
             }
+
+            // 피격 콜라이더가 자식에 있어도 Actor 루트의 피드백을 찾습니다.
+            other.GetComponentInParent<HitEmissionFeedback>()?.PlayHit(hit);
 
             // 이번 감지 안에서 같은 접촉 영역만 합칩니다.
             float spacing = Mathf.Max(sparkPointSpacing, 0.01f);
@@ -400,14 +445,6 @@ namespace Member.PJM.Scripts.Demo
             _colliderCooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
             // 검이 비활성화되어도 풀 반환이 중단되지 않도록 VFX에서 실행합니다.
             spark.StartCoroutine(Push(spark));
-        }
-
-        private IEnumerator SlashTimeEffect()
-        {
-            Time.timeScale = 0.25f;
-            yield return new WaitForSecondsRealtime(0.2f);
-            Time.timeScale = 1f;
-            _curTimeEffect = null;
         }
 
         private IEnumerator Push(PoolableVfx poolable)
@@ -443,6 +480,5 @@ namespace Member.PJM.Scripts.Demo
                 }
             }
         }
-
     }
 }

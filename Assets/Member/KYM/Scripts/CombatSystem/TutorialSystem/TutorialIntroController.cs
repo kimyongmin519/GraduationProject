@@ -3,26 +3,28 @@ using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
-using UnityEngine.Timeline;
 
 namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 {
     [DefaultExecutionOrder(100)]
-    public class TutorialIntroController : MonoBehaviour
+    public class TutorialIntroController : AbstractTimelineController
     {
         [SerializeField] private PlayerController player;
-        [SerializeField] private TimelineManager timeline;
-        [SerializeField] private TimelineAsset introTimeline;
+        [SerializeField] private Transform playerIntroPoint;
         [SerializeField] private bool startToPlay = false;
-        [Tooltip("스킵하면 이동할 Timeline 시간(초). 해당 시점부터 남은 연출을 재생합니다.")]
-        [SerializeField, Min(0f)] private float skipTime;
         [SerializeField] private UnityEvent OnIntroCompleted;
 
-        private bool _introActive = true;
+        private bool _introActive;
+        private bool _playerPlaced;
         private PlayerControlModule _controlModule;
+        private Animator _rootAnimator;
+        private PlayerRenderer _renderer;
+        private PlayerMover _mover;
+        private bool _visualWasEnabled;
+        private bool _rendererWasEnabled;
+        private bool _moverWasEnabled;
 
+        protected override bool OwnsPlayback => _introActive;
 
         private void OnEnable()
         {
@@ -33,12 +35,23 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private void Start()
         {
-            if (player.IsDead) return;
+            if (player.IsDead || timeline.IsPlaying) return;
             _introActive = true;
             _controlModule = player.GetModule<PlayerControlModule>();
             _controlModule.LockControl();
 
             player.ChangeState(PlayerState.IDLE, 0f);
+
+            _rootAnimator = player.GetComponent<Animator>();
+            _renderer = player.GetModule<PlayerRenderer>();
+            _mover = player.GetModule<PlayerMover>();
+            _visualWasEnabled = _renderer.Animator.enabled;
+            _rendererWasEnabled = _renderer.enabled;
+            _moverWasEnabled = _mover.enabled;
+            _renderer.enabled = false;
+            _mover.enabled = false;
+            _renderer.Animator.enabled = false;
+            _rootAnimator.enabled = true;
 
             timeline.Play(introTimeline);
             timeline.Pause();
@@ -48,23 +61,20 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         }
 
 
-        private void Update()
+        public void PlacePlayerAtIntroPoint()
         {
-            // 임시 스킵 입력은 게임 조작 잠금과 별도로 받는다.
-            if (_introActive && Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-                SkipIntro();
+            if (!_introActive || !timeline.IsPlaying || player.IsDead || _playerPlaced || playerIntroPoint == null)
+                return;
+
+            _playerPlaced = true;
+            PlayerMover mover = player.GetModule<PlayerMover>();
+            mover.Teleport(playerIntroPoint.position, playerIntroPoint.rotation);
         }
 
         public void PlayIntro()
         {
             if (!_introActive || !timeline.IsPaused) return;
             timeline.Resume();
-        }
-
-        public void SkipIntro()
-        {
-            if (!_introActive) return;
-            timeline.SkipTo(skipTime);
         }
 
         private void CompleteIntro()
@@ -86,6 +96,10 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void CleanUp()
         {
             timeline.Cancel();
+            _rootAnimator.enabled = false;
+            _renderer.Animator.enabled = _visualWasEnabled;
+            _renderer.enabled = _rendererWasEnabled;
+            _mover.enabled = _moverWasEnabled;
             if (!player.IsDead) player.ChangeState(PlayerState.IDLE, 0.1f);
             _controlModule.UnlockControl();
         }

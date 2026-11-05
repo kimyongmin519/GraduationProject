@@ -218,12 +218,33 @@ namespace Member.PJM.Scripts
                 rootSmr.bones = bones.ToArray();
                 rootSmr.rootBone = rootBone != null ? rootBone : rootSmr.transform;
                 rootSmr.sharedMaterials = materials.ToArray();
-                rootSmr.localBounds = finalMesh.bounds;
+                // 결합 메시의 Visual 좌표를 Bounds가 사용하는 Root Bone 좌표로 변환합니다.
+                Matrix4x4 boundsMatrix = rootSmr.rootBone.worldToLocalMatrix * rootSmr.transform.localToWorldMatrix;
+                rootSmr.localBounds = TransformBounds(finalMesh.bounds, boundsMatrix);
             }
             else
             {
                 Debug.LogWarning("결합 가능한 SkinnedMeshRenderer 없음");
             }
+        }
+
+        private static Bounds TransformBounds(Bounds source, Matrix4x4 matrix)
+        {
+            Vector3 min = source.min;
+            Vector3 max = source.max;
+            Bounds result = new Bounds(matrix.MultiplyPoint3x4(source.center), Vector3.zero);
+
+            // 회전과 크기 변화를 반영하도록 박스의 여덟 모서리를 모두 변환합니다.
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3(
+                    (i & 1) == 0 ? min.x : max.x,
+                    (i & 2) == 0 ? min.y : max.y,
+                    (i & 4) == 0 ? min.z : max.z);
+                result.Encapsulate(matrix.MultiplyPoint3x4(corner));
+            }
+
+            return result;
         }
 
         private static BoneWeight RemapBoneWeight(BoneWeight source, IReadOnlyList<int> remappedBoneIndices)

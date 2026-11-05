@@ -172,10 +172,15 @@ namespace Member.KYM.Scripts.Player
         
         public void Teleport(Vector3 position)
         {
+            Teleport(position, _owner.transform.rotation);
+        }
+
+        public void Teleport(Vector3 position, Quaternion rotation)
+        {
             bool wasEnabled = _characterController.enabled;
             
             _characterController.enabled = false;
-            _owner.transform.position = position;
+            _owner.transform.SetPositionAndRotation(position, rotation);
             _characterController.enabled = wasEnabled;
 
             _velocity = Vector3.zero;

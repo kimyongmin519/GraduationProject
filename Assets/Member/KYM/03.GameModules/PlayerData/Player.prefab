@@ -1603,6 +1603,7 @@ GameObject:
   - component: {fileID: 8100000000000030000}
   - component: {fileID: 6099871158807048896}
   - component: {fileID: 7943789657488292865}
+  - component: {fileID: 3589080004584752142}
   m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
@@ -1734,7 +1735,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3675789712654335990}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 3747c7b741132f440b73e17118c7625e, type: 3}
   m_Name: 
@@ -1773,6 +1774,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3589080004584752142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3675789712654335990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fff0960ef4ea6e04eac66b4a7fd2189d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.RigBuilder
+  m_RigLayers:
+  - m_Rig: {fileID: 8385703591648268780}
+    m_Active: 1
+  m_Effectors: []
 --- !u!1 &3808976062155821828
 GameObject:
   m_ObjectHideFlags: 0
@@ -2964,14 +2981,14 @@ MonoBehaviour:
   bladeRadius: 0.05
   hitLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 2097481
   triggerInteraction: 2
   hitTag: Collidable
   drawTrajectory: 1
   sparkPointSpacing: 0.1
   detectionInterval: 0.05
   sameColliderInterval: 0.2
-  targetStatDefinition: {fileID: 0}
+  targetStatDefinition: {fileID: 11400000, guid: 8ac05dd8b77229b4d953ba4a47d6530f, type: 2}
   cameraEffectPp: {fileID: 0}
 --- !u!1 &4659739908537886265
 GameObject:
@@ -4866,6 +4883,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6526784209571576603}
     m_Modifications:
+    - target: {fileID: 1371116585993960422, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
+      propertyPath: staminaRegainDelay
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1404557261284237657, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
       propertyPath: m_Name
       value: StaminaModule
@@ -5437,6 +5458,10 @@ PrefabInstance:
     - target: {fileID: 9219861498593465591, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: m_Name
       value: _PlayerWeaponHolder
+      objectReference: {fileID: 0}
+    - target: {fileID: 9219861498593465591, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

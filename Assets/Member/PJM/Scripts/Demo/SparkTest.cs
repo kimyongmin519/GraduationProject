@@ -327,6 +327,7 @@ namespace Member.PJM.Scripts.Demo
                 // SphereCast 법선 대신 실제 콜라이더 표면의 법선을 구합니다.
                 float travel = Mathf.Clamp(_castHits[i].distance, 0f, distance);
                 Vector3 origin = from + delta / distance * travel;
+                
                 if (TryGetSurface(other, origin, -delta.normalized, out RaycastHit surface))
                     DoAttack(other, surface);
                 else
@@ -348,6 +349,7 @@ namespace Member.PJM.Scripts.Demo
             for (int i = 0; i < count; ++i)
             {
                 Collider other = _overlaps[i];
+                
                 if (!CanHit(other))
                     continue;
                 if (TryGetSurface(other, origin, -transform.forward, out RaycastHit surface))
@@ -387,6 +389,9 @@ namespace Member.PJM.Scripts.Demo
                         hit = candidate;
                     }
                 }
+                
+                Debug.Log(!float.IsPositiveInfinity(nearest));
+                
                 if (!float.IsPositiveInfinity(nearest))
                     return true;
             }
@@ -403,8 +408,9 @@ namespace Member.PJM.Scripts.Demo
         {
             if (_colliderCooldowns.TryGetValue(other, out float nextTime) && Time.time < nextTime)
                 return;
-
-            if (other.TryGetComponent(out ActorStatModule statModule))
+            
+            var statModule = other.GetComponentInChildren<ActorStatModule>();
+            if (statModule != null)
             {
                 statModule.TryGetSubStat(targetStatDefinition, out ActorSubStatSO targetStat);
                 targetStat.ChangeCurrentValue(-10);

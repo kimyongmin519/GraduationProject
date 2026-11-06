@@ -594,6 +594,52 @@ Transform:
   - {fileID: 681595488138707514}
   m_Father: {fileID: 4911322261011001150}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &958226909034137352
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7348764230426591360}
+  - component: {fileID: 4322807243387152696}
+  m_Layer: 0
+  m_Name: Rig 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7348764230426591360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 958226909034137352}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071068, z: -0, w: 0.7071068}
+  m_LocalPosition: {x: -11.315997, y: -11.83, z: 42.630005}
+  m_LocalScale: {x: 0.99999976, y: 1, z: 0.99999976}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1809007115181137802}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &4322807243387152696
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 958226909034137352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70b342d8ce5c2fd48b8fa3147d48d1d1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.Rig
+  m_Weight: 1
+  m_Effectors: []
 --- !u!1 &971302772262784027
 GameObject:
   m_ObjectHideFlags: 0
@@ -9561,7 +9607,7 @@ GameObject:
   - component: {fileID: 928627580972709597}
   m_Layer: 6
   m_Name: Loster
-  m_TagString: Untagged
+  m_TagString: Collidable
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
@@ -10830,14 +10876,17 @@ PrefabInstance:
     - target: {fileID: 8283384993632597157, guid: c0b466949adcb3548b663f141411669d, type: 3}
       propertyPath: leftFoot
       value: 
-      objectReference: {fileID: 5376044771228700945, guid: 84f54f9f8c9b3604b8ed1e7c24430430, type: 3}
+      objectReference: {fileID: 3180805496729404761}
     - target: {fileID: 8283384993632597157, guid: c0b466949adcb3548b663f141411669d, type: 3}
       propertyPath: rightFoot
       value: 
-      objectReference: {fileID: 5017272304359218184, guid: 84f54f9f8c9b3604b8ed1e7c24430430, type: 3}
+      objectReference: {fileID: 1107185006110900275}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7730953513343088827, guid: c0b466949adcb3548b663f141411669d, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7348764230426591360}
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c0b466949adcb3548b663f141411669d, type: 3}
 --- !u!4 &1809007115181137802 stripped

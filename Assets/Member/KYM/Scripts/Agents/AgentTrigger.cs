@@ -13,6 +13,7 @@ namespace Member.KYM.Scripts.Agents
         public event Action<AnimationEvent> OnDamageCastStart;
         public event Action<AnimationEvent> OnDamageCastEnd;
         public event Action OnFacingLocked;
+        public event Action OnFacingOn;
         public event Action<Foots> OnFootstep;
         
         public void Initialize(ModuleOwner owner) { }
@@ -26,6 +27,7 @@ namespace Member.KYM.Scripts.Agents
         private void DamageCastTrigger() => OnDamageCast?.Invoke();
         private void DamageCastEndTrigger(AnimationEvent animationEvent) => OnDamageCastEnd?.Invoke(animationEvent);
         private void FacingLockedTrigger() => OnFacingLocked?.Invoke();
+        private void FacingOnTrigger() => OnFacingOn?.Invoke();
         
         private void FootstepTrigger(Foots footstep) => OnFootstep?.Invoke(footstep);
     }

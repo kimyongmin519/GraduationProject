@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
@@ -7,19 +8,21 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 {
     public class CommonEnemyMeleeSkill : AbstractEnemySkill
     {
-        [Tooltip("고정으로 할려면 1개만 넣으면 됨. 여러개 넣을 시 랜덤 재생")]
+        [Tooltip("재생할 공격 애니메이션 파라미터 목록입니다.")]
         [SerializeField] private AnimParamSO[] attackAnimParams;
         [SerializeField] private float crossFadeDuration = 0.15f;
 
         [Header("회전 설정")]
-        [Tooltip("(공격 애니메이션에 Lock 이벤트를 쏠 때까지 돈다.)")]
+        [Tooltip("공격 중 타깃을 추적하며, 애니메이션 이벤트로 회전을 멈추거나 재개합니다.")]
         [SerializeField] private bool isRotationAttack;
         [Min(0.1f)] [SerializeField] private float rotateSpeed = 10f;
         
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
+        private Transform _facingTarget;
         private OverlapDamageCaster _damageCaster;
         private DamageCalculateModule _damageCalculate;
+        protected IReadOnlyList<AnimParamSO> AttackAnimParams => attackAnimParams;
 
         public override void InitializeSkill(ISkillModule skillModule)
         {
@@ -42,8 +45,11 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         public override bool CanUseSkill(GameObject target = null)
         {
-            if (target == null)
+            if (target == null || attackAnimParams == null || attackAnimParams.Length == 0)
                 return false;
+
+            foreach (AnimParamSO attackParam in attackAnimParams)
+                if (attackParam == null) return false;
 
             Vector3 distanceToTarget = target.transform.position - _ownerEnemy.transform.position;
             distanceToTarget.y = 0;
@@ -54,21 +60,30 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         public override void UseSkill(GameObject target = null)
         {
             base.UseSkill(target);
-            _damageCaster.EndDamageCast();
+            _facingTarget = isRotationAttack ? target.transform : null;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
-            _trigger.OnFacingLocked += StopRotate;
+            _trigger.OnFacingLocked += LockFacing;
+            _trigger.OnFacingOn += ResumeFacing;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
             
-            if (isRotationAttack)
-                _smoothRotate.BeginSmoothRotate(target.transform, rotateSpeed, 999); //어차피 이벤트로 회전이 멈추기 때문에 걍 999
+            ResumeFacing();
             
-            _renderer.PlayClip(RandAttackParamHash(), crossFadeDuration: crossFadeDuration, normalizedTime: 0);
+            PlayAttackAnimation(SelectStartingAttackHash());
+        }
+
+        protected virtual int SelectStartingAttackHash()
+            => attackAnimParams[Random.Range(0, attackAnimParams.Length)].ParamHash;
+
+        protected void PlayAttackAnimation(int hash, bool restart = false)
+        {
+            _damageCaster.EndDamageCast();
+            _renderer.PlayClip(hash, crossFadeDuration: restart ? 0f : crossFadeDuration, normalizedTime: 0f);
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
-            if (!IsUsing) return;
+            if (!IsUsing || !IsCurrentAttackEvent(animationEvent)) return;
 
             DamageData damageData = _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward);
             
@@ -78,18 +93,28 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
         {
-            if (IsUsing) _damageCaster.EndDamageCast();
+            if (IsUsing && IsCurrentAttackEvent(animationEvent)) _damageCaster.EndDamageCast();
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
-            if (IsUsing) StopSkill();
+            if (IsUsing && IsCurrentAttackEvent(animationEvent)) OnAttackAnimationEnded();
         }
 
-        private void StopRotate()
+        protected virtual void OnAttackAnimationEnded() => StopSkill();
+
+        protected virtual bool IsCurrentAttackEvent(AnimationEvent animationEvent) => true;
+
+        private void ResumeFacing()
         {
-            _trigger.OnFacingLocked -= StopRotate;
-            if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
+            if (_facingTarget != null)
+                _smoothRotate.BeginSmoothRotate(_facingTarget, rotateSpeed, float.PositiveInfinity);
+        }
+
+        private void LockFacing()
+        {
+            if (_facingTarget != null)
+                _smoothRotate.BeginSmoothRotate(_facingTarget, rotateSpeed, 0f);
         }
 
         public override void StopSkill()
@@ -97,26 +122,18 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             if (!IsUsing) return;
             _damageCaster.EndDamageCast();
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
-            _trigger.OnFacingLocked -= StopRotate;
+            _trigger.OnFacingLocked -= LockFacing;
+            _trigger.OnFacingOn -= ResumeFacing;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
             if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
+            _facingTarget = null;
             base.StopSkill();
         }
 
-        private void OnDisable()
+        protected void OnDisable()
         {
             if (IsUsing) StopSkill();
-        }
-
-        //AttackParams 배열 중에서 랜덤으로 뽑아 해쉬값을 반환.
-        private int RandAttackParamHash()
-        {
-            int hash = 0;
-            int rand = Random.Range(0, attackAnimParams.Length);
-
-            hash = attackAnimParams[rand].ParamHash;
-            return hash;
         }
     }
 }

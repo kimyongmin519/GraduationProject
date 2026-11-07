@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 2157113776841284020}
   - component: {fileID: 7229210897223911269}
   - component: {fileID: 4033814268314069575}
+  - component: {fileID: 8671332001607142453}
+  - component: {fileID: 777230201818527711}
   m_Layer: 7
   m_Name: DeathFeedback
   m_TagString: Untagged
@@ -65,3 +67,34 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8cb0acfe2a644a988756035389802e72, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Core_assembly::GGMLib.CoreLibrary.FeedbackPlayer
+--- !u!114 &8671332001607142453
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3146270765627301675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8b1a7c0c0c809b840a17044b1c77d818, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.Feedback.HitScaleFeedback
+  target: {fileID: 0}
+  scaleMultiplier: 1.2
+  scaleDuration: 0.05
+  recoveryDuration: 0.15
+--- !u!114 &777230201818527711
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3146270765627301675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b63a962c35b4c848e22bae9d0eff7c3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.Feedback.BlinkFeedback
+  targetRenderer: {fileID: 0}
+  blinkDuration: 0.2
+  blinkIntensity: 1

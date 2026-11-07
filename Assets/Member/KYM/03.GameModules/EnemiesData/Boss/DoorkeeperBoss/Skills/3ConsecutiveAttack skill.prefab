@@ -9,9 +9,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1993837625922658281}
-  - component: {fileID: 5069734778546142894}
+  - component: {fileID: 6280694425499404202}
   m_Layer: 6
-  m_Name: StepOnUpperSlash skill
+  m_Name: 3ConsecutiveAttack skill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -33,7 +33,7 @@ Transform:
   - {fileID: 2501117355175648025}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &5069734778546142894
+--- !u!114 &6280694425499404202
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -42,13 +42,15 @@ MonoBehaviour:
   m_GameObject: {fileID: 5876043515767623918}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f875ac7c3e4f4ff0b1e9c92427c5f096, type: 3}
+  m_Script: {fileID: 11500000, guid: b5abe35a4a3f2a61b7c489178c31c475, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.EnemySkills.CommonEnemyMeleeSkill
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.EnemySkills.CommonEnemyConsecutiveMeleeSkill
   <SkillData>k__BackingField: {fileID: 11400000, guid: 257dc525caeb9a64fb42bd2fc24f2d0b, type: 2}
   attackAnimParams:
-  - {fileID: 11400000, guid: a99e85345ff498a4f8b5ea38b4e513e9, type: 2}
-  crossFadeDuration: 0.5
+  - {fileID: 11400000, guid: 784897739af37ba45bd06b9d88f91c77, type: 2}
+  - {fileID: 11400000, guid: f7a3a169dbe5bc2479226f72476d7655, type: 2}
+  - {fileID: 11400000, guid: dacc9c79206646242b001af8a76d8862, type: 2}
+  crossFadeDuration: 0.2
   isRotationAttack: 1
   rotateSpeed: 10
 --- !u!1001 &6140987525929409955
@@ -65,7 +67,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7192474672791194024, guid: f6a386c2b79240841a57ca1351f9a67a, type: 3}
       propertyPath: radius
-      value: 1.6
+      value: 2.25
       objectReference: {fileID: 0}
     - target: {fileID: 7192474672791194024, guid: f6a386c2b79240841a57ca1351f9a67a, type: 3}
       propertyPath: whatIsEnemy.m_Bits
@@ -77,11 +79,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8614519010537473722, guid: f6a386c2b79240841a57ca1351f9a67a, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1
+      value: 1.25
       objectReference: {fileID: 0}
     - target: {fileID: 8614519010537473722, guid: f6a386c2b79240841a57ca1351f9a67a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 1.4
+      value: 1.9
       objectReference: {fileID: 0}
     - target: {fileID: 8614519010537473722, guid: f6a386c2b79240841a57ca1351f9a67a, type: 3}
       propertyPath: m_LocalRotation.w

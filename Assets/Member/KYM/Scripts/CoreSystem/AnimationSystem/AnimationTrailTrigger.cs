@@ -11,12 +11,12 @@ namespace Member.KYM.Scripts.CoreSystem.AnimationSystem
     {
         private ModuleOwner _owner;
         private WeaponTrail _currentWeaponTrail;
-        private ISkillModule _skillModule;
+        private AbstractSkillModule _skillModule;
         
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
-            _skillModule = owner.GetModule<ISkillModule>();
+            _skillModule = owner.GetModule<AbstractSkillModule>();
             
             // 고정 무기를 사용하는 에너미를 위해 처음에 일단 이렇게 등록시켜준다.
             if (_owner as AbstractEnemy)

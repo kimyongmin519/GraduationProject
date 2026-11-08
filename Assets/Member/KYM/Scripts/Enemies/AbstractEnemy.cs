@@ -21,7 +21,7 @@ namespace Member.KYM.Scripts.Enemies
         public IRenderer Renderer { get; private set; }
         public BehaviorGraphAgent BTAgent { get; private set; }
         public AgentSensor Sensor { get; private set; }
-        public ISkillModule SkillModule { get; private set; }
+        public AbstractSkillModule SkillModule { get; private set; }
         public AgentTrigger Trigger { get; private set; }
         public StateChannel StateChannel { get; private set; } //외부에서 BT의 상태를 변경할 수 있게.
 
@@ -40,7 +40,7 @@ namespace Member.KYM.Scripts.Enemies
             Renderer = GetModule<IRenderer>();
             BTAgent = GetComponent<BehaviorGraphAgent>();
             Sensor = GetModule<AgentSensor>();
-            SkillModule = GetModule<ISkillModule>();
+            SkillModule = GetModule<AbstractSkillModule>();
             Trigger = GetModule<AgentTrigger>();
         }
 

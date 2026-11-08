@@ -22,7 +22,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
 
-        public override void InitializeSkill(ISkillModule skillModule)
+        public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
 

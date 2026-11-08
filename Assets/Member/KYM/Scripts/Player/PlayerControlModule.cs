@@ -8,7 +8,7 @@ namespace Member.KYM.Scripts.Player
     {
         private PlayerController _player;
         private IControlMovement _movement;
-        private ISkillModule _skills;
+        private AbstractSkillModule _skills;
 
         public bool IsLocked { get; private set; }
 
@@ -16,7 +16,7 @@ namespace Member.KYM.Scripts.Player
         {
             _player = owner as PlayerController;
             _movement = owner.GetModule<IControlMovement>();
-            _skills = owner.GetModule<ISkillModule>();
+            _skills = owner.GetModule<AbstractSkillModule>();
         }
 
         public void LockControl()

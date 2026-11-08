@@ -39,7 +39,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private bool _previousStopped;
         private bool _previousNavigationPaused;
 
-        public override void InitializeSkill(ISkillModule skillModule)
+        public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
             _trigger = _ownerEnemy.GetModule<AgentTrigger>();

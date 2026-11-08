@@ -39,7 +39,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
             if (enemy == null || enemy.IsDead || target == null || profile == null || profile.skills == null)
                 return Status.Failure;
 
-            ISkillModule skillModule = enemy.SkillModule;
+            AbstractSkillModule skillModule = enemy.SkillModule;
             if (skillModule == null || skillModule.IsUsingSkill) return Status.Failure;
 
             Vector3 offset = target.transform.position - enemy.transform.position;

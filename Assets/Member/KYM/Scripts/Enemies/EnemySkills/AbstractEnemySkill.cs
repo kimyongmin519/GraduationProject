@@ -27,7 +27,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             }
         }
 
-        public virtual void InitializeSkill(ISkillModule skillModule)
+        public virtual void InitializeSkill(AbstractSkillModule skillModule)
         {
             _ownerEnemy = skillModule.Owner as AbstractEnemy;
             Debug.Assert(_ownerEnemy != null, $"적 스킬은 반드시 적 공격콤포넌트 밑에 있어야 합니다. {gameObject}");

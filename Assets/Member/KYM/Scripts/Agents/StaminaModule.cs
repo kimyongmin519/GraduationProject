@@ -18,7 +18,7 @@ namespace Member.KYM.Scripts.Agents
 
         private IActorStatModule _statModule;
         private ActorSubStatSO _runtimeStamina;
-        private ISkillModule _skillModule;
+        private AbstractSkillModule _skillModule;
         private float _regainTimer;
         private float _lastCurrentStamina;
         private float _lastMaxStamina;
@@ -31,7 +31,7 @@ namespace Member.KYM.Scripts.Agents
         public void Initialize(ModuleOwner owner)
         {
             _statModule = owner.GetModule<IActorStatModule>();
-            _skillModule = owner.GetModule<ISkillModule>();
+            _skillModule = owner.GetModule<AbstractSkillModule>();
             _regainTimer = 0f;
             Debug.Assert(_statModule != null, "스태미나 모듈은 Actor 스탯 모듈이 필요합니다.");
             Debug.Assert(_skillModule != null, "스태미나 모듈은 스킬 모듈이 필요합니다.");

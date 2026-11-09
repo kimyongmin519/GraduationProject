@@ -16,7 +16,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
         [SerializeReference] public BlackboardVariable<int> SkillNumber;
         [SerializeReference] public BlackboardVariable<GameObject> TargetGameObject;
 
-        private ISkillModule _skillModule;
+        private AbstractSkillModule _skillModule;
         private bool _isSkillEnd;
 
         protected override Status OnStart()

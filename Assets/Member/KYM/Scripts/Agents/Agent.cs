@@ -52,6 +52,7 @@ namespace Member.KYM.Scripts.Agents
 
         public void ApplyDamage(DamageData damageData)
         {
+            
             if(IsDead) return;
             if (!CanReceiveDamage) return;
             if (HasStatus(AgentStatus.Invincible) || Health.IsInvincible) return;

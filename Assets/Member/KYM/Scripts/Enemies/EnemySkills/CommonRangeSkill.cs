@@ -13,7 +13,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private AgentTrigger _trigger;
         private AgentSensor _sensor;
 
-        public override void InitializeSkill(ISkillModule skillModule)
+        public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
             _trigger = _ownerEnemy.GetModule<AgentTrigger>();

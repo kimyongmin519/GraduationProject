@@ -20,7 +20,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         public float NormalizedCooldown => Mathf.Approximately(SkillData.cooldown, 0) 
             ? 1f : Mathf.Clamp01((Time.time - _lastUseTime) / SkillData.cooldown);
         
-        public virtual void InitializeSkill(ISkillModule skillModule)
+        public virtual void InitializeSkill(AbstractSkillModule skillModule)
         {
             _skillModule = skillModule as PlayerSkillModule;
             Debug.Assert(_skillModule != null, "플레이어 스킬은 반드시 플레이어 스킬 모듈의 자식이어야 함");

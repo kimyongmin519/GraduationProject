@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2480485641638652355}
   - component: {fileID: 8925470946143262705}
+  - component: {fileID: 8334597694635232627}
   m_Layer: 6
   m_Name: interactTrigger
   m_TagString: Untagged
@@ -51,8 +52,20 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 1.5
+  m_Radius: 1
   m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &8334597694635232627
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2768363208436668276}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e64c646b06ab7c48bdaace2a498b94e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.InteractTrigger
 --- !u!1001 &4513478385722210253
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -191,7 +204,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2254331208978770465, guid: 212bf4b7a70dec246b36a108f5f0fd16, type: 3}
       propertyPath: Lens.OrthographicSize
-      value: 1.5
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 2254331208978770465, guid: 212bf4b7a70dec246b36a108f5f0fd16, type: 3}
       propertyPath: Target.TrackingTarget

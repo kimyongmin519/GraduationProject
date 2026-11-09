@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         
         public int ComboCounter { get; set; } = 0; //현재 카운터
 
-        public override void InitializeSkill(ISkillModule skillModule)
+        public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
             _attackProvider = _player.GetModule<IWeaponAttackProvider>();

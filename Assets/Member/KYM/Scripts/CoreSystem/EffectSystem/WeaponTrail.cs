@@ -38,7 +38,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         private ModuleOwner _owner;
         private AnimationTrailTrigger trailTrigger;
         private AgentTrigger agentTrigger;
-        private ISkillModule _skillModule;
+        private AbstractSkillModule _skillModule;
         
         public void Awake()
         {

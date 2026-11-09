@@ -26,7 +26,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private VfxModule _vfxModule;
         private HealthModule _healthModule;
         
-        public override void InitializeSkill(ISkillModule skillModule)
+        public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
             _trigger = _player.GetModule<AgentTrigger>();

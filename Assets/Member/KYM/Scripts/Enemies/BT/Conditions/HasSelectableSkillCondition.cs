@@ -28,7 +28,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Conditions
             if (enemy == null || enemy.IsDead || target == null || profile == null || profile.skills == null)
                 return false;
 
-            ISkillModule skillModule = enemy.SkillModule;
+            AbstractSkillModule skillModule = enemy.SkillModule;
             if (skillModule == null || skillModule.IsUsingSkill) return false;
 
             Vector3 offset = target.transform.position - enemy.transform.position;

@@ -1599,11 +1599,11 @@ GameObject:
   - component: {fileID: 751071293334489513}
   - component: {fileID: 3582355559916125168}
   - component: {fileID: 8100000000000020000}
-  - component: {fileID: 3401173309053784154}
   - component: {fileID: 8377026612013884011}
   - component: {fileID: 8100000000000030000}
   - component: {fileID: 6099871158807048896}
-  - component: {fileID: 1116084284996256449}
+  - component: {fileID: 7943789657488292865}
+  - component: {fileID: 3589080004584752142}
   m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
@@ -1715,28 +1715,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   defaultCombatMode: 1
---- !u!195 &3401173309053784154
-NavMeshAgent:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3675789712654335990}
-  m_Enabled: 0
-  m_AgentTypeID: 0
-  m_Radius: 0.5
-  m_Speed: 3.5
-  m_Acceleration: 8
-  avoidancePriority: 50
-  m_AngularSpeed: 120
-  m_StoppingDistance: 0
-  m_AutoTraverseOffMeshLink: 1
-  m_AutoBraking: 1
-  m_AutoRepath: 1
-  m_Height: 2
-  m_BaseOffset: 0
-  m_WalkableMask: 4294967295
-  m_ObstacleAvoidanceType: 4
 --- !u!114 &8377026612013884011
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1774,7 +1752,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 596b17fcabcf3e54cab9323d7c1be634, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.PlayerInteract
---- !u!95 &1116084284996256449
+--- !u!95 &7943789657488292865
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -1782,9 +1760,9 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3675789712654335990}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 0}
+  m_Enabled: 0
+  m_Avatar: {fileID: 9000000, guid: 3c7decab2c23bae478b7af1311b8b794, type: 3}
+  m_Controller: {fileID: 9100000, guid: 616b2af847896854c863654b27f6def5, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -1796,6 +1774,22 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &3589080004584752142
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3675789712654335990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fff0960ef4ea6e04eac66b4a7fd2189d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.RigBuilder
+  m_RigLayers:
+  - m_Rig: {fileID: 8385703591648268780}
+    m_Active: 1
+  m_Effectors: []
 --- !u!1 &3808976062155821828
 GameObject:
   m_ObjectHideFlags: 0
@@ -2085,8 +2079,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3887861807466465984}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalRotation: {x: 0.7245825, y: 0.010548855, z: 0.11018099, w: 0.680242}
+  m_LocalPosition: {x: 0.36249733, y: 0.059420586, z: 0.6960287}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2854,7 +2848,11 @@ Animator:
   m_LinearVelocityBlending: 0
   m_StabilizeFeet: 0
   m_AnimatePhysics: 0
-  m_WarningMessage: 
+  m_WarningMessage: "\nBinding warning: Some generic clip(s) animate transforms that
+    are already bound by a Humanoid avatar. These transforms can only be changed
+    by Humanoid clips.\n\tTransform 'mixamorig:Spine'\n\tTransform 'mixamorig:Spine1'\n\tTransform
+    'mixamorig:Spine'\n\tTransform 'mixamorig:Spine1'\n\tTransform 'mixamorig:Spine'\n\tTransform
+    'mixamorig:Spine1'"
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
@@ -2987,14 +2985,14 @@ MonoBehaviour:
   bladeRadius: 0.05
   hitLayers:
     serializedVersion: 2
-    m_Bits: 4294967295
+    m_Bits: 2097481
   triggerInteraction: 2
   hitTag: Collidable
   drawTrajectory: 1
   sparkPointSpacing: 0.1
   detectionInterval: 0.05
   sameColliderInterval: 0.2
-  targetStatDefinition: {fileID: 0}
+  targetStatDefinition: {fileID: 11400000, guid: 8ac05dd8b77229b4d953ba4a47d6530f, type: 2}
   cameraEffectPp: {fileID: 0}
 --- !u!1 &4659739908537886265
 GameObject:
@@ -3239,7 +3237,7 @@ Transform:
   m_GameObject: {fileID: 6046911608368921948}
   serializedVersion: 2
   m_LocalRotation: {x: -0.000000037748947, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.4776917, y: 0, z: 0}
+  m_LocalPosition: {x: 2.4776955, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -3438,7 +3436,7 @@ GameObject:
   - component: {fileID: 6968868029055459922}
   - component: {fileID: 8488083981934722971}
   m_Layer: 0
-  m_Name: TorsoFollow
+  m_Name: SpineFollow
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3474,7 +3472,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.MultiAimConstraint
   m_Weight: 0
   m_Data:
-    m_ConstrainedObject: {fileID: 2443768995133306947}
+    m_ConstrainedObject: {fileID: 9142978709997253091}
     m_SourceObjects:
       m_Length: 1
       m_Item0:
@@ -4060,7 +4058,7 @@ Transform:
   m_GameObject: {fileID: 7203690621560376906}
   serializedVersion: 2
   m_LocalRotation: {x: 0.14054579, y: -0.61209184, z: -0.04435806, w: -0.77693164}
-  m_LocalPosition: {x: -2.4637985, y: 0.8060503, z: -0.012191712}
+  m_LocalPosition: {x: -2.4638042, y: 0.8060503, z: -0.012189805}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -4889,6 +4887,14 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6526784209571576603}
     m_Modifications:
+    - target: {fileID: 1371116585993960422, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
+      propertyPath: staminaRegainDelay
+      value: 0.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 1371116585993960422, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
+      propertyPath: staminaRegainAmount
+      value: 0.5
+      objectReference: {fileID: 0}
     - target: {fileID: 1404557261284237657, guid: d061d10235d92df48b5575c3e8d3c3c0, type: 3}
       propertyPath: m_Name
       value: StaminaModule
@@ -5412,7 +5418,7 @@ PrefabInstance:
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: initWeapon
       value: 
-      objectReference: {fileID: 11400000, guid: 38a1d8964f47f3c43888dffdb7d5302c, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: weaponRoot
       value: 
@@ -5460,6 +5466,10 @@ PrefabInstance:
     - target: {fileID: 9219861498593465591, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: m_Name
       value: _PlayerWeaponHolder
+      objectReference: {fileID: 0}
+    - target: {fileID: 9219861498593465591, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
+      propertyPath: m_StaticEditorFlags
+      value: 2147483647
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

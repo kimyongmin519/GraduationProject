@@ -12,7 +12,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         [SerializeField] private PlayerController player;
         [SerializeField] private Transform playerIntroPoint;
         [SerializeField] private bool startToPlay = false;
-        [SerializeField] private UnityEvent OnIntroCompleted;
 
         private bool _introActive;
         private bool _playerPlaced;
@@ -82,7 +81,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             if (!_introActive) return;
             _introActive = false;
             CleanUp();
-            OnIntroCompleted?.Invoke();
+            OnIntroComplete?.Invoke();
         }
 
         // 사망과 비활성화는 연출만 정리하고 완료 이벤트는 보내지 않는다.

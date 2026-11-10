@@ -63,13 +63,15 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 AbstractEnemy enemy =
                     result.GetComponentInParent<AbstractEnemy>();
 
-                if (enemy == null) continue;
-
-                if (_enemies.Add(enemy))
-                {
-                    enemy.OnDeath.AddListener(HandleEnemyDeath);
-                }
+                if (enemy != null)
+                    RegisterEnemy(enemy);
             }
+        }
+
+        public void RegisterEnemy(AbstractEnemy enemy)
+        {
+            if (_enemies.Add(enemy))
+                enemy.OnDeath.AddListener(HandleEnemyDeath);
         }
 
         private void OnDestroy()
@@ -91,6 +93,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                     return;
             }
 
+            IsCleared = true;
             // 전투 상태와 무기 교체 잠금만 해제.
             _playerCombat?.ExitZone(this);
             OnCombatCleared?.Invoke();

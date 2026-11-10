@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.InputSystem;
 using UnityEngine.Timeline;
 
@@ -8,8 +9,9 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     {
         [SerializeField] protected TimelineManager timeline;
         [SerializeField] protected TimelineAsset introTimeline;
-        [Tooltip("스킵으로 이동할 시간(초). 0이면 타임라인 끝으로 이동합니다.")]
-        [SerializeField, Min(0f)] private float skipTime;
+        [SerializeField, Min(1)] private int skipFramesBeforeEnd = 10;
+
+        public UnityEvent OnIntroComplete;
 
         protected abstract bool OwnsPlayback { get; }
 
@@ -22,7 +24,8 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         public void SkipIntro()
         {
             if (!OwnsPlayback || !timeline.IsPlaying) return;
-            timeline.SkipTo(skipTime > 0f ? skipTime : introTimeline.duration);
+            double timeBeforeEnd = skipFramesBeforeEnd / introTimeline.editorSettings.frameRate;
+            timeline.SkipTo(introTimeline.duration - timeBeforeEnd);
         }
     }
 }

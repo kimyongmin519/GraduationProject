@@ -17,16 +17,13 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         public void BeginReturnFade()
         {
-            if (!timelineManager.IsPlaying || _returnRoutine != null) return;
+            if (_returnRoutine != null) return;
 
             _returnRoutine = StartCoroutine(ReturnToGameplay());
         }
 
         private IEnumerator ReturnToGameplay()
         {
-            while (timelineManager.IsPlaying)
-                yield return null;
-
             // Timeline 종료가 실제 카메라 출력에 반영될 때까지 기다린다.
             do
             {

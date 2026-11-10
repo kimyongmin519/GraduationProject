@@ -672,8 +672,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 854831981971940307}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.5137989, y: -0.18698642, z: -0.66476846, w: -0.50904787}
-  m_LocalPosition: {x: 1.0696793, y: 1.4784842, z: -0.6765199}
+  m_LocalRotation: {x: -0.52217036, y: -0.21556741, z: -0.81142545, w: 0.14985846}
+  m_LocalPosition: {x: 0.6959375, y: 2.4297867, z: 0.1850772}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -1959,7 +1959,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2506429176375373797}
-  m_Enabled: 0
+  m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: 2870b769ae87d7f4db30d32d763ff74e, type: 3}
   m_Controller: {fileID: 9100000, guid: ed1ba74702230984da6471ee24fb9273, type: 2}
   m_CullingMode: 1
@@ -6844,8 +6844,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8737719279847941529}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.4101107, y: -0.18486322, z: 0.57944393, w: 0.6796173}
-  m_LocalPosition: {x: 1.0190454, y: 0.8187456, z: -0.0858638}
+  m_LocalRotation: {x: 0.52217036, y: 0.21556741, z: 0.81142545, w: -0.14985846}
+  m_LocalPosition: {x: 0.6959375, y: 2.4297867, z: 0.1850772}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -7294,8 +7294,7 @@ GameObject:
   - component: {fileID: 856608004533289118}
   - component: {fileID: 5860133177162402023}
   - component: {fileID: 1769485230408067214}
-  - component: {fileID: 220325887632364397}
-  - component: {fileID: 4909969236226755616}
+  - component: {fileID: 2733179705077596811}
   m_Layer: 6
   m_Name: DoorkeeperBoss
   m_TagString: Untagged
@@ -7447,29 +7446,7 @@ CapsuleCollider:
   m_Height: 3.5
   m_Direction: 1
   m_Center: {x: 0, y: 1.75, z: 0}
---- !u!95 &220325887632364397
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 9087523030774801319}
-  m_Enabled: 0
-  m_Avatar: {fileID: 9000000, guid: 2870b769ae87d7f4db30d32d763ff74e, type: 3}
-  m_Controller: {fileID: 9100000, guid: ed1ba74702230984da6471ee24fb9273, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
---- !u!114 &4909969236226755616
+--- !u!114 &2733179705077596811
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -7478,13 +7455,57 @@ MonoBehaviour:
   m_GameObject: {fileID: 9087523030774801319}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fff0960ef4ea6e04eac66b4a7fd2189d, type: 3}
+  m_Script: {fileID: 11500000, guid: cd438dd108a0f284aa931a2da434f1d3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Unity.Animation.Rigging::UnityEngine.Animations.Rigging.RigBuilder
-  m_RigLayers:
-  - m_Rig: {fileID: 2889046815669048283}
-    m_Active: 1
-  m_Effectors: []
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineCollisionImpulseSource
+  ImpulseDefinition:
+    ImpulseChannel: 1
+    ImpulseShape: 0
+    CustomImpulseShape:
+      serializedVersion: 2
+      m_Curve: []
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    ImpulseDuration: 0.2
+    ImpulseType: 3
+    DissipationRate: 0
+    RawSignal: {fileID: 11400000, guid: e9ce97b7a206dc64d90931ea044e0c72, type: 2}
+    AmplitudeGain: 1
+    FrequencyGain: 1
+    RepeatMode: 0
+    Randomize: 1
+    TimeEnvelope:
+      AttackShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      DecayShape:
+        serializedVersion: 2
+        m_Curve: []
+        m_PreInfinity: 2
+        m_PostInfinity: 2
+        m_RotationOrder: 4
+      AttackTime: 0
+      SustainTime: 0.1
+      DecayTime: 0.3
+      ScaleWithImpact: 1
+      HoldForever: 0
+    ImpactRadius: 100
+    DirectionMode: 0
+    DissipationMode: 2
+    DissipationDistance: 100
+    PropagationSpeed: 343
+  DefaultVelocity: {x: 0, y: -1, z: 0}
+  LayerMask:
+    serializedVersion: 2
+    m_Bits: 1
+  IgnoreTag: 
+  UseImpactDirection: 0
+  ScaleImpactWithMass: 0
+  ScaleImpactWithSpeed: 0
 --- !u!1001 &477313295969659964
 PrefabInstance:
   m_ObjectHideFlags: 0

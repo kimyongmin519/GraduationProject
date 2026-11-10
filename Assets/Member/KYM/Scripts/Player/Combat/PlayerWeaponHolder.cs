@@ -5,6 +5,7 @@ using Member.KDH._03.Scripts.Item;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat
@@ -19,6 +20,7 @@ namespace Member.KYM.Scripts.Player.Combat
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
         private AnimationTrailTrigger _trailTrigger;
         private PlayerEquipment _equipment; //후에 수정, 만약에 없다면 아래에서 예외처리함.
+        private SparkTest _sparkTest;
             
 #if UNITY_EDITOR
         private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
@@ -32,6 +34,7 @@ namespace Member.KYM.Scripts.Player.Combat
             base.Initialize(owner);
             _equipment = owner.GetModule<PlayerEquipment>(); //없어도 상관없음 (후에 구조 수정)
             _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
+            _sparkTest = _owner.GetComponentInChildren<SparkTest>();
         }
         
         public void AfterInit()
@@ -82,13 +85,19 @@ namespace Member.KYM.Scripts.Player.Combat
             if (weapon != null) weapon.gameObject.SetActive(true);
             OnWeaponChanged?.Invoke(data.WeaponType);
             
-            if (_trailTrigger != null)
+            if (_trailTrigger != null) //트레일 트리거가 있을 때만
             {
                 WeaponTrail trail = weapon != null
                     ? weapon.GetComponentInChildren<WeaponTrail>(true)
                     : null;
                 _trailTrigger.SetWeaponTrail(trail);
             }
+
+            if (_sparkTest != null && weapon != null) //스파크 테스트가 있을 때만
+            {
+                _sparkTest.SetSourceCollider(weapon.transform.GetComponentInChildren<Collider>());
+            }
+            
             return true;
         }
 

@@ -59,6 +59,17 @@ namespace Member.KDH._03.Scripts.Item
             OnInventoryChanged?.Invoke();
         }
 
+        public bool HasItem(AbstractItemDataSO itemData)
+        {
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i].itemData == itemData)
+                    return true;
+            }
+
+            return false;
+        }
+
         public List<InventoryItem> GetItems<T>() where T : AbstractItemDataSO
         {
             List<InventoryItem> result = new List<InventoryItem>();

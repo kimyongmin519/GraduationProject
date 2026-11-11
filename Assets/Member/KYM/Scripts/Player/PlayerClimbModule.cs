@@ -1,7 +1,7 @@
 ﻿using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
-using Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs;
+using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
 

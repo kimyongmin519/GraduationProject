@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
+namespace Member.KYM.Tests
 {
     public class WeaponGroundCorrection : MonoBehaviour
     {

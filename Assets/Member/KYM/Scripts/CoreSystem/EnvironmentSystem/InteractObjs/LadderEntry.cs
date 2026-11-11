@@ -1,9 +1,8 @@
-﻿using System;
-using Member.KDH._03.Scripts.Interaction;
+﻿using Member.KDH._03.Scripts.Interaction;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
+namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs
 {
     [RequireComponent(typeof(BoxCollider))]
     public class LadderEntry : MonoBehaviour, IInteractable

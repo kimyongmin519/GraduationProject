@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.MapSystem
+namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
 {
     [RequireComponent(typeof(BoxCollider))]
     [DisallowMultipleComponent]

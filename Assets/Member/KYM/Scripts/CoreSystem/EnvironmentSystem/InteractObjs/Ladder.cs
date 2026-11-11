@@ -1,7 +1,6 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.MapSystem.InteractObjs
+namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs
 {
     public class Ladder : MonoBehaviour
     {

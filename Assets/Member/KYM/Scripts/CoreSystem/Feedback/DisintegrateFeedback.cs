@@ -5,6 +5,7 @@ using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.CoreSystem.Feedback
 {
@@ -18,6 +19,8 @@ namespace Member.KYM.Scripts.CoreSystem.Feedback
         [SerializeField] private Transform footBone;
         [SerializeField] private Transform headBone;
         [SerializeField] private PoolItemSO vfxItem;
+
+        public UnityEvent OnDisintegrateEnd;
 
         private static readonly int DissolveHeight = Shader.PropertyToID("_DissolveHeight");
         private static readonly int DissolveUpDir = Shader.PropertyToID("_DissolveUpDir");
@@ -86,7 +89,8 @@ namespace Member.KYM.Scripts.CoreSystem.Feedback
                 targetRenderer.GetPropertyBlock(_mpb);
                 _mpb.SetFloat(DissolveHeight, value);
                 targetRenderer.SetPropertyBlock(_mpb);
-            }, 1f, dissolveTime).SetEase(Ease.OutCubic);
+            }, 1f, dissolveTime).SetEase(Ease.OutCubic)
+            .OnComplete(OnDisintegrateEnd.Invoke);
         }
     }
 }

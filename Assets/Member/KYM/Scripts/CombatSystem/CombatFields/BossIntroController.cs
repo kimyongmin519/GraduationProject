@@ -1,10 +1,9 @@
+using System;
 using Member.KYM.Scripts.CoreSystem.TimelineSystem;
 using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player.FSM;
-using Unity.Behavior;
 using UnityEngine;
-using UnityEngine.Animations.Rigging;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
@@ -13,7 +12,9 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
     {
         [SerializeField] private BossZone bossZone;
         [SerializeField] private Transform playerIntroPoint;
-        [SerializeField] private BehaviorGraphAgent bossBehavior;
+        [SerializeField] private GameObject bossActor;
+        [SerializeField] private AbstractEnemy bossPrefab;
+        [SerializeField] private Transform bossSpawnPoint;
 
         private PlayerController _player;
         private PlayerControlModule _control;
@@ -25,29 +26,22 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private bool _rendererWasEnabled;
         private bool _moverWasEnabled;
         private bool _animatorWasEnabled;
-        private NavAgentRenderer _bossRenderer;
-        private bool _bossRendererWasEnabled;
-        private bool _bossAnimatorWasEnabled;
         private Animator _playerRootAnimator;
-        private Animator _bossRootAnimator;
-        private RigBuilder _bossRootRig;
-        private RigBuilder _bossVisualRig;
-        private bool _bossVisualRigWasEnabled;
 
-        public event System.Action OnIntroCompleted;
+        public AbstractEnemy SpawnedBoss { get; private set; }
+        public event Action<AbstractEnemy> OnBossIntroCompleted;
 
         protected override bool OwnsPlayback => _control != null;
 
         private void Awake()
         {
-            if (bossZone == null || timeline == null || introTimeline == null || bossBehavior == null)
+            if (bossZone == null || timeline == null || introTimeline == null || bossActor == null
+                || bossPrefab == null || bossSpawnPoint == null)
             {
-                Debug.LogError("보스존, 인트로 타임라인과 보스 행동 그래프를 연결해야 합니다.", this);
+                Debug.LogError("보스존, 인트로 타임라인, 연출 모델, 보스 프리팹과 소환 지점을 연결해야 합니다.", this);
                 enabled = false;
                 return;
             }
-
-            bossBehavior.enabled = false;
         }
 
         private void OnEnable()
@@ -79,13 +73,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _control.LockControl();
             _player.ChangeState(PlayerState.IDLE, 0f);
             PausePlayerAnimation();
-            PauseBossAnimation();
             _playerRootAnimator = _player.GetComponent<Animator>();
-            _bossRootAnimator = bossBehavior.GetComponent<Animator>();
             _playerRootAnimator.enabled = true;
-            _bossRootAnimator.enabled = true;
-            _bossRootRig = _bossRootAnimator.GetComponent<RigBuilder>();
-            if (_bossRootRig != null) _bossRootRig.enabled = true;
             _playerPlaced = false;
             timeline.Play(introTimeline);
         }
@@ -105,9 +94,11 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             if (_control == null) return;
 
             _completed = true;
+            SpawnedBoss = Instantiate(bossPrefab, bossSpawnPoint.position, bossSpawnPoint.rotation, bossSpawnPoint.parent);
+            bossZone.RegisterEnemy(SpawnedBoss);
             ReleasePlayer();
-            bossBehavior.enabled = true;
-            OnIntroCompleted?.Invoke();
+            OnBossIntroCompleted?.Invoke(SpawnedBoss);
+            OnIntroComplete?.Invoke();
         }
 
         private void CancelIntro()
@@ -144,40 +135,14 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _visualAnimator = null;
         }
 
-        private void PauseBossAnimation()
-        {
-            _bossRenderer = bossBehavior.GetComponent<AbstractEnemy>().GetModule<NavAgentRenderer>();
-            _bossRendererWasEnabled = _bossRenderer.enabled;
-            _bossAnimatorWasEnabled = _bossRenderer.Animator.enabled;
-            _bossVisualRig = _bossRenderer.GetComponent<RigBuilder>();
-            if (_bossVisualRig != null)
-            {
-                _bossVisualRigWasEnabled = _bossVisualRig.enabled;
-                _bossVisualRig.enabled = false;
-            }
-            _bossRenderer.enabled = false;
-            _bossRenderer.Animator.enabled = false;
-        }
-
-        private void RestoreBossAnimation()
-        {
-            if (_bossRenderer == null) return;
-            _bossRenderer.Animator.enabled = _bossAnimatorWasEnabled;
-            if (_bossVisualRig != null) _bossVisualRig.enabled = _bossVisualRigWasEnabled;
-            _bossRenderer.enabled = _bossRendererWasEnabled;
-            _bossRenderer = null;
-        }
-
         private void ReleasePlayer()
         {
             if (_control != null)
             {
                 if (_player != null) _player.OnDeath.RemoveListener(CancelIntro);
                 _playerRootAnimator.enabled = false;
-                if (_bossRootRig != null) _bossRootRig.enabled = false;
-                _bossRootAnimator.enabled = false;
+                bossActor.SetActive(false);
                 RestorePlayerAnimation();
-                RestoreBossAnimation();
                 _control.UnlockControl();
             }
             _control = null;

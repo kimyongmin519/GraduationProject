@@ -93,6 +93,12 @@ namespace Member.KYM.Scripts.Enemies
             return BTAgent.GetVariable<T>(variableName, out value);
         }
 
+        public void RemoveAfterDeath()
+        {
+            if (IsDead)
+                Destroy(gameObject);
+        }
+
         private void OnDrawGizmos()
         {
             if (!isDebugMode) return;

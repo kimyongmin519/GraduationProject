@@ -429,7 +429,8 @@ namespace Member.PJM.Scripts.Demo
                     .Bind(x => Time.timeScale = x);
 
                 other.TryGetComponent(out DismemberTest dm);
-                dm.DoDismember();
+                if (dm != null)
+                    dm.DoDismember();
             }
 
             // 피격 콜라이더가 자식에 있어도 Actor 루트의 피드백을 찾습니다.

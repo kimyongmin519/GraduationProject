@@ -7,20 +7,20 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
     public class BossHealthBarController : MonoBehaviour //구조 엉망이라 나중에 수정할 예정
     {
-        [SerializeField] private AbstractEnemy boss;
         [SerializeField] private BossIntroController intro;
         [SerializeField] private BossZone zone;
         [SerializeField] private BossHealthBarUI healthBar;
 
         private PlayerController _player;
-        private bool _introCompleted;
+        private AbstractEnemy _boss;
 
         private void OnEnable()
         {
-            intro.OnIntroCompleted += HandleIntroCompleted;
+            intro.OnBossIntroCompleted += HandleBossIntroCompleted;
             zone.OnPlayerEnter += HandlePlayerEnter;
             zone.OnPlayerExit += HandlePlayerExit;
-            boss.OnDeath.AddListener(HandleBossDeath);
+            if (intro.SpawnedBoss != null)
+                HandleBossIntroCompleted(intro.SpawnedBoss);
         }
 
         private void HandlePlayerEnter(PlayerController player)
@@ -30,34 +30,38 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             ShowIfReady();
         }
 
-        private void HandleIntroCompleted()
+        private void HandleBossIntroCompleted(AbstractEnemy boss)
         {
-            _introCompleted = true;
+            _boss = boss;
+            _boss.OnDeath.AddListener(HandleBossDeath);
             ShowIfReady();
         }
 
         private void ShowIfReady()
         {
-            if (_introCompleted && _player != null && !_player.IsDead && !boss.IsDead)
-                healthBar.Bind(boss.Health, boss.EnemyData.DisplayName);
+            if (_boss != null && !_boss.IsDead && _player != null && !_player.IsDead)
+                healthBar.Bind(_boss.Health, _boss.EnemyData.DisplayName);
         }
 
-        private void HandleBossDeath() => healthBar.PlayDefeat(boss.Health);
+        private void HandleBossDeath() => healthBar.PlayDefeat(_boss.Health);
 
         private void HandlePlayerExit()
         {
             if (_player != null) _player.OnDeath.RemoveListener(HandlePlayerExit);
             _player = null;
-            healthBar.Hide(boss.Health);
+            if (_boss != null)
+                healthBar.Hide(_boss.Health);
         }
 
         private void OnDisable()
         {
-            intro.OnIntroCompleted -= HandleIntroCompleted;
+            intro.OnBossIntroCompleted -= HandleBossIntroCompleted;
             zone.OnPlayerEnter -= HandlePlayerEnter;
             zone.OnPlayerExit -= HandlePlayerExit;
-            boss.OnDeath.RemoveListener(HandleBossDeath);
+            if (_boss != null)
+                _boss.OnDeath.RemoveListener(HandleBossDeath);
             HandlePlayerExit();
+            _boss = null;
         }
     }
 }

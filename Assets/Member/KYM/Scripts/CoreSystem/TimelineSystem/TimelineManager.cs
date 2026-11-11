@@ -1,4 +1,5 @@
 using System;
+using Reflex.Core;
 using UnityEngine;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
@@ -7,7 +8,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 {
     [RequireComponent(typeof(PlayableDirector))]
     [DisallowMultipleComponent]
-    public class TimelineManager : MonoBehaviour
+    public class TimelineManager : MonoBehaviour, IInstaller
     {
         private PlayableDirector _director;
         private bool _cancelled;
@@ -100,6 +101,12 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         {
             Cancel();
             _director.stopped -= HandleStopped;
+        }
+
+
+        public void InstallBindings(ContainerBuilder containerBuilder)
+        {
+            containerBuilder.RegisterValue(this);
         }
     }
 }

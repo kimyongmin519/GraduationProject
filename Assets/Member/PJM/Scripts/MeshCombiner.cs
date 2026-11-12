@@ -91,7 +91,7 @@ namespace Member.PJM.Scripts
             var boneWeights = new List<BoneWeight>();
             var trianglesBySubMesh = new List<List<int>>();
             var materials = new List<Material>();
-            var boneIndices = new Dictionary<Transform, int>();
+            var boneIndices = new Dictionary<(Transform bone, Matrix4x4 bindPose), int>();
             var bones = new List<Transform>();
             var bindPoses = new List<Matrix4x4>();
             Transform rootBone = null;
@@ -124,15 +124,19 @@ namespace Member.PJM.Scripts
                         hasInvalidBone = true;
                         break;
                     }
+                    
+                    Matrix4x4 bindPose = sourceBindPoses[i]
+                                         * smr.transform.worldToLocalMatrix
+                                         * rootSmr.transform.localToWorldMatrix;
 
-                    if (!boneIndices.TryGetValue(bone, out int boneIndex))
+                    var key = (bone, bindPose);
+
+                    if (!boneIndices.TryGetValue(key, out int boneIndex))
                     {
                         boneIndex = bones.Count;
-                        boneIndices.Add(bone, boneIndex);
+                        boneIndices.Add(key, boneIndex);
                         bones.Add(bone);
-                        // 원본 bind pose를 결과 메시의 로컬 좌표계(rootSmr) 기준으로 변환합니다.
-                        bindPoses.Add(sourceBindPoses[i] * smr.transform.localToWorldMatrix.inverse *
-                                      rootSmr.transform.localToWorldMatrix);
+                        bindPoses.Add(bindPose);
                     }
 
                     remappedBoneIndices[i] = boneIndex;

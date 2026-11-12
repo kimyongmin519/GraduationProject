@@ -7,7 +7,7 @@ namespace Member.KYM.Scripts.Player.Interaction
     public interface IAnimatedInteractable : IInteractable
     {
         Transform InteractionPoint { get; }
-        AnimParamSO InteractAnimation { get; }
+        AnimParamSO InteractAnimParam { get; }
 
         bool CanInteract();
     }

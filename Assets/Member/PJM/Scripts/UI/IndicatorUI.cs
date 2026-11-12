@@ -1,0 +1,202 @@
+using LitMotion;
+using LitMotion.Extensions;
+using TMPro;
+using UnityEngine;
+
+namespace Member.PJM.Scripts.UI
+{
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(CanvasGroup))]
+    public sealed class IndicatorUI : MonoBehaviour
+    {
+        [Header("Targets")]
+        [SerializeField] private CanvasGroup canvasGroup;
+        [SerializeField] private RectTransform visualRoot;
+        [SerializeField] private TMP_Text enemyText;
+        [SerializeField] private TMP_Text greatEnemyText;
+        [SerializeField] private TMP_Text regionText;
+        [SerializeField] private TMP_Text bonfireText;
+
+        [Header("Motion")]
+        [Min(0.01f)] [SerializeField] private float enterDuration = 0.35f;
+        [Min(0f)] [SerializeField] private float visibleDuration = 1.6f;
+        [Min(0.01f)] [SerializeField] private float exitDuration = 0.45f;
+        [Range(0.5f, 1f)] [SerializeField] private float hiddenScale = 0.94f;
+        [Range(1f, 1.2f)] [SerializeField] private float exitScale = 1.03f;
+        [SerializeField] private Ease enterEase = Ease.OutCubic;
+        [SerializeField] private Ease exitEase = Ease.InCubic;
+
+        private MotionHandle _fadeMotion;
+        private MotionHandle _scaleMotion;
+        private MotionHandle _holdMotion;
+        private float _holdProgress;
+
+        private void Reset()
+        {
+            CacheReferences();
+            HideImmediate();
+        }
+
+        private void Awake()
+        {
+            CacheReferences();
+            HideImmediate();
+        }
+
+        private void OnEnable()
+        {
+            IndicatorEvents.Requested += Show;
+        }
+
+        private void OnDisable()
+        {
+            IndicatorEvents.Requested -= Show;
+            CancelMotions();
+            HideImmediate();
+        }
+
+        public void Show(IndicatorRequest request)
+        {
+            TMP_Text targetText = GetText(request.Type);
+            if (targetText == null)
+            {
+                Debug.LogWarning($"Indicator text for {request.Type} is not assigned.", this);
+                return;
+            }
+
+            CancelMotions();
+            SetActiveText(targetText);
+
+            if (!string.IsNullOrWhiteSpace(request.OverrideText))
+                targetText.text = request.OverrideText;
+
+            canvasGroup.alpha = 0f;
+            visualRoot.localScale = Vector3.one * hiddenScale;
+
+            _fadeMotion = LMotion.Create(0f, 1f, enterDuration)
+                .WithEase(enterEase)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(StartHold)
+                .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
+
+            _scaleMotion = LMotion.Create(hiddenScale, 1f, enterDuration)
+                .WithEase(enterEase)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScaleXYZ(visualRoot);
+        }
+
+        public void Show(IndicatorType type, string overrideText = null)
+        {
+            Show(new IndicatorRequest(type, overrideText));
+        }
+
+        private void StartHold()
+        {
+            _holdProgress = 0f;
+            _holdMotion = LMotion.Create(0f, 1f, Mathf.Max(visibleDuration, 0.001f))
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(PlayExit)
+                .Bind(this, static (value, indicator) => indicator._holdProgress = value);
+        }
+
+        private void PlayExit()
+        {
+            _fadeMotion = LMotion.Create(canvasGroup.alpha, 0f, exitDuration)
+                .WithEase(exitEase)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(HideImmediate)
+                .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
+
+            _scaleMotion = LMotion.Create(visualRoot.localScale.x, exitScale, exitDuration)
+                .WithEase(exitEase)
+                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .BindToLocalScaleXYZ(visualRoot);
+        }
+
+        private TMP_Text GetText(IndicatorType type)
+        {
+            return type switch
+            {
+                IndicatorType.EnemyFelled => enemyText,
+                IndicatorType.GreatEnemyFelled => greatEnemyText,
+                IndicatorType.RegionFound => regionText,
+                IndicatorType.BonfireLit => bonfireText,
+                _ => null
+            };
+        }
+
+        private void SetActiveText(TMP_Text targetText)
+        {
+            SetTextActive(enemyText, enemyText == targetText);
+            SetTextActive(greatEnemyText, greatEnemyText == targetText);
+            SetTextActive(regionText, regionText == targetText);
+            SetTextActive(bonfireText, bonfireText == targetText);
+        }
+
+        private void HideImmediate()
+        {
+            if (canvasGroup != null)
+            {
+                canvasGroup.alpha = 0f;
+                canvasGroup.interactable = false;
+                canvasGroup.blocksRaycasts = false;
+            }
+
+            SetTextActive(enemyText, false);
+            SetTextActive(greatEnemyText, false);
+            SetTextActive(regionText, false);
+            SetTextActive(bonfireText, false);
+
+            if (visualRoot != null)
+                visualRoot.localScale = Vector3.one;
+
+        }
+
+        private static void SetTextActive(TMP_Text text, bool active)
+        {
+            if (text != null)
+                text.gameObject.SetActive(active);
+        }
+
+        private void CancelMotions()
+        {
+            _fadeMotion.TryCancel();
+            _scaleMotion.TryCancel();
+            _holdMotion.TryCancel();
+        }
+
+        private void CacheReferences()
+        {
+            if (canvasGroup == null)
+                canvasGroup = GetComponent<CanvasGroup>();
+
+            if (visualRoot == null)
+                visualRoot = transform.Find("BG") as RectTransform;
+
+            enemyText ??= FindText("BG/EnemyText");
+            greatEnemyText ??= FindText("BG/GreatEnemyText");
+            regionText ??= FindText("BG/RegionText");
+            bonfireText ??= FindText("BG/BonfireText");
+        }
+
+        private TMP_Text FindText(string path)
+        {
+            Transform target = transform.Find(path);
+            return target != null ? target.GetComponent<TMP_Text>() : null;
+        }
+
+#if UNITY_EDITOR
+        [ContextMenu("Test/Enemy Felled")]
+        private void TestEnemyFelled() => Show(IndicatorType.EnemyFelled);
+
+        [ContextMenu("Test/Great Enemy Felled")]
+        private void TestGreatEnemyFelled() => Show(IndicatorType.GreatEnemyFelled);
+
+        [ContextMenu("Test/Region Found")]
+        private void TestRegionFound() => Show(IndicatorType.RegionFound, "Limgrave");
+
+        [ContextMenu("Test/Bonfire Lit")]
+        private void TestBonfireLit() => Show(IndicatorType.BonfireLit);
+#endif
+    }
+}

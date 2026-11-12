@@ -4,8 +4,8 @@ using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CoreSystem.EnvironmentSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
-using Member.KYM.Scripts.CoreSystem.MapSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player

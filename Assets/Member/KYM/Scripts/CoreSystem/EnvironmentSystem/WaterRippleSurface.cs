@@ -1,6 +1,6 @@
 ﻿using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.MapSystem
+namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
 {
     public class WaterRippleSurface : MonoBehaviour
     {

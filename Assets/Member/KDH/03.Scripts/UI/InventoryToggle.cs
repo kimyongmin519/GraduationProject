@@ -7,12 +7,10 @@ namespace Member.KDH._03.Scripts.UI
     public class InventoryToggle : MonoBehaviour
     {
         public GameObject inventoryPanel;
-
-        private PlayerInputSO playerInput;
+        public PlayerInputSO playerInput;
 
         private void Start()
         {
-            playerInput = FindFirstObjectByType<PlayerController>().PlayerInput;
             inventoryPanel.SetActive(false);
         }
 

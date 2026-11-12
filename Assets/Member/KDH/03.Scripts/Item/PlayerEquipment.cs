@@ -1,12 +1,15 @@
 using Member.KDH._03.Scripts.Item.DataSO;
 using System;
+using System.Collections;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Player.Combat;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Member.KDH._03.Scripts.Item
 {
+    [DefaultExecutionOrder(-100)]
     public class PlayerEquipment : MonoBehaviour
     {
         public static PlayerEquipment Instance;
@@ -23,14 +26,57 @@ namespace Member.KDH._03.Scripts.Item
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             Instance = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
+        }
+
+        private void OnEnable()
+        {
+            SceneManager.sceneLoaded += OnSceneLoaded;
+        }
+
+        private void OnDisable()
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
         }
 
         private void Start()
         {
-            weaponHolder = FindFirstObjectByType<PlayerWeaponHolder>();
+            FindPlayer();
+        }
 
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            StartCoroutine(SetupNewPlayer());
+        }
+
+        private IEnumerator SetupNewPlayer()
+        {
+            yield return null;
+
+            FindPlayer();
+
+            if (weapon != null)
+                ChangeWeapon();
+
+            ChangeArmor();
+        }
+
+        private void FindPlayer()
+        {
             PlayerController player = FindFirstObjectByType<PlayerController>();
+            if (player == null)
+                return;
+
+            weaponHolder = player.GetComponentInChildren<PlayerWeaponHolder>();
+
             foreach (Transform child in player.GetComponentsInChildren<Transform>())
             {
                 if (child.name == armorBoneName)

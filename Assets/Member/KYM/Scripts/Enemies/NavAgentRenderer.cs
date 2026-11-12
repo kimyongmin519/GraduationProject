@@ -142,7 +142,7 @@ namespace Member.KYM.Scripts.Enemies
             }
         }
 
-        private void Update()
+        protected virtual void Update()
         {
             // 페이즈 전환 중에는 추격 보정만 멈추고 OnAnimatorMove의 루트 모션은 유지한다.
             if (NavigationAnimationPaused)

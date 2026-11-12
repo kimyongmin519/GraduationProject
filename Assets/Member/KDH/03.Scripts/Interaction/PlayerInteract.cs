@@ -22,19 +22,30 @@ namespace Member.KDH._03.Scripts.Interaction
             playerInput = _player.PlayerInput;
         }
 
-        private void Start()
-        {
-            _interactionModule = _player.GetModule<PlayerInteractionModule>();
-        }
-
         private void OnEnable()
         {
             playerInput.OnInteractKeyPressed += Interact;
+
+            if (_interactionModule != null)
+            {
+                _interactionModule.OnInteractionStateChanged += RefreshInteractUI;
+                RefreshInteractUI();
+            }
+        }
+
+        private void Start()
+        {
+            _interactionModule = _player.GetModule<PlayerInteractionModule>();
+            if (_interactionModule != null)
+                _interactionModule.OnInteractionStateChanged += RefreshInteractUI; //의존성 때문에 나중에 인터랙션 모듈과 인터랙트를 합쳐야한다. by.김용민
         }
 
         private void OnDisable()
         {
             playerInput.OnInteractKeyPressed -= Interact;
+
+            if (_interactionModule != null)
+                _interactionModule.OnInteractionStateChanged -= RefreshInteractUI;
         }
 
         private void Interact()
@@ -55,7 +66,7 @@ namespace Member.KDH._03.Scripts.Interaction
         public void SetInteractable(IInteractable interactable)
         {
             current = interactable;
-            OnTargetChanged?.Invoke(current);
+            RefreshInteractUI();
         }
 
         public void ClearInteractable(IInteractable interactable)
@@ -64,12 +75,21 @@ namespace Member.KDH._03.Scripts.Interaction
                 return;
 
             current = null;
-            OnTargetChanged?.Invoke(null);
+            RefreshInteractUI();
         }
 
         public IInteractable GetInteractableObject()
         {
             return current;
+        }
+
+        private void RefreshInteractUI()
+        {
+            IInteractable visibleTarget = _interactionModule?.IsInteracting == true
+                ? null
+                : current;
+
+            OnTargetChanged?.Invoke(visibleTarget);
         }
     }
 }

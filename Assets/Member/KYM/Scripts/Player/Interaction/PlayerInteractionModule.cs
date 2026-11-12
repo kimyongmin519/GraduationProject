@@ -1,4 +1,5 @@
-﻿using GGMLib.ModuleSystems;
+using System;
+using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
 
@@ -9,9 +10,22 @@ namespace Member.KYM.Scripts.Player.Interaction
         private PlayerController _player;
         private PlayerControlModule _controlModule;
         private bool _interactionCommited;
-        
-        public IAnimatedInteractable Target { get; private set; }
+
+        private IAnimatedInteractable _target;
+        public IAnimatedInteractable Target
+        {
+            get => _target;
+            private set
+            {
+                if (_target == value) return;
+
+                _target = value;
+                OnInteractionStateChanged?.Invoke();
+            }
+        }
         public bool IsInteracting => Target != null;
+
+        public event Action OnInteractionStateChanged;
         
         public void Initialize(ModuleOwner owner)
         {

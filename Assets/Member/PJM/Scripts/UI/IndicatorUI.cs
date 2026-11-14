@@ -16,6 +16,11 @@ namespace Member.PJM.Scripts.UI
         [SerializeField] private TMP_Text greatEnemyText;
         [SerializeField] private TMP_Text regionText;
         [SerializeField] private TMP_Text bonfireText;
+        [SerializeField] private TMP_Text youDiedText;
+        [SerializeField] private RectTransform regionLine;
+
+        [Header("Region Line")]
+        [Min(0f)] [SerializeField] private float regionLineHorizontalPadding = 40f;
 
         [Header("Motion")]
         [Min(0.01f)] [SerializeField] private float enterDuration = 0.35f;
@@ -70,6 +75,8 @@ namespace Member.PJM.Scripts.UI
             if (!string.IsNullOrWhiteSpace(request.OverrideText))
                 targetText.text = request.OverrideText;
 
+            UpdateRegionLine(request.Type == IndicatorType.RegionFound);
+
             canvasGroup.alpha = 0f;
             visualRoot.localScale = Vector3.one * hiddenScale;
 
@@ -121,6 +128,7 @@ namespace Member.PJM.Scripts.UI
                 IndicatorType.GreatEnemyFelled => greatEnemyText,
                 IndicatorType.RegionFound => regionText,
                 IndicatorType.BonfireLit => bonfireText,
+                IndicatorType.YouDied => youDiedText,
                 _ => null
             };
         }
@@ -131,6 +139,7 @@ namespace Member.PJM.Scripts.UI
             SetTextActive(greatEnemyText, greatEnemyText == targetText);
             SetTextActive(regionText, regionText == targetText);
             SetTextActive(bonfireText, bonfireText == targetText);
+            SetTextActive(youDiedText, youDiedText == targetText);
         }
 
         private void HideImmediate()
@@ -146,6 +155,8 @@ namespace Member.PJM.Scripts.UI
             SetTextActive(greatEnemyText, false);
             SetTextActive(regionText, false);
             SetTextActive(bonfireText, false);
+            SetTextActive(youDiedText, false);
+            SetRegionLineActive(false);
 
             if (visualRoot != null)
                 visualRoot.localScale = Vector3.one;
@@ -177,6 +188,27 @@ namespace Member.PJM.Scripts.UI
             greatEnemyText ??= FindText("BG/GreatEnemyText");
             regionText ??= FindText("BG/RegionText");
             bonfireText ??= FindText("BG/BonfireText");
+            youDiedText ??= FindText("BG/YouDiedText");
+
+            if (regionLine == null)
+                regionLine = transform.Find("BG/RegionText/Line") as RectTransform;
+        }
+
+        private void UpdateRegionLine(bool visible)
+        {
+            SetRegionLineActive(visible);
+            if (!visible || regionLine == null || regionText == null)
+                return;
+
+            regionText.ForceMeshUpdate();
+            float width = regionText.preferredWidth + regionLineHorizontalPadding;
+            regionLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        }
+
+        private void SetRegionLineActive(bool active)
+        {
+            if (regionLine != null)
+                regionLine.gameObject.SetActive(active);
         }
 
         private TMP_Text FindText(string path)
@@ -197,6 +229,9 @@ namespace Member.PJM.Scripts.UI
 
         [ContextMenu("Test/Bonfire Lit")]
         private void TestBonfireLit() => Show(IndicatorType.BonfireLit);
+
+        [ContextMenu("Test/You Died")]
+        private void TestYouDied() => Show(IndicatorType.YouDied);
 #endif
     }
 }

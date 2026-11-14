@@ -1,16 +1,9 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using GGMLib.ObjectPool.Runtime;
-using LitMotion;
-using Member.KYM.Scripts.CoreSystem.EffectSystem;
-using Member.PJM.Scripts.Feedback;
-using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
-using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 using UnityEngine.Serialization;
 
 namespace Member.PJM.Scripts.Demo
@@ -39,8 +32,10 @@ namespace Member.PJM.Scripts.Demo
 
         [Header("피격 테스트")]
         [SerializeField] private ActorSubStatSO targetStatDefinition;
-
         [SerializeField] private Volume cameraEffectPp;
+        [SerializeField] private bool useDefaultHitReaction = true;
+
+        public event Action<Collider, RaycastHit> HitDetected;
 
         public readonly struct BladeFrame
         {
@@ -390,8 +385,6 @@ namespace Member.PJM.Scripts.Demo
                     }
                 }
                 
-                Debug.Log(!float.IsPositiveInfinity(nearest));
-                
                 if (!float.IsPositiveInfinity(nearest))
                     return true;
             }
@@ -408,33 +401,6 @@ namespace Member.PJM.Scripts.Demo
         {
             if (_colliderCooldowns.TryGetValue(other, out float nextTime) && Time.time < nextTime)
                 return;
-            
-            var statModule = other.GetComponentInChildren<ActorStatModule>();
-            if (statModule != null)
-            {
-                statModule.TryGetSubStat(targetStatDefinition, out ActorSubStatSO targetStat);
-                targetStat.ChangeCurrentValue(-10);
-                Debug.Log($"{targetStat.CurrentValue} / {targetStat.MaxValue}");
-
-                other.TryGetComponent(out CinemachineCollisionImpulseSource impulseSource);
-                impulseSource.GenerateImpulse();
-
-                cameraEffectPp.profile.TryGet<ChromaticAberration>(out var cA);
-                LMotion.Create(1f, cA.intensity.value, 0.2f)
-                    .WithEase(Ease.OutQuad)
-                    .Bind(x => cA.intensity.value = x);
-
-                LMotion.Create(0.1f, 1f, 0.2f)
-                    .WithEase(Ease.OutQuad)
-                    .Bind(x => Time.timeScale = x);
-
-                other.TryGetComponent(out DismemberTest dm);
-                if (dm != null)
-                    dm.DoDismember();
-            }
-
-            // 피격 콜라이더가 자식에 있어도 Actor 루트의 피드백을 찾습니다.
-            other.GetComponentInParent<HitEmissionFeedback>()?.PlayHit(hit);
 
             // 이번 감지 안에서 같은 접촉 영역만 합칩니다.
             float spacing = Mathf.Max(sparkPointSpacing, 0.01f);
@@ -442,22 +408,15 @@ namespace Member.PJM.Scripts.Demo
             if (!_detectedPoints.Add((other, cell)))
                 return;
 
+            _colliderCooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
+            HitDetected?.Invoke(other, hit);
+            if (useDefaultHitReaction)
+                SparkDefaultHitReaction.Apply(other, hit, targetStatDefinition, cameraEffectPp);
+
             Vector3 up = Mathf.Abs(Vector3.Dot(hit.normal, Vector3.up)) > 0.99f
                 ? Vector3.forward : Vector3.up;
-            PoolableVfx spark = poolManager.Pop<PoolableVfx>(sparkParticle);
-            foreach (ParticleSystem particle in spark.GetComponentsInChildren<ParticleSystem>(true))
-                particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            spark.PlayVfx(hit.point + hit.normal * surfaceOffset, Quaternion.LookRotation(hit.normal, up));
-            // 첫 생성 즉시 쿨타임을 시작해 같은 검사 안의 후속 접촉점도 제한합니다.
-            _colliderCooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
-            // 검이 비활성화되어도 풀 반환이 중단되지 않도록 VFX에서 실행합니다.
-            spark.StartCoroutine(Push(spark));
-        }
-
-        private IEnumerator Push(PoolableVfx poolable)
-        {
-            yield return new WaitForSeconds(poolable.PlayableVfx.VfxDuration);
-            poolManager.Push(poolable);
+            PooledParticleEffectPlayer.TryPlay(poolManager, sparkParticle,
+                hit.point + hit.normal * surfaceOffset, Quaternion.LookRotation(hit.normal, up));
         }
 
         private void OnDisable()

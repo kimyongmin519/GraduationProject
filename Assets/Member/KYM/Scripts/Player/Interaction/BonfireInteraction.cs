@@ -12,6 +12,7 @@ namespace Member.KYM.Scripts.Player.Interaction
     {
         [field:Tooltip("여기서는 인터랙션 포인터가 상호작용의 중심이 된다.")]
         [field: SerializeField] public Transform InteractionPoint { get; private set; }
+        [field:SerializeField] public Transform RespawnPoint { get; private set; }
         [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
         [SerializeField] private GameObject fireEffect;
         [SerializeField] private GameEventChannelSO createChannel;
@@ -26,9 +27,11 @@ namespace Member.KYM.Scripts.Player.Interaction
                 && fireEffect != null && !fireEffect.activeSelf;
         }
 
-        public void Interact()
+        public void Interact() => TryLight();
+
+        public bool TryLight()
         {
-            if (!CanInteract()) return;
+            if (!CanInteract()) return false;
 
             fireEffect.SetActive(true);
             if (createChannel != null && ignitionEffect != null)
@@ -38,8 +41,9 @@ namespace Member.KYM.Scripts.Player.Interaction
             }
 
             IndicatorEvents.BonfireLit();
-            
+            return true;
         }
+
         
         public Pose GetInteractionPose(Vector3 playerPos)
         {

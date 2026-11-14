@@ -2,6 +2,7 @@ using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs;
+using Member.KYM.Scripts.Enemies.BT;
 using Unity.AI.Navigation;
 using UnityEngine;
 using UnityEngine.AI;
@@ -10,12 +11,13 @@ namespace Member.KYM.Scripts.Enemies
 {
     public class EnemyClimbModule : AgentClimbModule
     {
-        [SerializeField] private AnimParamSO resumeMoveParam;
+        [SerializeField] private AnimParamSO climbExitUpParam;
 
         private AbstractEnemy _enemy;
         private NavMeshAgent _navAgent;
         private bool _previousUpdatePosition;
         private bool _previousUpdateRotation;
+        private bool _isExitingAtTop;
 
         public bool IsClimbing => CurrentLadder != null;
 
@@ -31,8 +33,27 @@ namespace Member.KYM.Scripts.Enemies
             if (_enemy.IsDead) return false;
             if (IsClimbing)
             {
-                if (TryGetExitPoint(out _))
-                    CompleteClimb();
+                if (_isExitingAtTop)
+                {
+                    Animator animator = _enemy.Renderer.Animator;
+                    AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                    if (!animator.IsInTransition(0) && state.shortNameHash == climbExitUpParam.ParamHash
+                        && (state.normalizedTime >= 1f || animator.GetCurrentAnimatorClipInfoCount(0) == 0))
+                        CompleteClimb();
+                }
+                else if (TryGetExitPoint(out _))
+                {
+                    if (!EnterFromTop && climbExitUpParam != null
+                        && _enemy.Renderer.Animator.HasState(0, climbExitUpParam.ParamHash))
+                    {
+                        _isExitingAtTop = true;
+                        SetClimbMotion(0f);
+                        _enemy.Renderer.PlayClip(climbExitUpParam.ParamHash,
+                            crossFadeDuration: 0.15f, normalizedTime: 0f);
+                    }
+                    else
+                        CompleteClimb();
+                }
 
                 return true;
             }
@@ -54,20 +75,24 @@ namespace Member.KYM.Scripts.Enemies
 
         public void ApplyClimbRootMotion(Vector3 deltaPosition)
         {
-            _enemy.transform.position += CalculateRootMotionDelta(deltaPosition);
+            if (_enemy.IsDead) return;
+
+            _enemy.transform.position += _isExitingAtTop
+                ? deltaPosition : CalculateRootMotionDelta(deltaPosition);
         }
 
         private void CompleteClimb()
         {
+            _isExitingAtTop = false;
             _navAgent.CompleteOffMeshLink();
             _enemy.transform.position = _navAgent.nextPosition;
+
             _navAgent.updatePosition = _previousUpdatePosition;
             _navAgent.updateRotation = _previousUpdateRotation;
             ClearLadder();
 
-            if (resumeMoveParam != null)
-                _enemy.Renderer.PlayClip(resumeMoveParam.ParamHash,
-                    crossFadeDuration: 0.15f, normalizedTime: 0f);
+            if (_enemy.GetVariable<bool>(BtVar.ReevaluateCombat, out var request))
+                request.Value = true;
         }
 
         public bool TryBeginClimb(NavMeshAgent navAgent)

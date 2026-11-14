@@ -6,5 +6,6 @@ namespace Member.KYM.Scripts.Enemies.BT
         public const string Enemy = "Enemy";
         public const string StateChannel = "StateChannel";
         public const string AnimationChannel = "AnimationChannel";
+        public const string ReevaluateCombat = "ReevaluateCombat";
     }
 }

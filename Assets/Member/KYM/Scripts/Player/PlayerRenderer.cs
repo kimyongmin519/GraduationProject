@@ -119,6 +119,9 @@ namespace Member.KYM.Scripts.Player
             base.PlayClip(clipHash, crossFadeDuration: crossFadeDuration, normalizedTime: normalizedTime, layerIndex: _weaponLayerIndex);
         }
 
+        public bool HasWeaponAnimation(AnimParamSO animation) =>
+            animation != null && Animator.HasState(_weaponLayerIndex, animation.ParamHash);
+
         /// <summary>현재 장착한 무기 레이어에서 애니메이션을 재생한다.</summary>
         public void PlayWeaponClip(int clipHash, float normalizedTime, float crossFadeDuration)
         {

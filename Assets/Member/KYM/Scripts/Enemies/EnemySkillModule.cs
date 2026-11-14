@@ -5,6 +5,7 @@ using Member.KYM.Scripts.CombatSystem;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.Player;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
@@ -21,16 +22,25 @@ namespace Member.KYM.Scripts.Enemies
         private ActorSubStatSO _runtimeAttackSpeed;
         private ActorSubStatSO _runtimeCooldownRecoverySpeed;
         public AbstractEnemy Enemy { get; private set; }
-        protected override bool CanStartSkill => Enemy != null && !Enemy.IsDead;
+        protected override bool CanStartSkill => Enemy != null && !Enemy.IsDead
+            && _climbModule?.IsClimbing != true;
+
+        protected override bool CanTarget(GameObject target)
+        {
+            PlayerController player = target != null ? target.GetComponentInParent<PlayerController>() : null;
+            return player?.IsClimbing != true;
+        }
         
         private IActorStatModule _statModule;
         private IRenderer _renderer;
+        private EnemyClimbModule _climbModule;
 
         private float _atkSpeed = 1f;
 
         protected override void InitializeOwner(ModuleOwner owner)
         {
             Enemy = Owner as AbstractEnemy;
+            _climbModule = owner.GetModule<EnemyClimbModule>();
             Debug.Assert(Enemy != null, "적의 스킬 모듈은 AbstractEnemy의 자식이어야 합니다.");
             _statModule = Owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "스킬 구동을 위한 필수 스탯모듈 누락");

@@ -11,6 +11,7 @@ namespace Member.KDH._03.Scripts.Interaction
         public Vector3 offset = new Vector3(0f, 1.5f, 0f);
 
         private IInteractable target;
+        private string _overrideText;
 
         private void Awake()
         {
@@ -27,9 +28,10 @@ namespace Member.KDH._03.Scripts.Interaction
             PlayerInteract.OnTargetChanged -= SetTarget;
         }
 
-        private void SetTarget(IInteractable interactable)
+        private void SetTarget(IInteractable interactable, string overrideText)
         {
             target = interactable;
+            _overrideText = overrideText;
         }
 
         private void LateUpdate()
@@ -43,7 +45,7 @@ namespace Member.KDH._03.Scripts.Interaction
         private void Show()
         {
             box.SetActive(true);
-            text.text = target.GetInteractText() + " [F]";
+            text.text = (_overrideText ?? target.GetInteractText()) + " [F]";
             box.transform.position = Camera.main.WorldToScreenPoint(target.GetTransform().position + offset);
         }
 

@@ -9,6 +9,8 @@ namespace Member.KYM.Scripts.Player.Interaction
         Transform InteractionPoint { get; }
         AnimParamSO InteractAnimParam { get; }
 
+        Pose GetInteractionPose(Vector3 playerPos);
+
         bool CanInteract();
     }
 }

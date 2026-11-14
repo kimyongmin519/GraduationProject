@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private void Start()
         {
-            if (player.IsDead || timeline.IsPlaying) return;
+            if (ShouldSkipPlayback() || player.IsDead || timeline.IsPlaying) return;
             _introActive = true;
             _controlModule = player.GetModule<PlayerControlModule>();
             _controlModule.LockControl();
@@ -80,6 +80,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         {
             if (!_introActive) return;
             _introActive = false;
+            MarkPlaybackCompleted();
             CleanUp();
             OnIntroComplete?.Invoke();
         }

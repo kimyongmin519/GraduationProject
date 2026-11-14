@@ -3333,9 +3333,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 2773824820524519704}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d365b7bf53554b22a77b28078ddad349, type: 3}
+  m_Script: {fileID: 11500000, guid: e7bd3d4128c74b04848831559716ab91, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.NavAgentRenderer
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.ClimbingNavAgentRenderer
   moveSpeedMultiplierParam: {fileID: 11400000, guid: 67846f4e3479f374b9a293f18fcf8880, type: 2}
   moveSpeedStat: {fileID: 11400000, guid: 63bf75d6a01df3e499fee937cdb90d6e, type: 2}
   updateRotation: 1
@@ -4266,6 +4266,7 @@ Transform:
   - {fileID: 8463268283606036924}
   - {fileID: 8115173765160068272}
   - {fileID: 4609241097132002376}
+  - {fileID: 122035032541549559}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &4605031662886592538
@@ -4301,16 +4302,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f0038c16c34866b4f9e25c9c0dc0f7e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.BehaviorGraphAgent
-  m_Graph: {fileID: 5229456020677431005, guid: 4f447af8e10a75a4c8df9e0d11cbcf93, type: 2}
+  m_Graph: {fileID: 5229456020677431005, guid: de8e6fc7d31c31c4cb5f307737f0f930, type: 2}
   m_BlackboardVariableOverridesList:
   - rid: 3147737324392546941
   - rid: 3147737546833002602
-  m_OriginalGraph: {fileID: 0}
+  - rid: 1183294708571177555
+  m_OriginalGraph: {fileID: 5229456020677431005, guid: de8e6fc7d31c31c4cb5f307737f0f930, type: 2}
   m_IsInitialised: 0
   m_IsStarted: 0
   references:
     version: 2
     RefIds:
+    - rid: 1183294708571177555
+      type: {class: 'BlackboardVariable`1[[Member.KYM.Scripts.Enemies.EnemyCombatProfileSO, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 12733091327915697359
+          m_Value1: 17851445602986635888
+        Name: CombatProfile
+        m_Value: {fileID: 11400000, guid: 23259d15eab8e2d44a4cdcc3a45d1677, type: 2}
     - rid: 3147737324392546941
       type: {class: 'BlackboardVariable`1[[UnityEngine.GameObject, UnityEngine.CoreModule]]', ns: Unity.Behavior, asm: Unity.Behavior}
       data:
@@ -4342,7 +4352,7 @@ NavMeshAgent:
   avoidancePriority: 50
   m_AngularSpeed: 120
   m_StoppingDistance: 0
-  m_AutoTraverseOffMeshLink: 1
+  m_AutoTraverseOffMeshLink: 0
   m_AutoBraking: 1
   m_AutoRepath: 1
   m_Height: 2
@@ -10341,6 +10351,68 @@ PrefabInstance:
 Transform:
   m_CorrespondingSourceObject: {fileID: 2716196543552501632, guid: d641e6c5bbcbe824ca8714eabcb924dd, type: 3}
   m_PrefabInstance: {fileID: 1356645103301792038}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1395664957631287137
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 4319951288502949615}
+    m_Modifications:
+    - target: {fileID: 293662497731997204, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_Name
+      value: EnemyClimbModule
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 20.300097
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.6768904
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 32.08021
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+--- !u!4 &122035032541549559 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1364568513348902038, guid: e62c57425e0316347b0322efdbcfbb8b, type: 3}
+  m_PrefabInstance: {fileID: 1395664957631287137}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &2532355315332535466
 PrefabInstance:

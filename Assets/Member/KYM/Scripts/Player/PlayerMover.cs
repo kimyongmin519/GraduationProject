@@ -139,7 +139,9 @@ namespace Member.KYM.Scripts.Player
 
             if (_player.IsClimbing)
             {
-                Vector3 climbDelta = _climbModule.CalculateRootMotionDelta(deltaPosition);
+                Vector3 climbDelta = _climbModule.IsExitingAtTop
+                    ? deltaPosition
+                    : _climbModule.CalculateRootMotionDelta(deltaPosition);
 
                 Physics.SyncTransforms();
                 _characterController.Move(climbDelta);

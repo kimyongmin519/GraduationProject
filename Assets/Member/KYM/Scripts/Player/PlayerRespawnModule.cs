@@ -1,22 +1,70 @@
 ﻿using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
+using System;
 
 namespace Member.KYM.Scripts.Player
 {
     public class PlayerRespawnModule : MonoBehaviour, IModule
     {
-        public Pose LastRespawnPose { get;private set; }
+        [field:SerializeField] public Pose LastRespawnPose { get;private set; }
+        public static int? LastCheckpointId { get; private set; }
+        public static string LastCheckpointScenePath { get; private set; }
+
+        public event Action OnDeathAnimationEnded;
+
         private ModuleOwner _owner;
+        private Pose _initialSpawnPose;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetCheckpoint()
+        {
+            LastCheckpointId = null;
+            LastCheckpointScenePath = null;
+        }
+
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
             Transform playerRoot = owner.transform;
-            LastRespawnPose = new Pose(playerRoot.position, playerRoot.rotation);
+            _initialSpawnPose = new Pose(playerRoot.position, playerRoot.rotation);
+            LastRespawnPose = _initialSpawnPose;
         }
 
-        public void SetCheckPoint(Transform spawnPoint)
+        public void SetCheckpoint(int checkpointId, Transform spawnPoint)
         {
-            LastRespawnPose =  new Pose(spawnPoint.position, spawnPoint.rotation);
+            LastCheckpointId = checkpointId;
+            LastCheckpointScenePath = spawnPoint.gameObject.scene.path;
+            LastRespawnPose = new Pose(spawnPoint.position, spawnPoint.rotation);
+        }
+
+        public void NotifyDeathAnimationEnded()
+        {
+            OnDeathAnimationEnded?.Invoke();
+        }
+
+        public void MoveToRespawnPoint()
+        {
+            Pose respawnPose = _initialSpawnPose;
+            var playerScene = _owner.gameObject.scene;
+
+            if (LastCheckpointId is int checkpointId && LastCheckpointScenePath == playerScene.path)
+            {
+                var bonfires = FindObjectsByType<BonfireInteraction>(FindObjectsSortMode.None);
+                foreach (BonfireInteraction bonfire in bonfires)
+                {
+                    if (bonfire.gameObject.scene != playerScene || bonfire.CheckpointId != checkpointId
+                        || bonfire.RespawnPoint == null)
+                        continue;
+
+                    Transform point = bonfire.RespawnPoint;
+                    respawnPose = new Pose(point.position, point.rotation);
+                    break;
+                }
+            }
+
+            LastRespawnPose = respawnPose;
+            _owner.GetModule<PlayerMover>().Teleport(respawnPose.position, respawnPose.rotation);
         }
     }
 }

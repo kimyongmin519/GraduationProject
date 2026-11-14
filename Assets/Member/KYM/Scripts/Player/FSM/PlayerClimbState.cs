@@ -41,6 +41,7 @@ namespace Member.KYM.Scripts.Player.FSM
             _controlMovement.RotateTo(-_climbModule.CurrentLadder.transform.forward);
             
             _playerMover.Teleport(_climbModule.EnterPoint.position);
+            _climbModule.IgnoreClimberCollisions();
             
             _climbModule.PlayClimbAnimation(!_climbModule.EnterFromTop, transitionDuration);
             

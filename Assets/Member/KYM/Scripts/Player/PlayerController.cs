@@ -16,6 +16,10 @@ namespace Member.KYM.Scripts.Player
         private PlayerControlModule _controlModule;
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
         public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
+        public bool IsResting => _stateMachine?.CurrentState is PlayerRestState;
+        public bool CanStandFromRest => _stateMachine?.CurrentState is PlayerRestState { CanStand: true };
+
+        public bool TryStandFromRest() => _stateMachine?.CurrentState is PlayerRestState rest && rest.TryStand();
         public bool IsLocomotionState => _stateMachine?.CurrentState is PlayerIdleState
             || _stateMachine?.CurrentState is PlayerWalkState; //정상 조작 이동하는 상태인가?
         public bool IsClimbing =>

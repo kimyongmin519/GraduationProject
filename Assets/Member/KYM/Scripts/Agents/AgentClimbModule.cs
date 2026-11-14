@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs;
@@ -7,6 +8,8 @@ namespace Member.KYM.Scripts.Agents
 {
     public abstract class AgentClimbModule : MonoBehaviour, IModule
     {
+        private static readonly List<AgentClimbModule> Climbers = new();
+
         [SerializeField] private AnimParamSO climbUpParam;
         [SerializeField] private AnimParamSO climbDownParam;
         [SerializeField] private AnimParamSO climbSpeedParam;
@@ -15,6 +18,9 @@ namespace Member.KYM.Scripts.Agents
         private float _climbMotion;
 
         private Transform _ownerTransform;
+        private Agent _owner;
+        private Collider[] _bodyColliders;
+        private readonly List<(AgentClimbModule Other, Collider First, Collider Second)> _ignoredCollisions = new();
         public Ladder CurrentLadder { get; private set; }
 
         public bool EnterFromTop { get; private set; } //위에서 내려가기 시작했는지
@@ -26,6 +32,8 @@ namespace Member.KYM.Scripts.Agents
         public virtual void Initialize(ModuleOwner owner)
         {
             _ownerTransform = owner.transform;
+            _owner = (Agent)owner;
+            _bodyColliders = owner.GetComponents<Collider>();
             _renderer = owner.GetModule<IRenderer>();
         }
 
@@ -34,6 +42,64 @@ namespace Member.KYM.Scripts.Agents
             CurrentLadder = ladder;
             EnterFromTop = enterFromTop;
         }
+
+        public void IgnoreClimberCollisions()
+        {
+            if (Climbers.Contains(this)) return;
+
+            foreach (AgentClimbModule other in Climbers)
+            {
+                if (other.CurrentLadder != CurrentLadder) continue;
+
+                foreach (Collider first in _bodyColliders)
+                foreach (Collider second in other._bodyColliders)
+                {
+                    if (!first.enabled || !second.enabled || first.isTrigger || second.isTrigger
+                        || Physics.GetIgnoreCollision(first, second))
+                        continue;
+
+                    Physics.IgnoreCollision(first, second);
+                    _ignoredCollisions.Add((other, first, second));
+                }
+            }
+
+            Climbers.Add(this);
+            _owner.OnDeath.AddListener(RestoreClimberCollisions);
+        }
+
+        private void RestoreClimberCollisions()
+        {
+            if (!Climbers.Remove(this)) return;
+
+            _owner.OnDeath.RemoveListener(RestoreClimberCollisions);
+            foreach (AgentClimbModule other in Climbers)
+                other.RestoreCollisionsWith(this);
+
+            foreach (var pair in _ignoredCollisions)
+                RestoreCollision(pair.First, pair.Second);
+
+            _ignoredCollisions.Clear();
+        }
+
+        private void RestoreCollisionsWith(AgentClimbModule other)
+        {
+            for (int i = _ignoredCollisions.Count - 1; i >= 0; i--)
+            {
+                var pair = _ignoredCollisions[i];
+                if (pair.Other != other) continue;
+
+                RestoreCollision(pair.First, pair.Second);
+                _ignoredCollisions.RemoveAt(i);
+            }
+        }
+
+        private static void RestoreCollision(Collider first, Collider second)
+        {
+            if (first != null && second != null && first.gameObject.activeInHierarchy && second.gameObject.activeInHierarchy)
+                Physics.IgnoreCollision(first, second, false);
+        }
+
+        protected virtual void OnDisable() => RestoreClimberCollisions();
 
         public void PlayClimbAnimation(bool climbUp, float transitionTime = 0.2f)
         {
@@ -61,6 +127,7 @@ namespace Member.KYM.Scripts.Agents
 
         public void ClearLadder()
         {
+            RestoreClimberCollisions();
             _climbMotion = 0f;
             CurrentLadder = null;
         }

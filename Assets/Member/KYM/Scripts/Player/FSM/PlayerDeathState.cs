@@ -7,11 +7,15 @@ namespace Member.KYM.Scripts.Player.FSM
     {
         private readonly PlayerSkillModule _skillModule;
         private readonly PlayerRenderer _playerRenderer;
+        private readonly AgentTrigger _trigger;
+        private readonly PlayerRespawnModule _respawnModule;
 
         public PlayerDeathState(Agent agent, int stateClipHash) : base(agent, stateClipHash)
         {
             _skillModule = agent.GetModule<PlayerSkillModule>();
             _playerRenderer = agent.GetModule<PlayerRenderer>();
+            _trigger = agent.GetModule<AgentTrigger>();
+            _respawnModule = agent.GetModule<PlayerRespawnModule>();
         }
 
         public override void Enter(float transitionDuration, int layerIndex = 0)
@@ -26,7 +30,23 @@ namespace Member.KYM.Scripts.Player.FSM
             _controlMovement.SetMovementDirection(Vector2.zero);
             _controlMovement.SetMovementVelocity(Vector3.zero);
             _controlMovement.CanManualMove = false;
+            _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             base.Enter(transitionDuration, layerIndex);
+        }
+
+        public override void Exit()
+        {
+            _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
+            base.Exit();
+        }
+
+        private void HandleAnimationEnd(AnimationEvent animationEvent)
+        {
+            if (animationEvent.animatorStateInfo.shortNameHash != _stateClipHash)
+                return;
+
+            _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
+            _respawnModule.NotifyDeathAnimationEnded();
         }
     }
 }

@@ -69,6 +69,7 @@ namespace Member.KYM.Scripts.Enemies
             Vector3 facing = -CurrentLadder.transform.forward;
             _enemy.transform.SetPositionAndRotation(
                 EnterPoint.position, Quaternion.LookRotation(facing, Vector3.up));
+            IgnoreClimberCollisions();
 
             return true;
         }
@@ -97,7 +98,7 @@ namespace Member.KYM.Scripts.Enemies
 
         public bool TryBeginClimb(NavMeshAgent navAgent)
         {
-            if (IsClimbing || !navAgent.isOnOffMeshLink)
+            if (IsClimbing || _enemy.SkillModule.IsUsingSkill || !navAgent.isOnOffMeshLink)
                 return false;
 
             OffMeshLinkData linkData = navAgent.currentOffMeshLinkData;

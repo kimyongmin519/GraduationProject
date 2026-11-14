@@ -1421,6 +1421,7 @@ Transform:
   - {fileID: 7474814372356530788}
   - {fileID: 3655046087783219122}
   - {fileID: 9059935260622793076}
+  - {fileID: 7151513321886551333}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &1088139792013921594
@@ -1472,12 +1473,32 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 335acdd05c434711b761999be600e543, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Tests.BonfireInteractionTest
+  checkpointId: 0
   <InteractionPoint>k__BackingField: {fileID: 3655046087783219122}
+  <RespawnPoint>k__BackingField: {fileID: 7151513321886551333}
   <InteractAnimParam>k__BackingField: {fileID: 11400000, guid: d3c50e3f5ec86834eac0535124b044c0, type: 2}
+  <SitAnimParam>k__BackingField: {fileID: 11400000, guid: c059ef7f987e4ceea387061eca1637df, type: 2}
+  <StandAnimParam>k__BackingField: {fileID: 11400000, guid: ed884034e344421ba665ae6118bb8e8a, type: 2}
   fireEffect: {fileID: 3957050527547547644}
   createChannel: {fileID: 11400000, guid: d8c3103cfdd0b754b9d2f0f648abd887, type: 2}
   ignitionEffect: {fileID: 11400000, guid: e199e5728fce4715aa751bf196e301c0, type: 2}
-  interactPosRadius: 1.2
+  onRestCompleted:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: Member.KYM.Scripts.Enemies.FieldEnemyManager, Assembly-CSharp
+        m_MethodName: RespawnAll
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  litUIDelay: 0
+  interactPosRadius: 1
 --- !u!1 &4870179192271885328
 GameObject:
   m_ObjectHideFlags: 0
@@ -2629,6 +2650,37 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &8086003085648413714
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7151513321886551333}
+  m_Layer: 0
+  m_Name: RespawnPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7151513321886551333
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8086003085648413714}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0.7071068, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: -1.25, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5047470604576355127}
+  m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
 --- !u!1 &8353136522931094117
 GameObject:
   m_ObjectHideFlags: 0

@@ -1,29 +1,64 @@
 ﻿using System.Collections;
 using UnityEngine;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 
 namespace Member.KYM.Scripts.UI
 {
     [RequireComponent(typeof(CanvasGroup))]
     public class ScreenFade : MonoBehaviour
     {
+        [UnityEngine.Serialization.FormerlySerializedAs("sceneLoadChannel")]
+        [SerializeField] private GameEventChannelSO uiChannel;
+
         private CanvasGroup _canvasGroup;
+        private int _fadeVersion;
 
         private void Awake()
         {
             _canvasGroup = GetComponent<CanvasGroup>();
         }
 
-        public IEnumerator Reveal(float duration)
+        private void OnEnable()
         {
+            if (uiChannel == null) return;
+
+            uiChannel.AddListener<FadeInEvent>(HandleFadeIn);
+            uiChannel.AddListener<FadeOutEvent>(HandleFadeOut);
+        }
+
+        private void OnDisable()
+        {
+            _fadeVersion++;
+            if (uiChannel == null) return;
+
+            uiChannel.RemoveListener<FadeInEvent>(HandleFadeIn);
+            uiChannel.RemoveListener<FadeOutEvent>(HandleFadeOut);
+        }
+
+        private void HandleFadeIn(FadeInEvent evt) => StartCoroutine(Cover(evt.Duration));
+
+        private void HandleFadeOut(FadeOutEvent evt) => StartCoroutine(Reveal(evt.Duration));
+        public IEnumerator Cover(float duration) => FadeTo(1f, duration);
+
+        public IEnumerator Reveal(float duration) => FadeTo(0f, duration);
+
+        private IEnumerator FadeTo(float targetAlpha, float duration)
+        {
+            int fadeVersion = ++_fadeVersion;
             float startAlpha = _canvasGroup.alpha;
 
-            for (float elapsed = 0f; elapsed < duration; elapsed += Time.unscaledDeltaTime)
+            float startTime = Time.unscaledTime;
+            for (float elapsed = 0f; elapsed < duration; elapsed = Time.unscaledTime - startTime)
             {
-                _canvasGroup.alpha = Mathf.SmoothStep(startAlpha, 0f, elapsed / duration);
+                if (fadeVersion != _fadeVersion) yield break;
+
+                _canvasGroup.alpha = Mathf.SmoothStep(startAlpha, targetAlpha, elapsed / duration);
                 yield return null;
             }
 
-            _canvasGroup.alpha = 0f;
+            if (fadeVersion == _fadeVersion)
+                _canvasGroup.alpha = targetAlpha;
         }
     }
 }

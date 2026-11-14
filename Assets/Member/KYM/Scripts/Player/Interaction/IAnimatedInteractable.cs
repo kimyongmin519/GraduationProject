@@ -4,17 +4,6 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Interaction
 {
-    public struct Pose
-    {
-        public Vector3 Position;
-        public Quaternion Rotation;
-
-        public Pose(Vector3 position, Quaternion rotation)
-        {
-            Position = position;
-            Rotation = rotation;
-        }
-    }
     public interface IAnimatedInteractable : IInteractable
     {
         Transform InteractionPoint { get; }

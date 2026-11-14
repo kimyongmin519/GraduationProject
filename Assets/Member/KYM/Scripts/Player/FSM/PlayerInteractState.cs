@@ -2,7 +2,6 @@
 using Member.KYM.Scripts.Player.Combat;
 using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
-using Pose = Member.KYM.Scripts.Player.Interaction.Pose;
 
 namespace Member.KYM.Scripts.Player.FSM
 {
@@ -37,7 +36,7 @@ namespace Member.KYM.Scripts.Player.FSM
             _controlMovement.SetMovementVelocity(Vector3.zero);
             
             Pose pose = target.GetInteractionPose(_player.transform.position);
-            _playerMover.Teleport(pose.Position, pose.Rotation);
+            _playerMover.Teleport(pose.position, pose.rotation);
 
             _playerTrigger.OnInteractionContact += HandleContact;
             _playerTrigger.OnAnimationEndDetailed += HandleAnimationEnd;

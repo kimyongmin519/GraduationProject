@@ -68,6 +68,13 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             PlayerControlModule control = _player.GetModule<PlayerControlModule>();
             if (control.IsLocked) return;
 
+            if (ShouldSkipPlayback())
+            {
+                bossActor.SetActive(false);
+                SpawnBossAndComplete();
+                return;
+            }
+
             _control = control;
             _player.OnDeath.AddListener(CancelIntro);
             _control.LockControl();
@@ -93,12 +100,18 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         {
             if (_control == null) return;
 
+            MarkPlaybackCompleted();
+            SpawnBossAndComplete();
+            OnIntroComplete?.Invoke();
+        }
+
+        private void SpawnBossAndComplete()
+        {
             _completed = true;
             SpawnedBoss = Instantiate(bossPrefab, bossSpawnPoint.position, bossSpawnPoint.rotation, bossSpawnPoint.parent);
             bossZone.RegisterEnemy(SpawnedBoss);
             ReleasePlayer();
             OnBossIntroCompleted?.Invoke(SpawnedBoss);
-            OnIntroComplete?.Invoke();
         }
 
         private void CancelIntro()

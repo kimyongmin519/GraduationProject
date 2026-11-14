@@ -9,7 +9,7 @@ namespace Member.KDH._03.Scripts.Interaction
     [RequireComponent(typeof(PlayerController))]
     public class PlayerInteract : MonoBehaviour
     {
-        public static event Action<IInteractable> OnTargetChanged;
+        public static event Action<IInteractable, string> OnTargetChanged;
 
         private PlayerInputSO playerInput;
         private IInteractable current;
@@ -50,8 +50,15 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void Interact()
         {
-            if (TalkManager.IsTalking || current == null
-                || _interactionModule?.IsInteracting == true)
+            if (TalkManager.IsTalking) return;
+
+            if (_player.IsResting)
+            {
+                _player.TryStandFromRest();
+                return;
+            }
+
+            if (current == null || _interactionModule?.IsInteracting == true)
                 return;
 
             if (current is IAnimatedInteractable animatedTarget)
@@ -85,11 +92,17 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void RefreshInteractUI()
         {
+            if (_player.CanStandFromRest)
+            {
+                OnTargetChanged?.Invoke(_interactionModule.Target, "일어서기");
+                return;
+            }
+
             IInteractable visibleTarget = _interactionModule?.IsInteracting == true
                 ? null
                 : current;
 
-            OnTargetChanged?.Invoke(visibleTarget);
+            OnTargetChanged?.Invoke(visibleTarget, null);
         }
     }
 }

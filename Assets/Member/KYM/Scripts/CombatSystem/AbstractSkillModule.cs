@@ -11,6 +11,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public ModuleOwner Owner { get; private set; }
         public event Action OnCurrentSkillEnd;
         protected abstract bool CanStartSkill { get; }
+        protected virtual bool CanTarget(GameObject target) => true;
 
         protected Dictionary<int, ISkill> _skillDict = new();
         private ISkill _currentSkill;
@@ -32,7 +33,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public bool CanUseSkill(int skillIndex, GameObject target = null)
         {
             return _skillDict.TryGetValue(skillIndex, out ISkill skill)
-                   && CanStartSkill && !IsUsingSkill && skill.CanUseSkill(target);
+                   && CanStartSkill && !IsUsingSkill && CanTarget(target) && skill.CanUseSkill(target);
         }
         
         protected abstract void InitializeOwner(ModuleOwner owner);

@@ -1,0 +1,98 @@
+using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs;
+using UnityEngine;
+
+namespace Member.KYM.Scripts.Agents
+{
+    public abstract class AgentClimbModule : MonoBehaviour, IModule
+    {
+        [SerializeField] private AnimParamSO climbUpParam;
+        [SerializeField] private AnimParamSO climbDownParam;
+        [SerializeField] private AnimParamSO climbSpeedParam;
+
+        private bool _climbUp; //사다리 타기 방향
+        private float _climbMotion;
+
+        private Transform _ownerTransform;
+        public Ladder CurrentLadder { get; private set; }
+
+        public bool EnterFromTop { get; private set; } //위에서 내려가기 시작했는지
+        public Transform EnterPoint => EnterFromTop
+            ? CurrentLadder.TopEnterPoint : CurrentLadder.BottomEnterPoint;
+
+        private IRenderer _renderer;
+
+        public virtual void Initialize(ModuleOwner owner)
+        {
+            _ownerTransform = owner.transform;
+            _renderer = owner.GetModule<IRenderer>();
+        }
+
+        protected void SetLadder(Ladder ladder, bool enterFromTop)
+        {
+            CurrentLadder = ladder;
+            EnterFromTop = enterFromTop;
+        }
+
+        public void PlayClimbAnimation(bool climbUp, float transitionTime = 0.2f)
+        {
+            _climbUp = climbUp;
+
+            AnimParamSO targetParam = climbUp ? climbUpParam : climbDownParam;
+            _renderer.PlayClip(targetParam.ParamHash,
+                crossFadeDuration: transitionTime, normalizedTime: 0f);
+        }
+
+        protected void SetClimbMotion(float motion)
+        {
+            _climbMotion = motion;
+
+            if (!Mathf.Approximately(_climbMotion,0f))
+            {
+                bool climbUp = _climbMotion > 0f;
+
+                if (climbUp != _climbUp)
+                    PlayClimbAnimation(climbUp);
+            }
+
+            _renderer.Animator.SetFloat(climbSpeedParam.ParamHash, Mathf.Abs(_climbMotion));
+        }
+
+        public void ClearLadder()
+        {
+            _climbMotion = 0f;
+            CurrentLadder = null;
+        }
+
+        public Vector3 CalculateRootMotionDelta(Vector3 deltaPosition)
+        {
+            if (Mathf.Approximately(_climbMotion, 0f))
+                return Vector3.zero;
+
+            Vector3 axis = CurrentLadder.ClimbDirection;
+            float distance = Vector3.Dot(_ownerTransform.position - CurrentLadder.BottomPoint.position, axis);
+            float movement = Vector3.Dot(deltaPosition, axis);
+            float remainingUp = Mathf.Max(0f, CurrentLadder.ClimbLength - distance);
+            float remainingDown = Mathf.Max(0f, distance);
+
+            return axis * Mathf.Clamp(movement, -remainingDown, remainingUp);
+        }
+
+        public bool TryGetExitPoint(out Transform exitPoint)
+        {
+            exitPoint = null;
+            if (_climbMotion == 0f) return false;
+
+            bool movingUp = _climbMotion > 0f;
+            Transform destination = movingUp ? CurrentLadder.TopPoint : CurrentLadder.BottomPoint;
+            float distance = Vector3.Distance(_ownerTransform.position, destination.position);
+            float exitDistance = movingUp ? CurrentLadder.TopExitDistance : CurrentLadder.BottomExitDistance;
+            if (distance > exitDistance) return false;
+
+            exitPoint = movingUp ? CurrentLadder.TopExitPoint : CurrentLadder.BottomExitPoint;
+
+            return exitPoint != null;
+        }
+    }
+}

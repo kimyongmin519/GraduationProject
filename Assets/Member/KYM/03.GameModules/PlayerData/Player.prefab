@@ -1604,6 +1604,8 @@ GameObject:
   - component: {fileID: 6099871158807048896}
   - component: {fileID: 7943789657488292865}
   - component: {fileID: 3589080004584752142}
+  - component: {fileID: 5423142248458803519}
+  - component: {fileID: 8020847404492499544}
   m_Layer: 7
   m_Name: Player
   m_TagString: Untagged
@@ -1680,10 +1682,10 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 2
+  m_Height: 1.8
   m_Radius: 0.3
   m_SlopeLimit: 45
-  m_StepOffset: 0.5
+  m_StepOffset: 0.1
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 1, z: 0}
@@ -1790,6 +1792,41 @@ MonoBehaviour:
   - m_Rig: {fileID: 8385703591648268780}
     m_Active: 1
   m_Effectors: []
+--- !u!136 &5423142248458803519
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3675789712654335990}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 2
+  m_Radius: 0.3
+  m_Height: 1.8
+  m_Direction: 1
+  m_Center: {x: 0, y: 1, z: 0}
+--- !u!114 &8020847404492499544
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3675789712654335990}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a74c5a26d2ef4e4f86a56c0b8ea93cad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Player.Interaction.PlayerInteractionModule
 --- !u!1 &3808976062155821828
 GameObject:
   m_ObjectHideFlags: 0

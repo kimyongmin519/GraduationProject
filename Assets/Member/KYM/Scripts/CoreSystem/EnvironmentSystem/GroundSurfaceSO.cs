@@ -1,7 +1,7 @@
 ﻿using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.MapSystem
+namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
 {
     [CreateAssetMenu(fileName = "GroundSurface", menuName = "KymSO/Maps/Ground Surface", order = 0)]
     public class GroundSurfaceSO : ScriptableObject

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Member.KYM.Scripts.Player;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -13,8 +14,12 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
         [SerializeField] private int activePriority = 10;
 
         private static CameraZoneTrigger _activeZone;
+        private static readonly List<CameraZoneTrigger> OccupiedZones = new();
+        private readonly List<Collider> _playerContacts = new();
+        private PlayerController _occupant;
         private PrioritySettings _previousPriority;
         private bool _previousEnabled;
+        private Transform _previousFollow;
 
         private void Awake()
         {
@@ -30,36 +35,82 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
 
         private void OnTriggerEnter(Collider other)
         {
-            if (!isActiveAndEnabled) return;
+            if (!isActiveAndEnabled || targetCamera == null) return;
 
             PlayerController player = other.GetComponentInParent<PlayerController>();
-            if (player == null || player.IsDead || _activeZone == this) return;
+            if (player == null || player.IsDead) return;
 
-            // 마지막으로 진입한 구역만 일반 구역 카메라의 우선순위를 높인다.
+            // 자식 트리거와 플레이어 콜라이더의 접촉마다 한 번씩 기록한다.
+            _playerContacts.Add(other);
+            if (_playerContacts.Count > 1) return;
+
+            _occupant = player;
+            OccupiedZones.Add(this);
+            ActivateCamera();
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (_playerContacts.Remove(other) && _playerContacts.Count == 0)
+                RemoveOccupancy();
+        }
+
+        private void LateUpdate()
+        {
+            if (_activeZone == this || _playerContacts.Count == 0) return;
+
+            // 같은 프레임의 이탈 이벤트가 모두 처리된 뒤 남아 있는 구역으로 돌아간다.
+            if (OccupiedZones[OccupiedZones.Count - 1] == this)
+                ActivateCamera();
+        }
+
+        private void ActivateCamera()
+        {
+            if (targetCamera == null || _occupant == null || _occupant.IsDead) return;
+            if (_activeZone == this)
+            {
+                if (targetCamera.Follow != _occupant.transform)
+                    targetCamera.Follow = _occupant.transform;
+                return;
+            }
+
             if (_activeZone != null) _activeZone.RestoreCamera();
 
             _previousPriority = targetCamera.Priority;
             _previousEnabled = targetCamera.enabled;
-            targetCamera.Follow = player.transform;
+            
+            _previousFollow = targetCamera.Follow;
+            targetCamera.Follow = _occupant.transform;
+            
             targetCamera.Priority = activePriority;
             targetCamera.enabled = true;
+            
             _activeZone = this;
         }
 
         private void RestoreCamera()
         {
+            if (targetCamera == null) return;
+
+            targetCamera.Follow = _previousFollow;
             targetCamera.Priority = _previousPriority;
             targetCamera.enabled = _previousEnabled;
         }
 
         private void OnDisable()
         {
+            RemoveOccupancy();
             if (_activeZone != this) return;
 
             RestoreCamera();
             _activeZone = null;
         }
 
-        // 트리거를 빠져나가도 선택을 유지하며, 다음 구역 진입 시 교체한다.
+        private void RemoveOccupancy()
+        {
+            _playerContacts.Clear();
+            _occupant = null;
+            OccupiedZones.Remove(this);
+        }
     }
 }

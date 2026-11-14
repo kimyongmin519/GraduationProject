@@ -7,7 +7,8 @@ namespace Member.PJM.Scripts.UI
         EnemyFelled,
         GreatEnemyFelled,
         RegionFound,
-        BonfireLit
+        BonfireLit,
+        YouDied
     }
 
     public readonly struct IndicatorRequest
@@ -38,5 +39,7 @@ namespace Member.PJM.Scripts.UI
         public static void RegionFound(string regionName) => Show(IndicatorType.RegionFound, regionName);
 
         public static void BonfireLit() => Show(IndicatorType.BonfireLit);
+
+        public static void YouDied() => Show(IndicatorType.YouDied);
     }
 }

@@ -22,7 +22,7 @@ namespace Member.KYM.Scripts.Player.Interaction
                 _target = value;
                 OnInteractionStateChanged?.Invoke();
             }
-        }
+        } 
         public bool IsInteracting => Target != null;
 
         public event Action OnInteractionStateChanged;

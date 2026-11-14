@@ -1,5 +1,6 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.InteractObjs;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
@@ -8,6 +9,11 @@ namespace Member.KYM.Scripts.Player
 {
     public class PlayerClimbModule : AgentClimbModule
     {
+        [SerializeField] private AnimParamSO climbExitUpParam;
+
+        public bool IsExitingAtTop { get; private set; }
+        public int ClimbExitUpHash => climbExitUpParam!.ParamHash;
+
         private PlayerController _player;
 
         public override void Initialize(ModuleOwner owner)
@@ -24,6 +30,17 @@ namespace Member.KYM.Scripts.Player
 
             SetLadder(ladder, enterFromTop);
             _player.ChangeState(PlayerState.CLIMB, 0.15f);
+        }
+        
+        public void BeginTopExit()
+        {
+            IsExitingAtTop = true;
+            SetClimbMotion(0f);
+        }
+
+        public void EndTopExit()
+        {
+            IsExitingAtTop = false;
         }
 
         public void SetClimbInput(Vector2 input)

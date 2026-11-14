@@ -19,7 +19,6 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
         private PlayerController _occupant;
         private PrioritySettings _previousPriority;
         private bool _previousEnabled;
-        private Transform _previousFollow;
 
         private void Awake()
         {
@@ -79,7 +78,6 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
             _previousPriority = targetCamera.Priority;
             _previousEnabled = targetCamera.enabled;
             
-            _previousFollow = targetCamera.Follow;
             targetCamera.Follow = _occupant.transform;
             
             targetCamera.Priority = activePriority;
@@ -92,7 +90,7 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
         {
             if (targetCamera == null) return;
 
-            targetCamera.Follow = _previousFollow;
+            // 블렌드 중인 이전 카메라도 플레이어를 계속 추적한다.
             targetCamera.Priority = _previousPriority;
             targetCamera.enabled = _previousEnabled;
         }

@@ -1,12 +1,17 @@
 using LitMotion;
 using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Item.DataSO;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class Chest : MonoBehaviour, IInteractable
+    public class Chest : MonoBehaviour, IAnimatedInteractable
     {
+        [field: SerializeField] public Transform InteractionPoint { get; private set; }
+        [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
+
         public Transform lid;
         public KeyItemDataSO needKey;
 
@@ -22,12 +27,15 @@ namespace Member.KDH._03.Scripts.Interaction
         private float lidAngle;
         private float lidShake;
 
+        public bool CanInteract()
+        {
+            return InteractionPoint != null && InteractAnimParam != null
+                && !isOpen && HasKey();
+        }
+
         public void Interact()
         {
-            if (isOpen)
-                return;
-
-            if (!HasKey())
+            if (!CanInteract())
                 return;
 
             if (needKey != null)

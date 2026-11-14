@@ -119,6 +119,37 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
+--- !u!1 &18491442
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 18491443}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &18491443
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 18491442}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: -0.71, z: 1.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1866428908}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &32372010
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1259,6 +1290,7 @@ Transform:
   m_Children:
   - {fileID: 648238251}
   - {fileID: 1901686178}
+  - {fileID: 1952069990}
   m_Father: {fileID: 522976409}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &428620363
@@ -1273,6 +1305,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35439368c3d04e9448d911e1531432ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueNpc
+  <InteractionPoint>k__BackingField: {fileID: 1952069990}
+  <InteractAnimParam>k__BackingField: {fileID: 0}
   talk: {fileID: 11400000, guid: ce35b1f41f095b048950a71849b0f612, type: 2}
   talkCamera: {fileID: 648238249}
 --- !u!1 &429182483 stripped
@@ -1292,6 +1326,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13882546ae95537469268e6fa394bfc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.Chest
+  <InteractionPoint>k__BackingField: {fileID: 962196656}
+  <InteractAnimParam>k__BackingField: {fileID: 11400000, guid: f60a305aa6083e14f86200bc1dea6f78, type: 2}
   lid: {fileID: 1912526614}
   needKey: {fileID: 0}
   openAngle: 96
@@ -2317,6 +2353,37 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27cea0182c9859d4497f14f2ec2aa58c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.NpcTalk.TalkUI
+--- !u!1 &962196655
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 962196656}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &962196656
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 962196655}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0.00000017029897, y: 0.00000043968203, z: 1.8571426}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 429182485}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &981385994
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2374,6 +2441,37 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e3b7e2ca51d807843aaf36617d82495e, type: 3}
+--- !u!1 &1080570708
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1080570709}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1080570709
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1080570708}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0.00000017029897, y: 0.00000043968203, z: 1.8571426}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1251216497}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1251216495 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
@@ -2391,6 +2489,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13882546ae95537469268e6fa394bfc0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.Chest
+  <InteractionPoint>k__BackingField: {fileID: 1080570709}
+  <InteractAnimParam>k__BackingField: {fileID: 11400000, guid: f60a305aa6083e14f86200bc1dea6f78, type: 2}
   lid: {fileID: 1390012856}
   needKey: {fileID: 11400000, guid: 832a8f7cf46404c4b9523480d6ec6526, type: 2}
   openAngle: 96
@@ -3380,6 +3480,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
       insertIndex: -1
       addedObject: {fileID: 245895695}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1080570709}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
       insertIndex: -1
@@ -3481,6 +3584,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 35439368c3d04e9448d911e1531432ac, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Script.Dialogue.DialogueNpc
+  <InteractionPoint>k__BackingField: {fileID: 1974031896}
+  <InteractAnimParam>k__BackingField: {fileID: 0}
   talk: {fileID: 11400000, guid: ce35b1f41f095b048950a71849b0f612, type: 2}
   talkCamera: {fileID: 1544268094}
 --- !u!136 &1677941875
@@ -3578,6 +3683,7 @@ Transform:
   m_Children:
   - {fileID: 1544268096}
   - {fileID: 2000075723}
+  - {fileID: 1974031896}
   m_Father: {fileID: 522976409}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1702235897
@@ -4009,6 +4115,7 @@ Transform:
   m_Children:
   - {fileID: 1532927726}
   - {fileID: 543450651829261804}
+  - {fileID: 18491443}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1866428909
@@ -4023,6 +4130,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 34c369189076b5c469b5c4259d65010a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.DoorSwitch
+  <InteractionPoint>k__BackingField: {fileID: 18491443}
+  <InteractAnimParam>k__BackingField: {fileID: 0}
   door: {fileID: 281970301}
   needKey: {fileID: 11400000, guid: 35dae70ae6088f84eb11607ff0d067b8, type: 2}
   height: 4.6
@@ -4108,11 +4217,73 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -953342466816307569, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
   m_PrefabInstance: {fileID: 2016898496}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1952069989
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1952069990}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1952069990
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1952069989}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: -1.16, z: 1.3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 428620362}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1973992757 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3759944501344420020, guid: e3b7e2ca51d807843aaf36617d82495e, type: 3}
   m_PrefabInstance: {fileID: 981385994}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1974031895
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1974031896}
+  m_Layer: 0
+  m_Name: InteractionPoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1974031896
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1974031895}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: -1.16, z: 1.3000002}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1677941878}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2000075722
 GameObject:
   m_ObjectHideFlags: 0
@@ -4273,6 +4444,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1367182619}
+    - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 962196656}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 0fe5160048d534541bdaa08d560d1467, type: 3}
       insertIndex: -1
@@ -6821,7 +6995,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 898564997444188512, guid: 5c3bfa27879db5d4882f2704eda1f8ad, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3112401118545085644, guid: 5c3bfa27879db5d4882f2704eda1f8ad, type: 3}
       propertyPath: m_Name

@@ -28,12 +28,14 @@ namespace Member.KYM.Scripts.CoreSystem.AnimationSystem
 
         public void AfterInit()
         {
-            _skillModule.OnCurrentSkillEnd += StopTrail;
+            if (_skillModule != null)
+                _skillModule.OnCurrentSkillEnd += StopTrail;
         }
 
         private void OnDestroy()
         {
-            _skillModule.OnCurrentSkillEnd -= StopTrail;
+            if (_skillModule is not null)
+                _skillModule.OnCurrentSkillEnd -= StopTrail;
         }
 
         public void SetWeaponTrail(WeaponTrail trail)

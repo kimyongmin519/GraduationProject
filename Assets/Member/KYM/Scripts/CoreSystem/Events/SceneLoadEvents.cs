@@ -26,8 +26,13 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     public sealed class FadeInEvent : GameEvent
     {
         public float Duration { get; }
+        public Action OnCovered { get; }
 
-        public FadeInEvent(float duration) => Duration = duration;
+        public FadeInEvent(float duration, Action onCovered = null)
+        {
+            Duration = duration;
+            OnCovered = onCovered;
+        }
     }
 
     public sealed class FadeOutEvent : GameEvent

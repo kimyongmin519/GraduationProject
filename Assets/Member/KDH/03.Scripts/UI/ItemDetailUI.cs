@@ -73,7 +73,7 @@ namespace Member.KDH._03.Scripts.UI
             if (selected == null)
                 return;
 
-            bool canEquip = selected is EquipmentItemDataSO;
+            bool canEquip = selected is WeaponDataSO || selected is ArmorDataSO;
             equipButton.gameObject.SetActive(canEquip);
 
             if (canEquip)

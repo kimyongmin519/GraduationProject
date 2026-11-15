@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
-    public class BossDefeatCutsceneController : AbstractTimelineController
+    public class BossDefeatTimelineController : AbstractTimelineController
     {
         [SerializeField] private BossZone bossZone;
 
@@ -95,7 +95,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             MarkPlaybackCompleted();
             ReleaseControl();
-            OnIntroComplete?.Invoke();
+            OnTimelineComplete?.Invoke();
         }
 
         private void HandleCancelled()

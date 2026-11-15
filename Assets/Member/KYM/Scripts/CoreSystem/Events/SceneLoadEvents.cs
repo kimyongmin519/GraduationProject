@@ -35,6 +35,8 @@ namespace Member.KYM.Scripts.CoreSystem.Events
         }
     }
 
+    public sealed class TimelineReturnFadeRequestEvent : GameEvent { }
+
     public sealed class FadeOutEvent : GameEvent
     {
         public float Duration { get; }

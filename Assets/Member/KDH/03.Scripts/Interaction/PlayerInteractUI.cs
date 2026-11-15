@@ -8,7 +8,6 @@ namespace Member.KDH._03.Scripts.Interaction
     {
         public GameObject box;
         public TMP_Text text;
-        public Vector3 offset = new Vector3(0f, 1.5f, 0f);
 
         private IInteractable target;
         private string _overrideText;
@@ -46,7 +45,6 @@ namespace Member.KDH._03.Scripts.Interaction
         {
             box.SetActive(true);
             text.text = (_overrideText ?? target.GetInteractText()) + " [F]";
-            box.transform.position = Camera.main.WorldToScreenPoint(target.GetTransform().position + offset);
         }
 
         private void Hide()

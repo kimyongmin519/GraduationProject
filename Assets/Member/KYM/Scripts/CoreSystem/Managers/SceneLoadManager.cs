@@ -13,6 +13,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         private const float FADE_DURATION = 0.75f;
         
         [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField] private GameEventChannelSO dataChannel;
 
         public static SceneLoadManager Instance { get; private set; }
         public bool IsLoading { get; private set; }
@@ -64,6 +65,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             }
 
             IsLoading = true;
+            dataChannel.RaiseEvent(SaveEvents.SavePref);
             StartCoroutine(LoadSceneRoutine(scenePath, onSceneReady));
             return true;
         }
@@ -99,11 +101,13 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         private IEnumerator WaitForGameplayCamera()
         {
             // 텔레포트 이후 물리 트리거와 카메라 갱신이 한 번씩 실행되기를 기다린다.
+            Physics.SyncTransforms();
             float fixedTime = Time.fixedTime;
             float fixedDeadline = Time.unscaledTime + 0.25f;
             while (Time.fixedTime == fixedTime && Time.unscaledTime < fixedDeadline)
                 yield return null;
 
+            yield return new WaitForEndOfFrame();
             yield return new WaitForEndOfFrame();
 
             Camera outputCamera = Camera.main;

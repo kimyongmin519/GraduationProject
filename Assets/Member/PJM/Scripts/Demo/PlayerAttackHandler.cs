@@ -6,17 +6,16 @@ using UnityEngine;
 namespace Member.PJM.Scripts.Demo
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(WeaponSweepHitDetector))]
-    public sealed class PlayerAttackHandler : MonoBehaviour
+    public sealed class PlayerAttackHandler : MonoBehaviour, IModule
     {
-        [SerializeField] private WeaponSweepHitDetector hitDetector;
-        [SerializeField] private ModuleOwner attacker;
         [SerializeField, Min(0f)] private float damageAmount = 10f;
         [SerializeField] private bool isCritical;
         [SerializeField] private Vector2 knockbackForce;
         [SerializeField, Min(0f)] private float knockbackDuration;
 
         private readonly Dictionary<Collider, DamageTargetCache> _targetCache = new();
+        private ModuleOwner _owner;
+        private WeaponSweepHitDetector _hitDetector;
 
         private sealed class DamageTargetCache
         {
@@ -32,12 +31,13 @@ namespace Member.PJM.Scripts.Demo
             public bool IsDestroyed => Damageable != null && Component == null;
         }
 
-        private void Awake()
+        public void Initialize(ModuleOwner owner)
         {
-            if (hitDetector == null)
-                hitDetector = GetComponent<WeaponSweepHitDetector>();
-            if (attacker == null)
-                attacker = GetComponentInParent<ModuleOwner>();
+            _owner = owner;
+            _hitDetector = owner.GetModule<WeaponSweepHitDetector>();
+            Debug.Assert(_hitDetector != null, "PlayerAttackHandler에는 WeaponSweepHitDetector 모듈이 필요합니다.", this);
+
+            Subscribe();
         }
 
         private void OnEnable()
@@ -49,16 +49,6 @@ namespace Member.PJM.Scripts.Demo
         {
             Unsubscribe();
             _targetCache.Clear();
-        }
-
-        public void Configure(WeaponSweepHitDetector detector, ModuleOwner attackerOwner)
-        {
-            Unsubscribe();
-            hitDetector = detector;
-            attacker = attackerOwner;
-            _targetCache.Clear();
-            if (isActiveAndEnabled)
-                Subscribe();
         }
 
         public void SetDamage(float amount, bool critical = false)
@@ -73,11 +63,11 @@ namespace Member.PJM.Scripts.Demo
             if (damageable == null)
                 return;
 
-            Vector3 origin = attacker != null ? attacker.transform.position : transform.position;
+            Vector3 origin = _owner.transform.position;
             Vector3 knockbackDirection = target.bounds.center - origin;
             knockbackDirection.y = 0f;
 
-            var damageData = new DamageData(damageAmount, hit.point, hit.normal, attacker, isCritical)
+            var damageData = new DamageData(damageAmount, hit.point, hit.normal, _owner, isCritical)
             {
                 KnockbackForce = knockbackForce,
                 KnockbackDuration = knockbackDuration,
@@ -102,16 +92,16 @@ namespace Member.PJM.Scripts.Demo
 
         private void Subscribe()
         {
-            if (hitDetector == null)
+            if (_hitDetector == null)
                 return;
-            hitDetector.HitDetected -= HandleHit;
-            hitDetector.HitDetected += HandleHit;
+            _hitDetector.HitDetected -= HandleHit;
+            _hitDetector.HitDetected += HandleHit;
         }
 
         private void Unsubscribe()
         {
-            if (hitDetector != null)
-                hitDetector.HitDetected -= HandleHit;
+            if (_hitDetector != null)
+                _hitDetector.HitDetected -= HandleHit;
         }
     }
 }

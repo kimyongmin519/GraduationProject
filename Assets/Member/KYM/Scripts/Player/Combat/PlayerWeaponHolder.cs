@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.Player.Combat
             base.Initialize(owner);
             _equipment = owner.GetModule<PlayerEquipment>(); //없어도 상관없음 (후에 구조 수정)
             _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
-            _sparkTest = _owner.GetComponentInChildren<SparkTest>();
+            _sparkTest = _owner.GetModule<SparkTest>();
         }
         
         public void AfterInit()

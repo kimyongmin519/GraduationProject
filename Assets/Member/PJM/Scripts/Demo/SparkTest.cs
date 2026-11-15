@@ -1,3 +1,4 @@
+using GGMLib.ModuleSystems;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
 
@@ -12,9 +13,10 @@ namespace Member.PJM.Scripts.Demo
         [SerializeField] private PoolManagerSO poolManager;
         [SerializeField] private PoolItemSO sparkParticle;
         [SerializeField] private float surfaceOffset = 0.01f;
-        protected override void Awake()
+
+        public override void Initialize(ModuleOwner owner)
         {
-            base.Awake();
+            base.Initialize(owner);
 
             WeaponSparkEmitter sparkEmitter = GetComponent<WeaponSparkEmitter>();
             if (sparkEmitter == null)

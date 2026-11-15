@@ -46,10 +46,5 @@ namespace Member.KDH._03.Scripts.NpcTalk
         {
             return transform;
         }
-
-        public Pose GetInteractionPose(Vector3 playerPos)
-        {
-            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
-        }
     }
 }

@@ -40,7 +40,7 @@ namespace Member.KDH._03.Scripts.Interaction
 
         public Pose GetInteractionPose(Vector3 playerPos)
         {
-            return new Pose(GetTransform().position, GetTransform().rotation);
+            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
         }
 
         public bool CanInteract()
@@ -75,11 +75,6 @@ namespace Member.KDH._03.Scripts.Interaction
         public Transform GetTransform()
         {
             return transform;
-        }
-
-        public Pose GetInteractionPose(Vector3 playerPos)
-        {
-            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
         }
 
         private bool HasKey()

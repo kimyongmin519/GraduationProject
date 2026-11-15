@@ -6,7 +6,6 @@ using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.PJM.Scripts.UI;
 using UnityEngine;
-using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.Player.Interaction
 {
@@ -27,7 +26,7 @@ namespace Member.KYM.Scripts.Player.Interaction
         [SerializeField] private GameObject fireEffect;
         [SerializeField] private GameEventChannelSO createChannel;
         [SerializeField] private PoolItemSO ignitionEffect;
-        [SerializeField] private UnityEvent onRestCompleted;
+        [SerializeField] private GameEventChannelSO fieldEnemyChannel;
 
         public bool IsLit => fireEffect != null && fireEffect.activeSelf;
 
@@ -55,7 +54,7 @@ namespace Member.KYM.Scripts.Player.Interaction
 
         public void Interact() => TryLight();
 
-        public void CompleteRest() => onRestCompleted?.Invoke();
+        public void CompleteRest() => fieldEnemyChannel?.RaiseEvent(new FieldEnemyRespawnEvent(gameObject.scene));
 
         public bool TryLight()
         {

@@ -1,6 +1,7 @@
 using System.Collections;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.PJM.Scripts.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -30,6 +31,7 @@ namespace Member.KYM.Scripts.Player
 
         private IEnumerator ShowGameOver()
         {
+            IndicatorEvents.YouDied();
             yield return new WaitForSecondsRealtime(gameOverDuration);
 
             string scenePath = PlayerRespawnModule.LastCheckpointScenePath ?? gameObject.scene.path;

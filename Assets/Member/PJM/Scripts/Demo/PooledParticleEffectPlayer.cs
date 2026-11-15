@@ -1,10 +1,13 @@
 using GGMLib.ObjectPool.Runtime;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Member.PJM.Scripts.Demo
 {
     public static class PooledParticleEffectPlayer
     {
+        private static readonly Dictionary<EntityId, PooledParticleReturner> ReturnerCache = new();
+
         public static bool TryPlay(PoolManagerSO poolManager, PoolItemSO poolItem,
             Vector3 position, Quaternion rotation)
         {
@@ -16,7 +19,8 @@ namespace Member.PJM.Scripts.Demo
             if (effectObject == null)
                 return false;
 
-            ParticleSystem[] particles = effectObject.GetComponentsInChildren<ParticleSystem>(true);
+            PooledParticleReturner returner = GetReturner(effectObject);
+            ParticleSystem[] particles = returner.Particles;
             if (particles.Length == 0)
             {
                 poolManager.Push(poolable);
@@ -34,11 +38,22 @@ namespace Member.PJM.Scripts.Demo
                 particle.Play(false);
             }
 
-            PooledParticleReturner returner = effectObject.GetComponent<PooledParticleReturner>();
-            if (returner == null)
-                returner = effectObject.AddComponent<PooledParticleReturner>();
             returner.Schedule(poolManager, poolable, Mathf.Max(duration, 0.01f));
             return true;
+        }
+
+        private static PooledParticleReturner GetReturner(GameObject effectObject)
+        {
+            EntityId entityId = effectObject.GetEntityId();
+            if (ReturnerCache.TryGetValue(entityId, out PooledParticleReturner returner) &&
+                returner != null && returner.gameObject == effectObject)
+                return returner;
+
+            returner = effectObject.GetComponent<PooledParticleReturner>();
+            if (returner == null)
+                returner = effectObject.AddComponent<PooledParticleReturner>();
+            ReturnerCache[entityId] = returner;
+            return returner;
         }
     }
 }

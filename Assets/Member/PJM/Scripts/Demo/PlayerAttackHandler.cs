@@ -1,11 +1,7 @@
-using LitMotion;
-using Member.PJM.Scripts.Actor.Stat.Module;
-using Member.PJM.Scripts.Actor.Stat.SO;
-using Member.PJM.Scripts.Feedback;
-using Unity.Cinemachine;
+using System.Collections.Generic;
+using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
-using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
 
 namespace Member.PJM.Scripts.Demo
 {
@@ -14,79 +10,94 @@ namespace Member.PJM.Scripts.Demo
     public sealed class PlayerAttackHandler : MonoBehaviour
     {
         [SerializeField] private WeaponSweepHitDetector hitDetector;
-        [SerializeField] private ActorSubStatSO targetStatDefinition;
+        [SerializeField] private ModuleOwner attacker;
         [SerializeField, Min(0f)] private float damageAmount = 10f;
-        [SerializeField] private Volume cameraEffectPp;
+        [SerializeField] private bool isCritical;
+        [SerializeField] private Vector2 knockbackForce;
+        [SerializeField, Min(0f)] private float knockbackDuration;
 
-        private MotionHandle _chromaticMotion;
-        private MotionHandle _timeScaleMotion;
+        private readonly Dictionary<Collider, DamageTargetCache> _targetCache = new();
+
+        private sealed class DamageTargetCache
+        {
+            public readonly IDamageable Damageable;
+            public readonly Component Component;
+
+            public DamageTargetCache(IDamageable damageable)
+            {
+                Damageable = damageable;
+                Component = damageable as Component;
+            }
+
+            public bool IsDestroyed => Damageable != null && Component == null;
+        }
 
         private void Awake()
         {
             if (hitDetector == null)
                 hitDetector = GetComponent<WeaponSweepHitDetector>();
+            if (attacker == null)
+                attacker = GetComponentInParent<ModuleOwner>();
         }
 
-        private void OnEnable() => Subscribe();
+        private void OnEnable()
+        {
+            Subscribe();
+        }
 
         private void OnDisable()
         {
             Unsubscribe();
-            _chromaticMotion.TryCancel();
-            _timeScaleMotion.TryCancel();
-            if (Time.timeScale < 1f)
-                Time.timeScale = 1f;
+            _targetCache.Clear();
         }
 
-        public void Configure(WeaponSweepHitDetector detector,
-            ActorSubStatSO statDefinition, Volume postProcessVolume)
+        public void Configure(WeaponSweepHitDetector detector, ModuleOwner attackerOwner)
         {
             Unsubscribe();
             hitDetector = detector;
-            targetStatDefinition = statDefinition;
-            cameraEffectPp = postProcessVolume;
+            attacker = attackerOwner;
+            _targetCache.Clear();
             if (isActiveAndEnabled)
                 Subscribe();
         }
 
-        private void HandleHit(Collider target, RaycastHit hit)
+        public void SetDamage(float amount, bool critical = false)
         {
-            ActorStatModule statModule = target.GetComponentInParent<ActorStatModule>();
-            if (statModule == null)
-                statModule = target.GetComponentInChildren<ActorStatModule>();
-
-            ActorSubStatSO targetStat = null;
-            bool appliedDamage = statModule != null && targetStatDefinition != null &&
-                statModule.TryGetSubStat(targetStatDefinition, out targetStat);
-            if (appliedDamage)
-                targetStat.ChangeCurrentValue(-damageAmount);
-
-            target.GetComponentInParent<HitEmissionFeedback>()?.PlayHit(hit);
-            target.GetComponentInParent<CinemachineCollisionImpulseSource>()?.GenerateImpulse();
-            target.GetComponentInParent<DismemberTest>()?.DoDismember();
-
-            if (appliedDamage)
-                PlayCameraEffect();
+            damageAmount = Mathf.Max(0f, amount);
+            isCritical = critical;
         }
 
-        private void PlayCameraEffect()
+        private void HandleHit(Collider target, RaycastHit hit)
         {
-            _chromaticMotion.TryCancel();
-            _timeScaleMotion.TryCancel();
+            IDamageable damageable = GetDamageable(target);
+            if (damageable == null)
+                return;
 
-            if (cameraEffectPp != null && cameraEffectPp.profile != null &&
-                cameraEffectPp.profile.TryGet(out ChromaticAberration chromaticAberration))
+            Vector3 origin = attacker != null ? attacker.transform.position : transform.position;
+            Vector3 knockbackDirection = target.bounds.center - origin;
+            knockbackDirection.y = 0f;
+
+            var damageData = new DamageData(damageAmount, hit.point, hit.normal, attacker, isCritical)
             {
-                _chromaticMotion = LMotion.Create(1f, chromaticAberration.intensity.value, 0.2f)
-                    .WithEase(Ease.OutQuad)
-                    .Bind(value => chromaticAberration.intensity.value = value);
+                KnockbackForce = knockbackForce,
+                KnockbackDuration = knockbackDuration,
+                KnockbackDirection = knockbackDirection.normalized
+            };
+            damageable.ApplyDamage(damageData);
+        }
+
+        private IDamageable GetDamageable(Collider target)
+        {
+            if (_targetCache.TryGetValue(target, out DamageTargetCache cached))
+            {
+                if (!cached.IsDestroyed)
+                    return cached.Damageable;
+                _targetCache.Remove(target);
             }
 
-            Time.timeScale = 0.1f;
-            _timeScaleMotion = LMotion.Create(0.1f, 1f, 0.2f)
-                .WithEase(Ease.OutQuad)
-                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .Bind(value => Time.timeScale = value);
+            IDamageable damageable = target.GetComponentInParent<IDamageable>();
+            _targetCache[target] = new DamageTargetCache(damageable);
+            return damageable;
         }
 
         private void Subscribe()

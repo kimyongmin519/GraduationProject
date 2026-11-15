@@ -1,6 +1,7 @@
 using Member.KDH._03.Scripts.Item.DataSO;
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Player.Combat;
@@ -16,13 +17,15 @@ namespace Member.KDH._03.Scripts.Item
         public static event Action<EquipmentItemDataSO, EquipmentItemDataSO> OnEquipmentChanged;
 
         public WeaponDataSO weapon;
+        public ArmorDataSO helmet;
         public ArmorDataSO armor;
-        public ArtifactDataSO[] artifacts = new ArtifactDataSO[3];
-        public string armorBoneName = "mixamorig:Spine2";
+        public ArmorDataSO boots;
 
         private PlayerWeaponHolder weaponHolder;
-        private Transform armorBone;
-        private GameObject armorObject;
+        private Transform playerBody;
+        private List<GameObject> helmetObjects = new List<GameObject>();
+        private List<GameObject> armorObjects = new List<GameObject>();
+        private List<GameObject> bootsObjects = new List<GameObject>();
 
         private void Awake()
         {
@@ -66,7 +69,9 @@ namespace Member.KDH._03.Scripts.Item
             if (weapon != null)
                 ChangeWeapon();
 
-            ChangeArmor();
+            ChangeArmor(ArmorType.Helmet);
+            ChangeArmor(ArmorType.Armor);
+            ChangeArmor(ArmorType.Boots);
         }
 
         private void FindPlayer()
@@ -76,12 +81,7 @@ namespace Member.KDH._03.Scripts.Item
                 return;
 
             weaponHolder = player.GetComponentInChildren<PlayerWeaponHolder>();
-
-            foreach (Transform child in player.GetComponentsInChildren<Transform>())
-            {
-                if (child.name == armorBoneName)
-                    armorBone = child;
-            }
+            playerBody = player.transform;
         }
 
         public void Equip(EquipmentItemDataSO item)
@@ -98,13 +98,9 @@ namespace Member.KDH._03.Scripts.Item
             }
             else if (item is ArmorDataSO newArmor)
             {
-                oldItem = armor;
-                armor = newArmor;
-                ChangeArmor();
-            }
-            else if (item is ArtifactDataSO newArtifact)
-            {
-                oldItem = EquipArtifact(newArtifact);
+                oldItem = GetArmor(newArmor.armorType);
+                SetArmor(newArmor.armorType, newArmor);
+                ChangeArmor(newArmor.armorType);
             }
 
             ReturnToInventory(oldItem);
@@ -118,18 +114,10 @@ namespace Member.KDH._03.Scripts.Item
                 weapon = null;
                 ChangeWeapon();
             }
-            else if (item == armor)
+            else if (item is ArmorDataSO oldArmor && GetArmor(oldArmor.armorType) == oldArmor)
             {
-                armor = null;
-                ChangeArmor();
-            }
-            else
-            {
-                for (int i = 0; i < artifacts.Length; i++)
-                {
-                    if (artifacts[i] == item)
-                        artifacts[i] = null;
-                }
+                SetArmor(oldArmor.armorType, null);
+                ChangeArmor(oldArmor.armorType);
             }
 
             ReturnToInventory(item);
@@ -138,32 +126,42 @@ namespace Member.KDH._03.Scripts.Item
 
         public bool IsEquipped(AbstractItemDataSO item)
         {
-            if (item == weapon || item == armor)
-                return true;
+            if (item == null)
+                return false;
 
-            for (int i = 0; i < artifacts.Length; i++)
-            {
-                if (artifacts[i] == item)
-                    return true;
-            }
-
-            return false;
+            return item == weapon || item == helmet || item == armor || item == boots;
         }
 
-        private ArtifactDataSO EquipArtifact(ArtifactDataSO newArtifact)
+        public ArmorDataSO GetArmor(ArmorType type)
         {
-            for (int i = 0; i < artifacts.Length; i++)
-            {
-                if (artifacts[i] == null)
-                {
-                    artifacts[i] = newArtifact;
-                    return null;
-                }
-            }
+            if (type == ArmorType.Helmet)
+                return helmet;
 
-            ArtifactDataSO oldArtifact = artifacts[0];
-            artifacts[0] = newArtifact;
-            return oldArtifact;
+            if (type == ArmorType.Boots)
+                return boots;
+
+            return armor;
+        }
+
+        private void SetArmor(ArmorType type, ArmorDataSO newArmor)
+        {
+            if (type == ArmorType.Helmet)
+                helmet = newArmor;
+            else if (type == ArmorType.Boots)
+                boots = newArmor;
+            else
+                armor = newArmor;
+        }
+
+        private List<GameObject> GetArmorObjects(ArmorType type)
+        {
+            if (type == ArmorType.Helmet)
+                return helmetObjects;
+
+            if (type == ArmorType.Boots)
+                return bootsObjects;
+
+            return armorObjects;
         }
 
         private void ChangeWeapon()
@@ -172,16 +170,11 @@ namespace Member.KDH._03.Scripts.Item
                 Debug.LogWarning("전투 중이라 무기를 바꿀 수 없음");
         }
 
-        private void ChangeArmor()
+        private void ChangeArmor(ArmorType type)
         {
-            if (armorObject != null)
-                Destroy(armorObject);
-
-            if (armor == null || armor.armorPrefab == null)
-                return;
-
-            armorObject = Instantiate(armor.armorPrefab, armorBone);
-            armorObject.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
+            List<GameObject> objects = GetArmorObjects(type);
+            ArmorAttach.Remove(objects);
+            objects.AddRange(ArmorAttach.Attach(playerBody, GetArmor(type)));
         }
 
         private void ReturnToInventory(EquipmentItemDataSO item)

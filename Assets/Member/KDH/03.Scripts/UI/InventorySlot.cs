@@ -13,6 +13,7 @@ namespace Member.KDH._03.Scripts.UI
         public Image icon;
         public TMP_Text countText;
         public Button button;
+        public Sprite emptyIcon;
 
         private AbstractItemDataSO item;
 
@@ -26,15 +27,18 @@ namespace Member.KDH._03.Scripts.UI
             item = newItem;
             icon.sprite = item.icon;
             icon.color = Color.white;
-            countText.text = count > 1 ? "X" + count : "";
+            if (countText != null)
+                countText.text = count > 1 ? "X" + count : "";
         }
 
         public void SetEmpty()
         {
             item = null;
-            icon.sprite = null;
-            icon.color = new Color(1, 1, 1, 0);
-            countText.text = "";
+            icon.sprite = emptyIcon;
+            icon.color = emptyIcon != null ? new Color(1, 1, 1, 0.25f) : new Color(1, 1, 1, 0);
+
+            if (countText != null)
+                countText.text = "";
         }
 
         private void Click()

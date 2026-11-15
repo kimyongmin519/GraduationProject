@@ -95,7 +95,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             MarkPlaybackCompleted();
             ReleaseControl();
-            OnIntroComplete?.Invoke();
+            OnTimelineComplete?.Invoke();
         }
 
         private void HandleCancelled()

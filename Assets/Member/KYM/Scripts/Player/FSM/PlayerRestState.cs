@@ -32,6 +32,7 @@ namespace Member.KYM.Scripts.Player.FSM
         public override void Enter(float transitionDuration, int layerIndex = 0)
         {
             _bonfire = (BonfireInteraction)_interaction.Target;
+            _interaction.SaveCheckpoint(_bonfire);
             _phase = RestPhase.SittingDown;
             _previousManualMove = _controlMovement.CanManualMove;
             _controlMovement.CanManualMove = false;
@@ -69,7 +70,6 @@ namespace Member.KYM.Scripts.Player.FSM
             if (_phase == RestPhase.SittingDown && stateHash == _bonfire.SitAnimParam.ParamHash)
             {
                 _phase = RestPhase.Seated;
-                _interaction.SaveCheckpoint(_bonfire);
                 _interaction.RefreshInteractionState();
                 _bonfire.CompleteRest();
             }

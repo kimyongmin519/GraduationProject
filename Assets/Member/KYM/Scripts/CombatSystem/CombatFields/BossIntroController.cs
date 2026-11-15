@@ -109,7 +109,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             MarkPlaybackCompleted();
             SpawnBossAndComplete();
-            OnIntroComplete?.Invoke();
+            OnTimelineComplete?.Invoke();
         }
 
         private void SpawnBossAndComplete()

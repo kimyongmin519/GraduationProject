@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using GGMLib.ModuleSystems;
 using UnityEngine;
 using UnityEngine.Serialization;
 
 namespace Member.PJM.Scripts.Demo
 {
     [DisallowMultipleComponent]
-    public class WeaponSweepHitDetector : MonoBehaviour
+    public class WeaponSweepHitDetector : MonoBehaviour, IModule
     {
         [Header("검 궤적")]
         [SerializeField] private Collider sourceCollider;
@@ -51,6 +52,8 @@ namespace Member.PJM.Scripts.Demo
         private BladeFrame _lastObservedFrame;
         private bool _hasObservedFrame;
 
+        protected ModuleOwner Owner { get; private set; }
+
         public IReadOnlyList<BladeFrame> Trajectory => _trajectory;
 
         public Collider SourceCollider
@@ -61,6 +64,11 @@ namespace Member.PJM.Scripts.Demo
 
         private bool HasValidSource => sourceCollider != null &&
             (sourceCollider is CapsuleCollider || (bladeStart != null && bladeEnd != null));
+
+        public virtual void Initialize(ModuleOwner owner)
+        {
+            Owner = owner;
+        }
 
         public void SetSourceCollider(Collider collider, Transform start = null, Transform end = null)
         {

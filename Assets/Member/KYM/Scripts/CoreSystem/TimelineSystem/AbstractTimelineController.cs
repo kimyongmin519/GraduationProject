@@ -23,7 +23,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         private FadeInEvent _pendingFade;
 
 
-        public UnityEvent OnIntroComplete;
+        public UnityEvent OnTimelineComplete;
 
         protected abstract bool OwnsPlayback { get; }
 
@@ -65,6 +65,8 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         }
 
         protected void RevealScreen() => uiChannel.RaiseEvent(new FadeOutEvent(fadeBeforePlayDuration));
+
+        protected void RequestReturnFade() => uiChannel.RaiseEvent(new TimelineReturnFadeRequestEvent());
 
         protected virtual void Update()
         {

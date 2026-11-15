@@ -6,9 +6,10 @@ namespace Member.KDH._03.Scripts.UI
 {
     public class EquipmentUI : MonoBehaviour
     {
-        public InventorySlot weaponSlot;
+        public InventorySlot helmetSlot;
         public InventorySlot armorSlot;
-        public InventorySlot[] artifactSlots;
+        public InventorySlot bootsSlot;
+        public InventorySlot weaponSlot;
 
         private void OnEnable()
         {
@@ -30,13 +31,10 @@ namespace Member.KDH._03.Scripts.UI
         {
             PlayerEquipment equipment = PlayerEquipment.Instance;
 
-            Show(weaponSlot, equipment.weapon);
+            Show(helmetSlot, equipment.helmet);
             Show(armorSlot, equipment.armor);
-
-            for (int i = 0; i < artifactSlots.Length; i++)
-            {
-                Show(artifactSlots[i], equipment.artifacts[i]);
-            }
+            Show(bootsSlot, equipment.boots);
+            Show(weaponSlot, equipment.weapon);
         }
 
         private void Show(InventorySlot slot, AbstractItemDataSO item)

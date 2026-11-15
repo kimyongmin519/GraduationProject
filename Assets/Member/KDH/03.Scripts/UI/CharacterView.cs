@@ -1,6 +1,7 @@
 using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Item.DataSO;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.UI
@@ -10,12 +11,10 @@ namespace Member.KDH._03.Scripts.UI
         public Camera previewCamera;
         public Transform model;
         public Transform weaponRoot;
-        public string armorBoneName = "mixamorig:Spine2";
         public float rotateSpeed = 0.5f;
 
         private GameObject weaponObject;
-        private GameObject armorObject;
-        private Transform armorRoot;
+        private Dictionary<ArmorType, List<GameObject>> armorObjects = new Dictionary<ArmorType, List<GameObject>>();
 
         private void OnEnable()
         {
@@ -29,14 +28,10 @@ namespace Member.KDH._03.Scripts.UI
 
         private void Start()
         {
-            foreach (Transform child in model.GetComponentsInChildren<Transform>())
-            {
-                if (child.name == armorBoneName)
-                    armorRoot = child;
-            }
-
             RefreshWeapon();
-            RefreshArmor();
+            RefreshArmor(ArmorType.Helmet);
+            RefreshArmor(ArmorType.Armor);
+            RefreshArmor(ArmorType.Boots);
         }
 
         public void Rotate(float amount)
@@ -49,8 +44,11 @@ namespace Member.KDH._03.Scripts.UI
             if (newItem is WeaponDataSO || oldItem is WeaponDataSO)
                 RefreshWeapon();
 
-            if (newItem is ArmorDataSO || oldItem is ArmorDataSO)
-                RefreshArmor();
+            if (newItem is ArmorDataSO newArmor)
+                RefreshArmor(newArmor.armorType);
+
+            if (oldItem is ArmorDataSO oldArmor)
+                RefreshArmor(oldArmor.armorType);
         }
 
         private void RefreshWeapon()
@@ -67,21 +65,17 @@ namespace Member.KDH._03.Scripts.UI
             SetLayer(weaponObject.transform, gameObject.layer);
         }
 
-        private void RefreshArmor()
+        private void RefreshArmor(ArmorType type)
         {
-            if (armorRoot == null)
-                return;
+            if (!armorObjects.ContainsKey(type))
+                armorObjects[type] = new List<GameObject>();
 
-            if (armorObject != null)
-                Destroy(armorObject);
+            List<GameObject> objects = armorObjects[type];
+            ArmorAttach.Remove(objects);
+            objects.AddRange(ArmorAttach.Attach(model, PlayerEquipment.Instance.GetArmor(type)));
 
-            ArmorDataSO armor = PlayerEquipment.Instance.armor;
-            if (armor == null || armor.armorPrefab == null)
-                return;
-
-            armorObject = Instantiate(armor.armorPrefab, armorRoot);
-            armorObject.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
-            SetLayer(armorObject.transform, gameObject.layer);
+            foreach (GameObject armorObject in objects)
+                SetLayer(armorObject.transform, gameObject.layer);
         }
 
         private void SetLayer(Transform target, int layer)

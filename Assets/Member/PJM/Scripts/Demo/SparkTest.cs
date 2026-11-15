@@ -1,7 +1,5 @@
 using GGMLib.ObjectPool.Runtime;
-using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Member.PJM.Scripts.Demo
 {
@@ -14,11 +12,6 @@ namespace Member.PJM.Scripts.Demo
         [SerializeField] private PoolManagerSO poolManager;
         [SerializeField] private PoolItemSO sparkParticle;
         [SerializeField] private float surfaceOffset = 0.01f;
-        [Header("기존 피격 설정")]
-        [SerializeField] private ActorSubStatSO targetStatDefinition;
-        [SerializeField] private Volume cameraEffectPp;
-        [SerializeField] private bool useDefaultHitReaction = true;
-
         protected override void Awake()
         {
             base.Awake();
@@ -27,14 +20,6 @@ namespace Member.PJM.Scripts.Demo
             if (sparkEmitter == null)
                 sparkEmitter = gameObject.AddComponent<WeaponSparkEmitter>();
             sparkEmitter.Configure(this, poolManager, sparkParticle, surfaceOffset);
-
-            if (!useDefaultHitReaction)
-                return;
-
-            PlayerAttackHandler attackHandler = GetComponent<PlayerAttackHandler>();
-            if (attackHandler == null)
-                attackHandler = gameObject.AddComponent<PlayerAttackHandler>();
-            attackHandler.Configure(this, targetStatDefinition, cameraEffectPp);
         }
     }
 }

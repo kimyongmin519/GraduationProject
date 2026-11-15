@@ -7,6 +7,10 @@ namespace Member.PJM.Scripts.Demo
     public sealed class PooledParticleReturner : MonoBehaviour
     {
         private Coroutine _returnRoutine;
+        private ParticleSystem[] _particles;
+
+        public ParticleSystem[] Particles =>
+            _particles ??= GetComponentsInChildren<ParticleSystem>(true);
 
         public void Schedule(PoolManagerSO poolManager, IPoolable poolable, float delay)
         {

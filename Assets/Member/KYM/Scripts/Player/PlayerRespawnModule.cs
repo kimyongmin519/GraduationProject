@@ -10,6 +10,7 @@ namespace Member.KYM.Scripts.Player
         [field:SerializeField] public Pose LastRespawnPose { get;private set; }
         public static int? LastCheckpointId { get; private set; }
         public static string LastCheckpointScenePath { get; private set; }
+        private static Pose _checkpointPose;
 
         public event Action OnDeathAnimationEnded;
 
@@ -35,7 +36,8 @@ namespace Member.KYM.Scripts.Player
         {
             LastCheckpointId = checkpointId;
             LastCheckpointScenePath = spawnPoint.gameObject.scene.path;
-            LastRespawnPose = new Pose(spawnPoint.position, spawnPoint.rotation);
+            _checkpointPose = new Pose(spawnPoint.position, spawnPoint.rotation);
+            LastRespawnPose = _checkpointPose;
         }
 
         public void NotifyDeathAnimationEnded()
@@ -50,6 +52,7 @@ namespace Member.KYM.Scripts.Player
 
             if (LastCheckpointId is int checkpointId && LastCheckpointScenePath == playerScene.path)
             {
+                respawnPose = _checkpointPose;
                 var bonfires = FindObjectsByType<BonfireInteraction>(FindObjectsSortMode.None);
                 foreach (BonfireInteraction bonfire in bonfires)
                 {

@@ -1,6 +1,6 @@
 ﻿using System.Collections;
-using Member.KYM.Scripts.UI;
-using Reflex.Attributes;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Unity.Cinemachine;
 using UnityEngine;
 
@@ -8,12 +8,24 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 {
     public class TimelineCameraBlendingController : MonoBehaviour
     {
-        [SerializeField] private ScreenFade screenFade;
+        [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private CinemachineBrain brain;
         [SerializeField, Min(0f)] private float revealDuration = 0.35f;
-        [SerializeField]private TimelineManager timelineManager;
         
         private Coroutine _returnRoutine;
+
+        private void OnEnable() => uiChannel.AddListener<TimelineReturnFadeRequestEvent>(HandleReturnFadeRequest);
+
+        private void OnDisable()
+        {
+            uiChannel.RemoveListener<TimelineReturnFadeRequestEvent>(HandleReturnFadeRequest);
+            if (_returnRoutine == null) return;
+
+            StopCoroutine(_returnRoutine);
+            _returnRoutine = null;
+        }
+
+        private void HandleReturnFadeRequest(TimelineReturnFadeRequestEvent evt) => BeginReturnFade();
 
         public void BeginReturnFade()
         {
@@ -29,9 +41,9 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             {
                 yield return new WaitForEndOfFrame();
             }
-            while (brain.IsBlending);
+            while (brain != null && brain.IsBlending);
 
-            yield return screenFade.Reveal(revealDuration);
+            uiChannel.RaiseEvent(new FadeOutEvent(revealDuration));
             _returnRoutine = null;
         }
     }

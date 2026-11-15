@@ -82,7 +82,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _introActive = false;
             MarkPlaybackCompleted();
             CleanUp();
-            OnIntroComplete?.Invoke();
+            RequestReturnFade();
+            OnTimelineComplete?.Invoke();
         }
 
         // 사망과 비활성화는 연출만 정리하고 완료 이벤트는 보내지 않는다.

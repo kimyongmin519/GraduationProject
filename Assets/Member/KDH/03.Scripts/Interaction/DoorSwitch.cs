@@ -2,12 +2,17 @@ using LitMotion;
 using LitMotion.Extensions;
 using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Item.DataSO;
+using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class DoorSwitch : MonoBehaviour, IInteractable
+    public class DoorSwitch : MonoBehaviour, IAnimatedInteractable
     {
+        [field: SerializeField] public Transform InteractionPoint { get; private set; }
+        [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
+
         public Transform door;
         public KeyItemDataSO needKey;
         public float height = 3f;
@@ -33,12 +38,22 @@ namespace Member.KDH._03.Scripts.Interaction
 
         public Ease ease;
 
+        public Pose GetInteractionPose(Vector3 playerPos)
+        {
+            return new Pose(GetTransform().position, GetTransform().rotation);
+        }
+
+        public bool CanInteract()
+        {
+            return InteractionPoint != null && InteractAnimParam != null
+                && !isOpen && HasKey();
+        }
+        
+        
+
         public void Interact()
         {
-            if (isOpen)
-                return;
-
-            if (!HasKey())
+            if (!CanInteract())
                 return;
 
             if (needKey != null)

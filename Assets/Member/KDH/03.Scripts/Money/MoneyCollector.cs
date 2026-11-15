@@ -1,4 +1,3 @@
-using Member.KYM.Scripts.Player;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Money
@@ -11,7 +10,6 @@ namespace Member.KDH._03.Scripts.Money
         public float playerBodyHeight = 1f;
         public int maxMoneyCount = 50;
 
-        private Transform player;
         private int moneyLayer;
         private Collider[] nearMoney;
 
@@ -22,13 +20,12 @@ namespace Member.KDH._03.Scripts.Money
 
         private void Start()
         {
-            player = FindFirstObjectByType<PlayerController>().transform;
             moneyLayer = LayerMask.GetMask("Money");
         }
 
         private void Update()
         {
-            Vector3 playerBody = player.position + Vector3.up * playerBodyHeight;
+            Vector3 playerBody = transform.position + Vector3.up * playerBodyHeight;
             int count = Physics.OverlapSphereNonAlloc(playerBody, pullRange, nearMoney, moneyLayer, QueryTriggerInteraction.Collide);
 
             for (int i = 0; i < count; i++)
@@ -49,11 +46,8 @@ namespace Member.KDH._03.Scripts.Money
 
         private void OnDrawGizmosSelected()
         {
-            if (player == null)
-                return;
-
             Gizmos.color = Color.green;
-            Gizmos.DrawWireSphere(player.position + Vector3.up * playerBodyHeight, pullRange);
+            Gizmos.DrawWireSphere(transform.position + Vector3.up * playerBodyHeight, pullRange);
         }
     }
 }

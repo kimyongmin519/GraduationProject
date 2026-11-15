@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Item
 {
+    [DefaultExecutionOrder(-100)]
     public class InventoryManager : MonoBehaviour
     {
         public static InventoryManager Instance;
@@ -15,7 +16,15 @@ namespace Member.KDH._03.Scripts.Item
 
         private void Awake()
         {
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
             Instance = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
         }
 
         public void AddItem(AbstractItemDataSO itemData, int count = 1)

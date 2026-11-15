@@ -3,6 +3,8 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Money
 {
+    
+    [DefaultExecutionOrder(-100)]
     public class MoneyManager : MonoBehaviour
     {
         public static MoneyManager Instance;
@@ -10,25 +12,23 @@ namespace Member.KDH._03.Scripts.Money
 
         public int money = 100;
 
-        private int lastShownMoney = -1;
-
         private void Awake()
         {
-            Instance = this;
-        }
-
-        private void Update()
-        {
-            if (money == lastShownMoney)
+            if (Instance != null && Instance != this)
+            {
+                Destroy(gameObject);
                 return;
+            }
 
-            lastShownMoney = money;
-            OnMoneyChanged?.Invoke(money);
+            Instance = this;
+            transform.SetParent(null);
+            DontDestroyOnLoad(gameObject);
         }
 
         public void Add(int amount)
         {
             money += amount;
+            OnMoneyChanged?.Invoke(money);
         }
 
         public bool TrySpend(int amount)
@@ -37,6 +37,7 @@ namespace Member.KDH._03.Scripts.Money
                 return false;
 
             money -= amount;
+            OnMoneyChanged?.Invoke(money);
             return true;
         }
     }

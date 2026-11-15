@@ -31,6 +31,11 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
             TalkManager.Instance.StartTalk(this);
         }
+        
+        public Pose GetInteractionPose(Vector3 playerPos)
+        {
+            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
+        }
 
         public string GetInteractText()
         {

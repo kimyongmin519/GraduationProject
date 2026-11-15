@@ -78,11 +78,18 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _control = control;
             _player.OnDeath.AddListener(CancelIntro);
             _control.LockControl();
+            PlayAfterFade(BeginPlayback);
+        }
+
+        private void BeginPlayback()
+        {
             _player.ChangeState(PlayerState.IDLE, 0f);
             PausePlayerAnimation();
+
             _playerRootAnimator = _player.GetComponent<Animator>();
             _playerRootAnimator.enabled = true;
             _playerPlaced = false;
+
             timeline.Play(introTimeline);
         }
 
@@ -116,8 +123,9 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void CancelIntro()
         {
-            bool ownsTimeline = _control != null;
-            if (ownsTimeline) timeline.Cancel();
+            if (!CancelPendingFade() && _control != null)
+                timeline.Cancel();
+
             ReleasePlayer();
         }
 
@@ -153,7 +161,12 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             if (_control != null)
             {
                 if (_player != null) _player.OnDeath.RemoveListener(CancelIntro);
-                _playerRootAnimator.enabled = false;
+
+                if (_playerRootAnimator != null)
+                {
+                    _playerRootAnimator.enabled = false;
+                    _playerRootAnimator = null;
+                }
                 bossActor.SetActive(false);
                 RestorePlayerAnimation();
                 _control.UnlockControl();

@@ -2825,6 +2825,7 @@ GameObject:
   - component: {fileID: 4336151819410571829}
   - component: {fileID: 5492995724322351873}
   - component: {fileID: 5605229910414149043}
+  - component: {fileID: 4879789089832216855}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -3014,10 +3015,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a638f2633af608c46bb0612190fa7377, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Demo.SparkTest
-  poolManager: {fileID: 11400000, guid: ace5346b9ee1abd45b69f9f18d2cc3b9, type: 2}
-  sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
   sourceCollider: {fileID: 0}
-  surfaceOffset: 0.01
   bladeStart: {fileID: 0}
   bladeEnd: {fileID: 0}
   bladeRadius: 0.05
@@ -3027,11 +3025,13 @@ MonoBehaviour:
   triggerInteraction: 2
   hitTag: Collidable
   drawTrajectory: 1
-  sparkPointSpacing: 0.1
-  detectionInterval: 0.05
   sameColliderInterval: 0.2
+  poolManager: {fileID: 11400000, guid: ace5346b9ee1abd45b69f9f18d2cc3b9, type: 2}
+  sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
+  surfaceOffset: 0.01
   targetStatDefinition: {fileID: 11400000, guid: 8ac05dd8b77229b4d953ba4a47d6530f, type: 2}
   cameraEffectPp: {fileID: 0}
+  useDefaultHitReaction: 1
 --- !u!137 &5492995724322351873
 SkinnedMeshRenderer:
   m_ObjectHideFlags: 0
@@ -3105,6 +3105,22 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.MeshCombiner
   baseMeshRenderer: 1
+--- !u!114 &4879789089832216855
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571520335658110557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 71587016b468dcb44b9af68a2a5c3943, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Demo.PlayerAttackHandler
+  hitDetector: {fileID: 4336151819410571829}
+  targetStatDefinition: {fileID: 11400000, guid: 6bf8a4304ffda29438839e9be3839aee, type: 2}
+  damageAmount: 10
+  cameraEffectPp: {fileID: 0}
 --- !u!1 &4659739908537886265
 GameObject:
   m_ObjectHideFlags: 0

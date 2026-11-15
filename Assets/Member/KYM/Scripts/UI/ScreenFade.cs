@@ -36,14 +36,14 @@ namespace Member.KYM.Scripts.UI
             uiChannel.RemoveListener<FadeOutEvent>(HandleFadeOut);
         }
 
-        private void HandleFadeIn(FadeInEvent evt) => StartCoroutine(Cover(evt.Duration));
+        private void HandleFadeIn(FadeInEvent evt) => StartCoroutine(FadeTo(1f, evt.Duration, evt.OnCovered));
 
         private void HandleFadeOut(FadeOutEvent evt) => StartCoroutine(Reveal(evt.Duration));
         public IEnumerator Cover(float duration) => FadeTo(1f, duration);
 
         public IEnumerator Reveal(float duration) => FadeTo(0f, duration);
 
-        private IEnumerator FadeTo(float targetAlpha, float duration)
+        private IEnumerator FadeTo(float targetAlpha, float duration, System.Action onCompleted = null)
         {
             int fadeVersion = ++_fadeVersion;
             float startAlpha = _canvasGroup.alpha;
@@ -57,8 +57,10 @@ namespace Member.KYM.Scripts.UI
                 yield return null;
             }
 
-            if (fadeVersion == _fadeVersion)
-                _canvasGroup.alpha = targetAlpha;
+            if (fadeVersion != _fadeVersion) yield break;
+
+            _canvasGroup.alpha = targetAlpha;
+            onCompleted?.Invoke();
         }
     }
 }

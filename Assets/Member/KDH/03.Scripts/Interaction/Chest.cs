@@ -27,6 +27,11 @@ namespace Member.KDH._03.Scripts.Interaction
         private float lidAngle;
         private float lidShake;
 
+        public Pose GetInteractionPose(Vector3 playerPos)
+        {
+            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
+        }
+
         public bool CanInteract()
         {
             return InteractionPoint != null && InteractAnimParam != null

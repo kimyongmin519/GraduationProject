@@ -38,11 +38,18 @@ namespace Member.KDH._03.Scripts.Interaction
 
         public Ease ease;
 
+        public Pose GetInteractionPose(Vector3 playerPos)
+        {
+            return new Pose(GetTransform().position, GetTransform().rotation);
+        }
+
         public bool CanInteract()
         {
             return InteractionPoint != null && InteractAnimParam != null
                 && !isOpen && HasKey();
         }
+        
+        
 
         public void Interact()
         {

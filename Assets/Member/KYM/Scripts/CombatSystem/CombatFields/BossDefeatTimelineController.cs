@@ -1,3 +1,4 @@
+using Member.KYM.Scripts.CoreSystem.EnvironmentSystem.SaveObjs;
 using Member.KYM.Scripts.CoreSystem.TimelineSystem;
 using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Player.FSM;
@@ -8,6 +9,13 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
     public class BossDefeatTimelineController : AbstractTimelineController
     {
         [SerializeField] private BossZone bossZone;
+        [SerializeField] private SaveAnimateObj doorToOpenOnRestore;
+
+        private void Start()
+        {
+            if (bossZone != null && bossZone.IsCleared && doorToOpenOnRestore != null)
+                doorToOpenOnRestore.SetIsOn(true);
+        }
 
         private PlayerController _player;
         private PlayerControlModule _control;
@@ -95,6 +103,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             MarkPlaybackCompleted();
             ReleaseControl();
+            RequestReturnFade();
             OnTimelineComplete?.Invoke();
         }
 

@@ -3,6 +3,7 @@ using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
@@ -22,11 +23,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [SerializeField] private float staminaAmount;
 
         private DamageCalculateModule _damageCalculate;
+        private PlayerAttackHandler _attackHandler;
         
         private AgentTrigger _trigger;
-        private OverlapDamageCaster _damageCaster;
         private IWeaponAttackProvider _attackProvider;
-        private WeaponAttackSelection _currentAttack; //하나의 모듈로 빼기
+        private WeaponAttackSelection _currentAttack;
         private AttackStepData _step;
         private bool _previousManualMove;
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
@@ -40,16 +41,14 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _attackProvider = _player.GetModule<IWeaponAttackProvider>();
             _trigger = _player.GetModule<AgentTrigger>();
             Debug.Assert(_trigger != null, "소드콤보 공격은 AgentTrigger 모듈이 필요합니다.");
-            _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
-            _damageCaster.InitCaster(_player);
-
             _damageCalculate = _player.GetModule<DamageCalculateModule>();
+            _attackHandler = _player.GetModule<PlayerAttackHandler>();
         }
 
         public override bool CanUseSkill(GameObject target = null)
         {
             return NormalizedCooldown >= 1f && !IsUsing && _attackProvider != null
-                && _trigger != null && _damageCaster != null
+                && _trigger != null && _attackHandler != null
                 && _attackProvider.TryGetAttack(WeaponAttackType.Normal, out var attack)
                 && _player.StaminaModule.CanUseStamina(staminaAmount);
         }
@@ -76,9 +75,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             
             _bufferedAttackTime = float.NegativeInfinity;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
-            _trigger.OnDamageCastStart += HandleDamageCastStart;
-            _trigger.OnDamageCastEnd += HandleDamageCastEnd;
-            _damageCaster.OnHit += HandleHit;
+            _attackHandler.OnHit += HandleHit;
             PlayCurrentStep();
         }
 
@@ -89,11 +86,18 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void PlayCurrentStep()
         {
-            _damageCaster.EndDamageCast();
+            _attackHandler.ClearAttack();
             _step = _currentAttack.AttackData.AttackSteps[ComboCounter];
+
             Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
             _movement.RotateTo(direction);
-            _renderer.PlayWeaponClip(_step.animationParam.ParamHash, normalizedTime: 0f, crossFadeDuration: 0.05f);
+
+            DamageData damage = _damageCalculate.CreateDamage(
+                _currentAttack, _step, _player.transform.forward);
+            _attackHandler.SetDamageData(damage);
+
+            _renderer.PlayWeaponClip(_step.animationParam.ParamHash,
+                normalizedTime: 0f, crossFadeDuration: 0.05f);
         }
         
         private bool IsCurrentStep(AnimationEvent animationEvent)
@@ -112,20 +116,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
                 impactVfxItem, damage.HitPoint, rotation));
         }
         
-
-        private void HandleDamageCastStart(AnimationEvent animationEvent)
-        {
-            DamageData damageData =
-                _damageCalculate.CreateDamage(_currentAttack, _step, _player.transform.forward);
-            
-            _damageCaster.BeginDamageCast(damageData);
-        }
-
-        private void HandleDamageCastEnd(AnimationEvent animationEvent)
-        {
-            _damageCaster.EndDamageCast();
-        }
-
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
             // 블렌딩 중 이전 타격에서 발생한 종료 이벤트는 무시
@@ -147,13 +137,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         public override void StopSkill()
         {
             if (!IsUsing) return;
+            _attackHandler.OnHit -= HandleHit;
+            _attackHandler.ClearAttack();
             _bufferedAttackTime = float.NegativeInfinity;
             ComboCounter++;
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
-            _trigger.OnDamageCastStart -= HandleDamageCastStart;
-            _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
-            _damageCaster.OnHit -= HandleHit;
-            _damageCaster.EndDamageCast();
             _movement.CanManualMove = _previousManualMove;
             base.StopSkill();
         }

@@ -95,6 +95,7 @@ namespace Member.PJM.Scripts
             var bones = new List<Transform>();
             var bindPoses = new List<Matrix4x4>();
             Transform rootBone = null;
+            Bounds? sourceBounds = null;
             bool hasNormals = true;
             bool hasTangents = true;
 
@@ -189,6 +190,20 @@ namespace Member.PJM.Scripts
                 }
 
                 rootBone ??= smr.rootBone;
+                // 원본 렌더러의 애니메이션 여유 범위를 결합 메시 좌표로 모은다.
+                Transform sourceBoundsRoot = smr.rootBone != null ? smr.rootBone : smr.transform;
+                Matrix4x4 boundsToRoot = rootSmr.transform.worldToLocalMatrix * sourceBoundsRoot.localToWorldMatrix;
+                Bounds partBounds = TransformBounds(smr.localBounds, boundsToRoot);
+                if (sourceBounds is Bounds combinedBounds)
+                {
+                    combinedBounds.Encapsulate(partBounds);
+                    sourceBounds = combinedBounds;
+                }
+                else
+                {
+                    sourceBounds = partBounds;
+                }
+
                 smr.enabled = false;
             }
 
@@ -224,7 +239,10 @@ namespace Member.PJM.Scripts
                 rootSmr.sharedMaterials = materials.ToArray();
                 // 결합 메시의 Visual 좌표를 Bounds가 사용하는 Root Bone 좌표로 변환합니다.
                 Matrix4x4 boundsMatrix = rootSmr.rootBone.worldToLocalMatrix * rootSmr.transform.localToWorldMatrix;
-                rootSmr.localBounds = TransformBounds(finalMesh.bounds, boundsMatrix);
+                Bounds rendererBounds = finalMesh.bounds;
+                if (sourceBounds is Bounds animationBounds)
+                    rendererBounds.Encapsulate(animationBounds);
+                rootSmr.localBounds = TransformBounds(rendererBounds, boundsMatrix);
             }
             else
             {

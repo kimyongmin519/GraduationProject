@@ -8,14 +8,12 @@ namespace Member.PJM.Scripts.Demo
     [DisallowMultipleComponent]
     public sealed class PlayerAttackHandler : MonoBehaviour, IModule
     {
-        [SerializeField, Min(0f)] private float damageAmount = 10f;
-        [SerializeField] private bool isCritical;
-        [SerializeField] private Vector2 knockbackForce;
-        [SerializeField, Min(0f)] private float knockbackDuration;
-
+        private DamageData? _currentDamage;
+        private readonly HashSet<IDamageable> _hitTargets = new();
         private readonly Dictionary<Collider, DamageTargetCache> _targetCache = new();
-        private ModuleOwner _owner;
         private WeaponSweepHitDetector _hitDetector;
+
+        public event System.Action<DamageData> OnHit;
 
         private sealed class DamageTargetCache
         {
@@ -33,7 +31,6 @@ namespace Member.PJM.Scripts.Demo
 
         public void Initialize(ModuleOwner owner)
         {
-            _owner = owner;
             _hitDetector = owner.GetModule<WeaponSweepHitDetector>();
             Debug.Assert(_hitDetector != null, "PlayerAttackHandler에는 WeaponSweepHitDetector 모듈이 필요합니다.", this);
 
@@ -48,32 +45,33 @@ namespace Member.PJM.Scripts.Demo
         private void OnDisable()
         {
             Unsubscribe();
+            ClearAttack();
             _targetCache.Clear();
         }
 
-        public void SetDamage(float amount, bool critical = false)
+        public void SetDamageData(DamageData damage) => _currentDamage = damage;
+
+        public void ClearAttack()
         {
-            damageAmount = Mathf.Max(0f, amount);
-            isCritical = critical;
+            _currentDamage = null;
+            _hitTargets.Clear();
+            if (_hitDetector != null)
+                _hitDetector.EndAttack();
         }
 
         private void HandleHit(Collider target, RaycastHit hit)
         {
-            IDamageable damageable = GetDamageable(target);
-            if (damageable == null)
+            if (_currentDamage is not DamageData damage)
                 return;
 
-            Vector3 origin = _owner.transform.position;
-            Vector3 knockbackDirection = target.bounds.center - origin;
-            knockbackDirection.y = 0f;
+            IDamageable damageable = GetDamageable(target);
+            if (damageable == null || !_hitTargets.Add(damageable))
+                return;
 
-            var damageData = new DamageData(damageAmount, hit.point, hit.normal, _owner, isCritical)
-            {
-                KnockbackForce = knockbackForce,
-                KnockbackDuration = knockbackDuration,
-                KnockbackDirection = knockbackDirection.normalized
-            };
-            damageable.ApplyDamage(damageData);
+            damage.HitPoint = hit.point;
+            damage.HitNormal = hit.normal;
+            damageable.ApplyDamage(damage);
+            OnHit?.Invoke(damage);
         }
 
         private IDamageable GetDamageable(Collider target)

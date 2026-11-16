@@ -22,11 +22,13 @@ namespace Member.KYM.Scripts.Player.FSM
         {
             _skillModule.StopSkillIfNotFinished();
 
-            Vector3 hitDir = _agent.ActionData.Attacker.transform.position - _player.transform.position;
-            hitDir.y = 0;
-            hitDir.Normalize();
-            
-            _controlMovement.RotateTo(hitDir);
+            if (_agent.ActionData?.Attacker != null)
+            {
+                Vector3 hitDir = _agent.ActionData.Attacker.transform.position - _player.transform.position;
+                hitDir.y = 0f;
+                _controlMovement.RotateTo(hitDir.normalized);
+            }
+
             _controlMovement.SetMovementDirection(Vector2.zero);
             _controlMovement.SetMovementVelocity(Vector3.zero);
             _controlMovement.CanManualMove = false;

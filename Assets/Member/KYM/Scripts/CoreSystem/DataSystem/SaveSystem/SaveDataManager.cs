@@ -7,6 +7,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 {
+    [DefaultExecutionOrder(-1000)]
     public class DataManager : MonoBehaviour
     {
         [Serializable]
@@ -24,19 +25,21 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
         [SerializeField] private string prefKey = "saveData";
         
         private List<SaveData> _unUsedData = new List<SaveData>();
-        [field:SerializeField] public GameEventChannelSO SystemChannel { get; private set; }
+        [field:SerializeField] public GameEventChannelSO DataChannel { get; private set; }
 
         private void Awake()
         {
-            SystemChannel.AddListener<SavePrefEvent>(HandleSavePrefEvent);
-            SystemChannel.AddListener<LoadPrefEvent>(HandleLoadPrefEvent);
+            DataChannel.AddListener<SavePrefEvent>(HandleSavePrefEvent);
+            DataChannel.AddListener<LoadPrefEvent>(HandleLoadPrefEvent);
         }
 
         private void OnDestroy()
         {
-            SystemChannel.RemoveListener<SavePrefEvent>(HandleSavePrefEvent);
-            SystemChannel.RemoveListener<LoadPrefEvent>(HandleLoadPrefEvent);
+            DataChannel.RemoveListener<SavePrefEvent>(HandleSavePrefEvent);
+            DataChannel.RemoveListener<LoadPrefEvent>(HandleLoadPrefEvent);
         }
+
+        private void Start() => HandleLoadPrefEvent(SaveEvents.LoadPref);
 
         #region 세이브 관련 로직
         private string GetSceneSaveData()
@@ -47,9 +50,11 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             List<SaveData> toSaveData = new List<SaveData>();
             foreach (ISaveable saveable in saveableObjects)
             {
+                if (saveable.SaveId == null) continue;
                 toSaveData.Add(new SaveData{Id = saveable.SaveId.Id, Data = saveable.GetSaveData()});
             }
-            toSaveData.AddRange(_unUsedData);
+            var sceneIds = new HashSet<int>(toSaveData.Select(data => data.Id));
+            toSaveData.AddRange(_unUsedData.Where(data => !sceneIds.Contains(data.Id)));
             DataCollection dataCollection = new DataCollection{Collection = toSaveData};
 
             return JsonUtility.ToJson(dataCollection);
@@ -59,6 +64,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
         {
             string saveData = GetSceneSaveData();
             PlayerPrefs.SetString(prefKey, saveData);
+            PlayerPrefs.Save();
             Debug.Log($"Save Data: {saveData}");
         }
         #endregion
@@ -82,7 +88,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             {
                 foreach (SaveData saveData in parsedData.Collection)
                 {
-                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId.Id == saveData.Id);
+                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId != null && s.SaveId.Id == saveData.Id);
                     if (saveable != null)
                     {
                         saveable.RestoreData(saveData.Data);

@@ -75,6 +75,16 @@ namespace Member.KYM.Scripts.Player
             ChangeState(PlayerState.DEATH, 0.1f);
         }
 
+        public void KillFromEnvironment()
+        {
+            if (IsDead) return;
+
+            if (ActionData != null)
+                ActionData.Attacker = null;
+
+            Health.Kill();
+        }
+
         private void Start()
         {
             ChangeState(initialState, transitionDuration: 0);

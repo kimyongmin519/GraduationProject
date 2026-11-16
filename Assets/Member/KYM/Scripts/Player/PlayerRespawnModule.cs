@@ -53,7 +53,7 @@ namespace Member.KYM.Scripts.Player
             if (LastCheckpointId is int checkpointId && LastCheckpointScenePath == playerScene.path)
             {
                 respawnPose = _checkpointPose;
-                var bonfires = FindObjectsByType<BonfireInteraction>(FindObjectsSortMode.None);
+                var bonfires = FindObjectsByType<BonfireInteraction>();
                 foreach (BonfireInteraction bonfire in bonfires)
                 {
                     if (bonfire.gameObject.scene != playerScene || bonfire.CheckpointId != checkpointId

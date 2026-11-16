@@ -44,8 +44,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
         #region 세이브 관련 로직
         private string GetSceneSaveData()
         {
-            IEnumerable<ISaveable> saveableObjects =
-                FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISaveable>();
+            IEnumerable<ISaveable> saveableObjects = FindObjectsByType<MonoBehaviour>().OfType<ISaveable>();
             
             List<SaveData> toSaveData = new List<SaveData>();
             foreach (ISaveable saveable in saveableObjects)
@@ -78,7 +77,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 
         private void RestoreData(string json)
         {
-            IEnumerable<ISaveable> saveables = FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None).OfType<ISaveable>();
+            IEnumerable<ISaveable> saveables = FindObjectsByType<MonoBehaviour>().OfType<ISaveable>();
             DataCollection parsedData = string.IsNullOrEmpty(json)
                 ? new DataCollection() : JsonUtility.FromJson<DataCollection>(json);
             

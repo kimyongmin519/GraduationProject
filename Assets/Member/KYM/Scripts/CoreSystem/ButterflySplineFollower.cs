@@ -5,6 +5,7 @@ using UnityEngine.Splines;
 namespace Member.KYM.Scripts.CoreSystem
 {
     [DisallowMultipleComponent]
+    [DefaultExecutionOrder(-10)]
     [RequireComponent(typeof(SplineAnimate))]
     public class ButterflySplineFollower : MonoBehaviour
     {
@@ -25,47 +26,167 @@ namespace Member.KYM.Scripts.CoreSystem
         [SerializeField] private SplineContainer[] routes;
         [SerializeField, Min(0.01f)] private float speed = 2f;
         [SerializeField] private RestStop[] restStops = Array.Empty<RestStop>();
-        [SerializeField] private Animator animator;
+        private Animator _animator;
 
         private SplineAnimate _movement;
+        private Vector3 _spawnPosition;
+        private Vector3 _previousPosition;
+        private SplineContainer _pendingRoute;
+        private float _routeEndTime;
         private RestStop _nextStop;
         private float _arrivalTime;
         private float _departureTime;
         private bool _resting;
         private bool _landing;
 
+        private void Awake()
+        {
+            _animator = GetComponent<Animator>();
+            _spawnPosition = transform.position;
+        }
+
         private void Start()
         {
             if (routes == null || routes.Length == 0) return;
 
-            SplineContainer route = routes[UnityEngine.Random.Range(0, routes.Length)];
-            if (route == null || route.Splines.Count == 0) return;
+            SplineContainer route = FindClosestRoute(out float startProgress, out Vector3 startPosition);
+            if (route == null) return;
 
-            if (animator == null) animator = GetComponentInChildren<Animator>();
+            if (_animator == null) _animator = GetComponentInChildren<Animator>();
             _movement = GetComponent<SplineAnimate>();
-            _movement.Container = route;
             _movement.AnimationMethod = SplineAnimate.Method.Speed;
             _movement.Easing = SplineAnimate.EasingMode.None;
             _movement.StartOffset = 0f;
+            _movement.Alignment = SplineAnimate.AlignmentMode.None;
+            StartRoute(route, startProgress, startPosition);
+            _previousPosition = transform.position;
+            PlayAnimation(Flight);
+        }
+
+        private void StartRoute(SplineContainer route, float startProgress, Vector3 startPosition)
+        {
+            _movement.Container = route;
             _movement.MaxSpeed = speed;
             _movement.Loop = route.Spline.Closed ? SplineAnimate.LoopMode.Loop : SplineAnimate.LoopMode.PingPong;
-            _movement.Restart(true);
-            PlayAnimation(Flight);
+            _movement.Restart(false);
+            _movement.ElapsedTime = startProgress * _movement.Duration;
+            transform.position = startPosition;
+            _routeEndTime = _movement.ElapsedTime + GetRoutePeriod();
+            _movement.Play();
             FindNextStop();
         }
 
+        private SplineContainer FindClosestRoute(out float startProgress, out Vector3 startPosition)
+        {
+            SplineContainer closestRoute = null;
+            float closestDistance = float.PositiveInfinity;
+            startProgress = 0f;
+            startPosition = _spawnPosition;
+
+            foreach (SplineContainer route in routes)
+            {
+                if (route == null || route.Splines.Count == 0) continue;
+
+                var path = new SplinePath<Spline>(route.Splines);
+                float length = path.GetLength();
+                if (length <= 0f) continue;
+
+                float distanceAlongPath = 0f;
+                int knotCount = path.Count;
+                for (int i = 0; i < knotCount; i++)
+                {
+                    Vector3 knotPosition = route.transform.TransformPoint(path[i].Position);
+                    float distance = (knotPosition - _spawnPosition).sqrMagnitude;
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestRoute = route;
+                        startProgress = Mathf.Clamp01(distanceAlongPath / length);
+                        startPosition = knotPosition;
+                    }
+
+                    if (i < knotCount - 1)
+                        distanceAlongPath += path.GetCurveLength(i);
+                }
+            }
+
+            return closestRoute;
+        }
+
         private void LateUpdate()
+        {
+            if (_movement == null) return;
+
+            if (_pendingRoute != null)
+            {
+                Vector3 startPosition = _pendingRoute.transform.TransformPoint(_pendingRoute.Spline[0].Position);
+                transform.position = Vector3.MoveTowards(transform.position, startPosition, speed * Time.deltaTime);
+                if (transform.position == startPosition)
+                {
+                    StartRoute(_pendingRoute, 0f, startPosition);
+                    _pendingRoute = null;
+                }
+            }
+            else
+            {
+                UpdateRestStop();
+                if (!_resting && _movement.ElapsedTime >= _routeEndTime)
+                    ChooseNextRoute();
+            }
+
+            Vector3 position = transform.position;
+            Vector3 direction = position - _previousPosition;
+            _previousPosition = position;
+
+            if (direction.sqrMagnitude > 0.00000001f)
+                transform.rotation = Quaternion.LookRotation(direction);
+        }
+
+        private void ChooseNextRoute()
+        {
+            int candidateCount = 0;
+            foreach (SplineContainer route in routes)
+            {
+                if (route == null || route.Splines.Count == 0
+                    || route.Spline.Count == 0 || new SplinePath<Spline>(route.Splines).GetLength() <= 0f)
+                    continue;
+
+                if (UnityEngine.Random.Range(0, ++candidateCount) == 0)
+                    _pendingRoute = route;
+            }
+
+            if (_pendingRoute == null)
+            {
+                _routeEndTime = float.PositiveInfinity;
+                return;
+            }
+
+            if (_pendingRoute == _movement.Container)
+            {
+                _pendingRoute = null;
+                _routeEndTime += GetRoutePeriod();
+                return;
+            }
+
+            _movement.Pause();
+            _movement.ElapsedTime = _routeEndTime;
+        }
+
+        private float GetRoutePeriod() =>
+            _movement.Duration * (_movement.Loop == SplineAnimate.LoopMode.PingPong ? 2f : 1f);
+
+        private void UpdateRestStop()
         {
             if (_nextStop == null) return;
 
             if (!_resting)
             {
-                if (_movement.ElapsedTime < _arrivalTime) return;
+                if (_movement.ElapsedTime < _arrivalTime || _arrivalTime > _routeEndTime) return;
 
                 _movement.Pause();
                 _movement.ElapsedTime = _arrivalTime;
                 _resting = true;
-                _landing = animator != null && animator.HasState(0, Land);
+                _landing = _animator != null && _animator.HasState(0, Land);
                 if (_landing)
                     PlayAnimation(Land);
                 else
@@ -75,7 +196,7 @@ namespace Member.KYM.Scripts.CoreSystem
 
             if (_landing)
             {
-                AnimatorStateInfo state = animator.GetCurrentAnimatorStateInfo(0);
+                AnimatorStateInfo state = _animator.GetCurrentAnimatorStateInfo(0);
                 if (state.fullPathHash != Land || state.normalizedTime < 1f) return;
                 BeginIdle();
             }
@@ -103,7 +224,7 @@ namespace Member.KYM.Scripts.CoreSystem
             if (duration <= 0f) return;
 
             bool pingPong = _movement.Loop == SplineAnimate.LoopMode.PingPong;
-            float period = pingPong ? duration * 2f : duration;
+            float period = GetRoutePeriod();
             float elapsed = _movement.ElapsedTime;
             float cycleStart = Mathf.Floor(elapsed / period) * period;
 
@@ -128,8 +249,8 @@ namespace Member.KYM.Scripts.CoreSystem
 
         private void PlayAnimation(int state)
         {
-            if (animator != null && animator.HasState(0, state))
-                animator.Play(state, 0, 0f);
+            if (_animator != null && _animator.HasState(0, state))
+                _animator.Play(state, 0, 0f);
         }
     }
 }

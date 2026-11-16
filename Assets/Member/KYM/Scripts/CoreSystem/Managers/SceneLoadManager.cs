@@ -32,7 +32,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
         private void HandleSceneLoadRequest(SceneLoadRequestEvent evt)
         {
-            LoadScene(evt.ScenePath, evt.OnSceneReady);
+            LoadScene(evt.ScenePath, evt.OnSceneReady, evt.CutCameraAfterLoad);
         }
 
         private void Awake()
@@ -53,7 +53,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 Instance = null;
         }
 
-        public bool LoadScene(string scenePath, Action<Scene> onSceneReady = null)
+        public bool LoadScene(string scenePath, Action<Scene> onSceneReady = null, bool cutCameraAfterLoad = false)
         {
             if (IsLoading)
                 return false;
@@ -66,11 +66,11 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
             IsLoading = true;
             dataChannel.RaiseEvent(SaveEvents.SavePref);
-            StartCoroutine(LoadSceneRoutine(scenePath, onSceneReady));
+            StartCoroutine(LoadSceneRoutine(scenePath, onSceneReady, cutCameraAfterLoad));
             return true;
         }
 
-        private IEnumerator LoadSceneRoutine(string scenePath, Action<Scene> onSceneReady)
+        private IEnumerator LoadSceneRoutine(string scenePath, Action<Scene> onSceneReady, bool cutCameraAfterLoad)
         {
             try
             {
@@ -85,8 +85,8 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 yield return null;
 
                 onSceneReady?.Invoke(SceneManager.GetActiveScene());
-                if (onSceneReady != null)
-                    yield return WaitForGameplayCamera();
+                if (onSceneReady != null || cutCameraAfterLoad)
+                    yield return WaitForGameplayCamera(cutCameraAfterLoad);
             }
             finally
             {
@@ -98,7 +98,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             }
         }
 
-        private IEnumerator WaitForGameplayCamera()
+        private IEnumerator WaitForGameplayCamera(bool cutCameraAfterLoad)
         {
             // 텔레포트 이후 물리 트리거와 카메라 갱신이 한 번씩 실행되기를 기다린다.
             Physics.SyncTransforms();
@@ -113,6 +113,14 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             Camera outputCamera = Camera.main;
             if (outputCamera == null || !outputCamera.TryGetComponent(out CinemachineBrain brain))
                 yield break;
+
+            if (cutCameraAfterLoad)
+            {
+                // 로딩 화면을 걷기 전에 전환 결과를 출력 카메라에 반영한다.
+                brain.ActiveBlend = null;
+                yield return new WaitForEndOfFrame();
+                yield break;
+            }
 
             float blendDeadline = Time.unscaledTime + Mathf.Max(3f, brain.DefaultBlend.Time + 1f);
             while (brain != null && brain.IsBlending && Time.unscaledTime < blendDeadline)

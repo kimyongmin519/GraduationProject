@@ -17,6 +17,9 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         [Header("컴뱃존 진입 시 끌 배리어")]
         [SerializeField] private GameObject[] deactivateOnEnter;
 
+        [Header("보스 클리어 시 끌 배리어")]
+        [SerializeField] private GameObject[] deactivateOnClear = System.Array.Empty<GameObject>();
+
         [Header("투명도 페이드")]
         [SerializeField, Min(0f)] private float fadeDuration = 0.5f;
 
@@ -31,12 +34,25 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _zone = GetComponent<BossZone>();
             CacheBarriers(activateOnEnter);
             CacheBarriers(deactivateOnEnter);
+            CacheBarriers(deactivateOnClear);
         }
+
+        private void Start()
+        {
+            if (!_zone.IsCleared) return;
+
+            foreach (GameObject barrier in deactivateOnClear)
+            {
+                if (barrier != null)
+                    barrier.SetActive(false);
+            }
+        }
+
         private void CacheBarriers(GameObject[] barriers)
         {
             foreach (GameObject barrier in barriers)
             {
-                if (!_barriers.ContainsKey(barrier))
+                if (barrier != null && !_barriers.ContainsKey(barrier))
                     _barriers.Add(barrier, new BarrierState(barrier));
             }
         }
@@ -60,10 +76,14 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _hasEntered = true;
 
             foreach (GameObject barrier in activateOnEnter)
-                _barriers[barrier].Fade(true, fadeDuration);
+            {
+                if (barrier != null) _barriers[barrier].Fade(true, fadeDuration);
+            }
 
             foreach (GameObject barrier in deactivateOnEnter)
-                _barriers[barrier].Fade(false, fadeDuration);
+            {
+                if (barrier != null) _barriers[barrier].Fade(false, fadeDuration);
+            }
             
             OnStartCombat?.Invoke();
         }
@@ -71,8 +91,11 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         // 외부에서 호출
         public void EndCombat()
         {
-            foreach (BarrierState barrier in _barriers.Values)
-                barrier.Fade(barrier.InitialActive, fadeDuration);
+            foreach (var pair in _barriers)
+            {
+                bool hideOnClear = System.Array.IndexOf(deactivateOnClear, pair.Key) >= 0;
+                pair.Value.Fade(pair.Value.InitialActive && !hideOnClear, fadeDuration);
+            }
         }
 
         private void OnDestroy()

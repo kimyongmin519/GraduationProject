@@ -15,11 +15,13 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     {
         public string ScenePath { get; }
         public Action<Scene> OnSceneReady { get; }
+        public bool CutCameraAfterLoad { get; }
 
-        public SceneLoadRequestEvent(string scenePath, Action<Scene> onSceneReady = null)
+        public SceneLoadRequestEvent(string scenePath, Action<Scene> onSceneReady = null, bool cutCameraAfterLoad = false)
         {
             ScenePath = scenePath;
             OnSceneReady = onSceneReady;
+            CutCameraAfterLoad = cutCameraAfterLoad;
         }
     }
 

@@ -35,12 +35,13 @@ namespace Member.KYM.Scripts.Player
             yield return new WaitForSecondsRealtime(gameOverDuration);
 
             string scenePath = PlayerRespawnModule.LastCheckpointScenePath ?? gameObject.scene.path;
-            uiChannel.RaiseEvent(new SceneLoadRequestEvent(scenePath, MovePlayerToRespawnPoint));
+            uiChannel.RaiseEvent(new SceneLoadRequestEvent(
+                scenePath, MovePlayerToRespawnPoint, cutCameraAfterLoad: true));
         }
 
         private static void MovePlayerToRespawnPoint(Scene scene)
         {
-            var respawnModules = FindObjectsByType<PlayerRespawnModule>(FindObjectsSortMode.None);
+            var respawnModules = FindObjectsByType<PlayerRespawnModule>();
             foreach (PlayerRespawnModule module in respawnModules)
             {
                 if (module.gameObject.scene != scene) continue;

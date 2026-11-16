@@ -61,7 +61,8 @@ namespace Member.KDH._03.Scripts.Interaction
 
             isOpen = true;
             OpenDoor();
-            GetComponentInChildren<InteractTrigger>().gameObject.SetActive(false);
+            GetComponent<SphereCollider>().enabled = false;
+            GetComponent<InteractTrigger>().enabled = false;
         }
 
         public string GetInteractText()

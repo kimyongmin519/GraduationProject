@@ -1,15 +1,10 @@
 using Member.KDH._03.Scripts.Interaction;
-using Member.KYM.Scripts.CoreSystem.AnimationSystem;
-using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.NpcTalk
 {
-    public class TalkNpc : MonoBehaviour, IAnimatedInteractable
+    public class TalkNpc : MonoBehaviour, IInteractable
     {
-        [field: SerializeField] public Transform InteractionPoint { get; private set; }
-        [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
-
         public TalkSO talk;
         public GameObject talkCamera;
 
@@ -18,23 +13,12 @@ namespace Member.KDH._03.Scripts.NpcTalk
             talkCamera.SetActive(false);
         }
 
-        public bool CanInteract()
-        {
-            return InteractionPoint != null && InteractAnimParam != null
-                && !TalkManager.IsTalking;
-        }
-
         public void Interact()
         {
-            if (!CanInteract())
+            if (TalkManager.IsTalking)
                 return;
 
             TalkManager.Instance.StartTalk(this);
-        }
-        
-        public Pose GetInteractionPose(Vector3 playerPos)
-        {
-            return new Pose(InteractionPoint.position, InteractionPoint.rotation);
         }
 
         public string GetInteractText()

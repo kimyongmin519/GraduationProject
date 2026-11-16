@@ -55,7 +55,7 @@ namespace Member.KYM.Scripts.Agents
             
             if(IsDead) return;
             if (!CanReceiveDamage) return;
-            if (HasStatus(AgentStatus.Invincible) || Health.IsInvincible) return;
+            if (HasStatus(AgentStatus.Invincible) || HasStatus(AgentStatus.Climbing) || Health.IsInvincible) return;
 
             if (ActionData != null)
             {

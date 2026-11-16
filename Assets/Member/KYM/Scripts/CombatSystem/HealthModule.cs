@@ -44,6 +44,8 @@ namespace Member.KYM.Scripts.CombatSystem
             Stat.ChangeCurrentValue(-damageAmount);
         }
 
+        public void Kill() => Stat.ChangeCurrentValue(-CurrentHealth);
+
         private void HandleHealthChanged(ActorSubStatSO stat, float currentValue, float prevValue)
         {
             PublishHealth();

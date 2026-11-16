@@ -42,6 +42,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         {
             _playerTarget = player.transform;
             UpdateFollowTarget();
+            combatCam.PreviousStateIsValid = false;
             combatCam.enabled = true;
         }
         private void HandleExitCamera()

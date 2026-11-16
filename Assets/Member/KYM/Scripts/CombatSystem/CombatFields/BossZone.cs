@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
@@ -8,7 +11,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
     [RequireComponent(typeof(BoxCollider), typeof(Rigidbody))]
     [DisallowMultipleComponent]
-    public class BossZone : MonoBehaviour
+    public class BossZone : MonoBehaviour, ISaveable
     {
         private PlayerCombatModule _playerCombat; //감지된 플레이어의 전투 태세를 바꾸기 위함
         private Collider _playerCollider;
@@ -22,7 +25,17 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private readonly HashSet<AbstractEnemy> _enemies = new();
         public bool IsCleared { get; private set; }
+        [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        [SerializeField] private GameEventChannelSO dataChannel;
         public event Action OnCombatCleared;
+
+        public string GetSaveData() => IsCleared.ToString();
+
+        public void RestoreData(string data)
+        {
+            if (bool.TryParse(data, out bool cleared))
+                IsCleared = cleared;
+        }
 
         private void Awake()
         {
@@ -43,7 +56,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void Start()
         {
-            CollectEnemy();
+            if (!IsCleared)
+                CollectEnemy();
         }
 
         private void CollectEnemy()
@@ -96,6 +110,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             IsCleared = true;
             // 전투 상태와 무기 교체 잠금만 해제.
             _playerCombat?.ExitZone(this);
+            if (SaveId != null)
+                dataChannel?.RaiseEvent(SaveEvents.SavePref);
             OnCombatCleared?.Invoke();
         }
 

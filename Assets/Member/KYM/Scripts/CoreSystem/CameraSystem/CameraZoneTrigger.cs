@@ -69,7 +69,10 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
             if (_activeZone == this)
             {
                 if (targetCamera.Follow != _occupant.transform)
+                {
                     targetCamera.Follow = _occupant.transform;
+                    targetCamera.PreviousStateIsValid = false;
+                }
                 return;
             }
 
@@ -79,6 +82,8 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
             _previousEnabled = targetCamera.enabled;
             
             targetCamera.Follow = _occupant.transform;
+            // 전환 첫 갱신에서 현재 추적 위치로 바로 맞춘다.
+            targetCamera.PreviousStateIsValid = false;
             
             targetCamera.Priority = activePriority;
             targetCamera.enabled = true;

@@ -22,13 +22,22 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.SaveObjs
 
         private void Start()
         {
+            RefreshObj();
+        }
+
+        public void SetIsOn(bool value)
+        {
+            _isOn = value;
+            RefreshObj();
+        }
+
+        private void RefreshObj()
+        {
             if (_isOn)
             {
                 _animator.Play(isOnParam.ParamHash);
             }
         }
-
-        public bool SetIsOn(bool value) => _isOn = value;
         
         public string GetSaveData()
         {

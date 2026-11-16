@@ -41,6 +41,7 @@ namespace Member.KYM.Scripts.Agents
         {
             CurrentLadder = ladder;
             EnterFromTop = enterFromTop;
+            _owner.AddStatus(AgentStatus.Climbing);
         }
 
         public void IgnoreClimberCollisions()
@@ -99,7 +100,7 @@ namespace Member.KYM.Scripts.Agents
                 Physics.IgnoreCollision(first, second, false);
         }
 
-        protected virtual void OnDisable() => RestoreClimberCollisions();
+        protected virtual void OnDisable() => ClearLadder();
 
         public void PlayClimbAnimation(bool climbUp, float transitionTime = 0.2f)
         {
@@ -128,6 +129,9 @@ namespace Member.KYM.Scripts.Agents
         public void ClearLadder()
         {
             RestoreClimberCollisions();
+            if (_owner != null)
+                _owner.RemoveStatus(AgentStatus.Climbing);
+
             _climbMotion = 0f;
             CurrentLadder = null;
         }

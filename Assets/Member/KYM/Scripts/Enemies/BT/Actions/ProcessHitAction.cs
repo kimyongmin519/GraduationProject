@@ -14,25 +14,21 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
         [SerializeReference] public BlackboardVariable<AbstractEnemy> Enemy;
         [SerializeReference] public BlackboardVariable<GameObject> TargetGameObject;
 
-        private ActionDataModule _actionData;
         protected override Status OnStart()
         {
-            if(Enemy.Value == null || Enemy.Value.ActionData == null)
+            AbstractEnemy enemy = Enemy.Value;
+            if (enemy == null || enemy.ActionData == null || enemy.ActionData.Attacker == null)
                 return Status.Failure;
 
-            _actionData = Enemy.Value.ActionData;
-            TargetGameObject.Value = _actionData.Attacker.gameObject;
+            Transform attacker = enemy.ActionData.Attacker.transform;
+            TargetGameObject.Value = attacker.gameObject;
 
-            RotateToTarget();
+            Vector3 direction = attacker.position - enemy.transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+                enemy.transform.rotation = Quaternion.LookRotation(direction);
 
             return Status.Success;
-        }
-
-        private void RotateToTarget()
-        {
-            Vector3 direction = _actionData.HitNormal;
-            direction.y = 0;
-            Enemy.Value.transform.rotation = Quaternion.LookRotation(direction.normalized);
         }
     }
 }

@@ -58,6 +58,12 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 _player = player;
         }
 
+        private void Start()
+        {
+            if (bossZone.IsCleared)
+                bossActor.SetActive(false);
+        }
+
         protected override void Update()
         {
             base.Update();
@@ -109,6 +115,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             MarkPlaybackCompleted();
             SpawnBossAndComplete();
+            RequestReturnFade();
             OnTimelineComplete?.Invoke();
         }
 

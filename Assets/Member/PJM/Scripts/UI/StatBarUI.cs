@@ -13,7 +13,8 @@ namespace Member.PJM.Scripts.UI
         [SerializeField] private ActorStatModule statModule;
         [SerializeField] private Image fill;
         [SerializeField] private Image lag;
-        
+
+        [SerializeField] private float defaultWidth = 100f;
         [SerializeField] private float changeDuration = 1f;
         [SerializeField] private float minDuration = 0.1f;
 
@@ -26,7 +27,7 @@ namespace Member.PJM.Scripts.UI
             ? Mathf.Clamp01(_stat.CurrentValue / _stat.MaxValue)
             : 0f;
 
-        private float TargetWidth => 100 + _stat.MaxValue / 2;
+        private float TargetWidth => defaultWidth + _stat.MaxValue / 2;
 
         private void Awake()
         {

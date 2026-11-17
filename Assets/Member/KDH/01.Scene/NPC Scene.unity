@@ -362,6 +362,63 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: e3b7e2ca51d807843aaf36617d82495e, type: 3}
+--- !u!1001 &57028360
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 1462519767629392553, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_Name
+      value: LockedDoor
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -5
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.55
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3200548859262705436, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 52e796a496514a948b35a72b8fe6c4e5, type: 3}
 --- !u!4 &85735975 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6526784209571576603, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
@@ -681,6 +738,7 @@ GameObject:
   - component: {fileID: 281970300}
   - component: {fileID: 281970299}
   - component: {fileID: 281970298}
+  - component: {fileID: 281970302}
   m_Layer: 0
   m_Name: OpenDoor
   m_TagString: Untagged
@@ -781,6 +839,23 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &281970302
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 281970297}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 729bbef54b44bf3459030256d3691d95, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Interaction.Door
+  height: 4.6
+  time: 2.5
+  ease: 3
+  shakePower: 0.03
+  shakeCount: 25
 --- !u!1001 &349510333
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2700,14 +2775,13 @@ PrefabInstance:
     - target: {fileID: 2986422294757496213, guid: 72a7da2fd200bff4f9bef100547bfc4d, type: 3}
       propertyPath: door
       value: 
-      objectReference: {fileID: 281970301}
+      objectReference: {fileID: 281970302}
     - target: {fileID: 3418611335357816290, guid: 72a7da2fd200bff4f9bef100547bfc4d, type: 3}
       propertyPath: m_Name
       value: DoorBtn
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects:
-    - {fileID: 8740755519317796559, guid: 72a7da2fd200bff4f9bef100547bfc4d, type: 3}
+    m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 72a7da2fd200bff4f9bef100547bfc4d, type: 3}
@@ -2973,3 +3047,4 @@ SceneRoots:
   - {fileID: 8106032713648081280}
   - {fileID: 41521910}
   - {fileID: 1797020764}
+  - {fileID: 57028360}

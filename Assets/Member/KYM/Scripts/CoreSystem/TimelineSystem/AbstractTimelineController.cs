@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 using System.Collections.Generic;
 using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -9,7 +10,7 @@ using UnityEngine.Timeline;
 
 namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 {
-    public abstract class AbstractTimelineController : MonoBehaviour
+    public abstract class AbstractTimelineController : MonoBehaviour, ISaveable
     {
         private static readonly HashSet<TimelineAsset> CompletedTimelines = new();
 
@@ -20,6 +21,10 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField, Min(0f)] private float fadeBeforePlayDuration = 0.5f;
+        
+        [field:Header("세이브 관련")]
+        [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        [SerializeField] private GameEventChannelSO dataChannel;
         private FadeInEvent _pendingFade;
 
 
@@ -28,14 +33,22 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         protected abstract bool OwnsPlayback { get; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetCompletedTimelines() => CompletedTimelines.Clear();
+        internal static void ResetCompletedTimelines() => CompletedTimelines.Clear();
+
+        public string GetSaveData() => ShouldSkipPlayback().ToString();
+
+        public void RestoreData(string data)
+        {
+            if (playOnce && introTimeline != null && bool.TryParse(data, out bool completed) && completed)
+                CompletedTimelines.Add(introTimeline);
+        }
 
         protected bool ShouldSkipPlayback() => playOnce && CompletedTimelines.Contains(introTimeline);
 
         protected void MarkPlaybackCompleted()
         {
-            if (playOnce)
-                CompletedTimelines.Add(introTimeline);
+            if (playOnce && CompletedTimelines.Add(introTimeline) && SaveId != null)
+                dataChannel?.RaiseEvent(SaveEvents.SavePref);
         }
 
         protected void PlayAfterFade(Action onScreenCovered)

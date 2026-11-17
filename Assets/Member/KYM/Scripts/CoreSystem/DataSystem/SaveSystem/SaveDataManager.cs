@@ -3,7 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Managers;
+using Member.KYM.Scripts.CoreSystem.TimelineSystem;
+using Member.KYM.Scripts.Player;
+using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 {
@@ -102,10 +107,21 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 
         #endregion
 
-        [ContextMenu("Clear Pref Data")]
+        [ContextMenu("진행 데이터 전체 초기화")]
         public void ClearPrefData()
         {
+            if (Application.isPlaying && SceneLoadManager.Instance?.IsLoading == true) return;
+
             PlayerPrefs.DeleteKey(prefKey);
+            PlayerPrefs.Save();
+            _unUsedData.Clear();
+            PlayerRespawnModule.ResetCheckpoint();
+            BonfireInteraction.ResetLitCheckpoints();
+            AbstractTimelineController.ResetCompletedTimelines();
+
+            // 씬 전환 매니저의 자동 저장을 건너뛰고 초기 상태로 돌아간다.
+            if (Application.isPlaying)
+                SceneManager.LoadScene(gameObject.scene.path);
         }
     }
 }

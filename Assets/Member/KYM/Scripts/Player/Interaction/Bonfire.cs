@@ -1,5 +1,4 @@
 using System.Threading.Tasks;
-using System.Collections.Generic;
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
@@ -9,10 +8,8 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Interaction
 {
-    public class BonfireInteraction : MonoBehaviour, IAnimatedInteractable
+    public class Bonfire : MonoBehaviour, IAnimatedInteractable
     {
-        private static readonly HashSet<int> LitCheckpointIds = new();
-
         [SerializeField, Min(0)] private int checkpointId;
 
         public int CheckpointId => checkpointId;
@@ -35,28 +32,9 @@ namespace Member.KYM.Scripts.Player.Interaction
         [field: SerializeField] private float interactPosRadius;
         
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        internal static void ResetLitCheckpoints()
+        internal void RestoreLitState()
         {
-            LitCheckpointIds.Clear();
-        }
-
-        internal static int[] GetLitCheckpointIds()
-        {
-            var ids = new int[LitCheckpointIds.Count];
-            LitCheckpointIds.CopyTo(ids);
-            return ids;
-        }
-
-        internal static void RestoreLitCheckpoints(int[] ids)
-        {
-            LitCheckpointIds.Clear();
-            if (ids != null) LitCheckpointIds.UnionWith(ids);
-        }
-
-        private void Start()
-        {
-            if (fireEffect != null && LitCheckpointIds.Contains(checkpointId))
+            if (fireEffect != null)
                 fireEffect.SetActive(true);
         }
 
@@ -74,7 +52,6 @@ namespace Member.KYM.Scripts.Player.Interaction
             if (!CanInteract() || fireEffect.activeSelf) return false;
 
             fireEffect.SetActive(true);
-            LitCheckpointIds.Add(checkpointId);
             if (createChannel != null && ignitionEffect != null)
             {
                 createChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
@@ -108,7 +85,7 @@ namespace Member.KYM.Scripts.Player.Interaction
 
         public string GetInteractText()
         {
-            return fireEffect != null && fireEffect.activeSelf ? "화톳불에서 쉬기" : "모닥불 피우기";
+            return fireEffect != null && fireEffect.activeSelf ? "모닥불에서 쉬기" : "모닥불 피우기";
         }
 
         public Transform GetTransform() => transform;

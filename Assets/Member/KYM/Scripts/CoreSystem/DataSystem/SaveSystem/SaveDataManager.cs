@@ -4,9 +4,6 @@ using System.Linq;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Managers;
-using Member.KYM.Scripts.CoreSystem.TimelineSystem;
-using Member.KYM.Scripts.Player;
-using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -46,10 +43,18 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 
         private void Start() => HandleLoadPrefEvent(SaveEvents.LoadPref);
 
+        private void OnApplicationQuit()
+        {
+            // 전환 중에는 이전 씬의 저장이 이미 끝났다.
+            if (SceneLoadManager.Instance?.IsLoading != true)
+                SaveGame();
+        }
+
         #region 세이브 관련 로직
         private string GetSceneSaveData()
         {
-            IEnumerable<ISaveable> saveableObjects = FindObjectsByType<MonoBehaviour>().OfType<ISaveable>();
+            IEnumerable<ISaveable> saveableObjects =
+                FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).OfType<ISaveable>();
             
             List<SaveData> toSaveData = new List<SaveData>();
             foreach (ISaveable saveable in saveableObjects)
@@ -64,7 +69,9 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             return JsonUtility.ToJson(dataCollection);
         }
 
-        private void HandleSavePrefEvent(SavePrefEvent evt)
+        private void HandleSavePrefEvent(SavePrefEvent evt) => SaveGame();
+
+        private void SaveGame()
         {
             string saveData = GetSceneSaveData();
             PlayerPrefs.SetString(prefKey, saveData);
@@ -82,7 +89,8 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 
         private void RestoreData(string json)
         {
-            IEnumerable<ISaveable> saveables = FindObjectsByType<MonoBehaviour>().OfType<ISaveable>();
+            IEnumerable<ISaveable> saveables =
+                FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include).OfType<ISaveable>();
             DataCollection parsedData = string.IsNullOrEmpty(json)
                 ? new DataCollection() : JsonUtility.FromJson<DataCollection>(json);
             
@@ -115,9 +123,6 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             PlayerPrefs.DeleteKey(prefKey);
             PlayerPrefs.Save();
             _unUsedData.Clear();
-            PlayerRespawnModule.ResetCheckpoint();
-            BonfireInteraction.ResetLitCheckpoints();
-            AbstractTimelineController.ResetCompletedTimelines();
 
             // 씬 전환 매니저의 자동 저장을 건너뛰고 초기 상태로 돌아간다.
             if (Application.isPlaying)

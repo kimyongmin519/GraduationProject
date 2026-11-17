@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.Player
             IndicatorEvents.YouDied();
             yield return new WaitForSecondsRealtime(gameOverDuration);
 
-            string scenePath = PlayerRespawnModule.LastCheckpointScenePath ?? gameObject.scene.path;
+            string scenePath = respawnModule.LastCheckpointScenePath ?? respawnModule.gameObject.scene.path;
             uiChannel.RaiseEvent(new SceneLoadRequestEvent(
                 scenePath, MovePlayerToRespawnPoint, cutCameraAfterLoad: true));
         }

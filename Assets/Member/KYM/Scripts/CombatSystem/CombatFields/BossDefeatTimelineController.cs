@@ -23,7 +23,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             bossZone.OnPlayerEnter += TrackPlayer;
             bossZone.OnPlayerExit += HandlePlayerExit;
-            bossZone.OnCombatCleared += RequestPlayback;
+            bossZone.OnCombatCleared += HandleCombatCleared;
             timeline.OnCompleted += HandleCompleted;
             timeline.OnCancelled += HandleCancelled;
         }
@@ -34,7 +34,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             bossZone.OnPlayerEnter -= TrackPlayer;
             bossZone.OnPlayerExit -= HandlePlayerExit;
-            bossZone.OnCombatCleared -= RequestPlayback;
+            bossZone.OnCombatCleared -= HandleCombatCleared;
             CancelPlayback();
             timeline.OnCompleted -= HandleCompleted;
             timeline.OnCancelled -= HandleCancelled;
@@ -51,9 +51,10 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _player = null;
         }
 
-        private void RequestPlayback()
+        private void HandleCombatCleared()
         {
             _pending = _player != null && introTimeline != null && !ShouldSkipPlayback();
+            MarkPlaybackCompleted();
         }
 
         protected override void Update()
@@ -94,7 +95,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         {
             if (!OwnsPlayback) return;
 
-            MarkPlaybackCompleted();
             ReleaseControl();
             RequestReturnFade();
             OnTimelineComplete?.Invoke();

@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
-using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
-using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
@@ -26,7 +24,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private readonly HashSet<AbstractEnemy> _enemies = new();
         public bool IsCleared { get; private set; }
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
-        [SerializeField] private GameEventChannelSO dataChannel;
         public event Action OnCombatCleared;
 
         public string GetSaveData() => IsCleared.ToString();
@@ -110,8 +107,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             IsCleared = true;
             // 전투 상태와 무기 교체 잠금만 해제.
             _playerCombat?.ExitZone(this);
-            if (SaveId != null)
-                dataChannel?.RaiseEvent(SaveEvents.SavePref);
             OnCombatCleared?.Invoke();
         }
 

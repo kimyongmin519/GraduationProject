@@ -1,5 +1,3 @@
-using LitMotion;
-using LitMotion.Extensions;
 using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Item.DataSO;
 using UnityEngine;
@@ -8,49 +6,26 @@ namespace Member.KDH._03.Scripts.Interaction
 {
     public class LockedDoor : MonoBehaviour, IInteractable
     {
-        public Transform door;
-        public KeyItemDataSO key;
-        public bool useKey = true;
-
-        public float height = 3f;
-        public float time = 1f;
-
-        [Header("LMotion")]
-        public float shakePower = 0.05f;
-        public int shakeCount = 25;
-
-        public Ease ease;
-
-        private bool isOpen;
+        public Door door;
+        public KeyItemDataSO needKey;
 
         public void Interact()
         {
-            if (isOpen)
+            if (door.IsOpen || !HasKey())
                 return;
 
-            if (!InventoryManager.Instance.HasItem(key))
-                return;
-
-            if (useKey)
-                InventoryManager.Instance.RemoveItem(key);
-
-            isOpen = true;
-            OpenDoor();
-
-            InteractTrigger trigger = GetComponentInChildren<InteractTrigger>();
-            if (trigger != null)
-            {
-                trigger.GetComponent<Collider>().enabled = false;
-                trigger.enabled = false;
-            }
+            InventoryManager.Instance.RemoveItem(needKey);
+            door.Open();
+            GetComponent<SphereCollider>().enabled = false;
+            GetComponent<InteractTrigger>().enabled = false;
         }
 
         public string GetInteractText()
         {
-            if (InventoryManager.Instance.HasItem(key))
-                return key.itemName + "문 열기";
+            if (!HasKey())
+                return "열쇠 필요";
 
-            return "잠겨 있는";
+            return "문 열기";
         }
 
         public Transform GetTransform()
@@ -58,18 +33,9 @@ namespace Member.KDH._03.Scripts.Interaction
             return transform;
         }
 
-        private void OpenDoor()
+        private bool HasKey()
         {
-            Vector3 start = door.position;
-
-            LMotion.Create(start.y, start.y + height, time)
-                .WithEase(ease)
-                .BindToPositionY(door);
-
-            LMotion.Shake.Create(start.x, shakePower, time)
-                .WithFrequency(shakeCount)
-                .WithDampingRatio(0f)
-                .BindToPositionX(door);
+            return needKey != null && InventoryManager.Instance.HasItem(needKey);
         }
     }
 }

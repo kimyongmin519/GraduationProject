@@ -36,12 +36,25 @@ namespace Member.KYM.Scripts.Player.Interaction
         
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetLitCheckpoints()
+        internal static void ResetLitCheckpoints()
         {
             LitCheckpointIds.Clear();
         }
 
-        private void Awake()
+        internal static int[] GetLitCheckpointIds()
+        {
+            var ids = new int[LitCheckpointIds.Count];
+            LitCheckpointIds.CopyTo(ids);
+            return ids;
+        }
+
+        internal static void RestoreLitCheckpoints(int[] ids)
+        {
+            LitCheckpointIds.Clear();
+            if (ids != null) LitCheckpointIds.UnionWith(ids);
+        }
+
+        private void Start()
         {
             if (fireEffect != null && LitCheckpointIds.Contains(checkpointId))
                 fireEffect.SetActive(true);

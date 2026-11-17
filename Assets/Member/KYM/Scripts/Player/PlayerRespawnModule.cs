@@ -2,15 +2,30 @@
 using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 using System;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 
 namespace Member.KYM.Scripts.Player
 {
-    public class PlayerRespawnModule : MonoBehaviour, IModule
+    public class PlayerRespawnModule : MonoBehaviour, IModule, ISaveable
     {
         [field:SerializeField] public Pose LastRespawnPose { get;private set; }
         public static int? LastCheckpointId { get; private set; }
         public static string LastCheckpointScenePath { get; private set; }
         private static Pose _checkpointPose;
+        [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        [SerializeField] private GameEventChannelSO dataChannel;
+
+        [Serializable]
+        private struct CheckpointData
+        {
+            public int Id;
+            public string ScenePath;
+            public Vector3 Position;
+            public Quaternion Rotation;
+            public int[] LitIds;
+        }
 
         public event Action OnDeathAnimationEnded;
 
@@ -18,10 +33,11 @@ namespace Member.KYM.Scripts.Player
         private Pose _initialSpawnPose;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetCheckpoint()
+        internal static void ResetCheckpoint()
         {
             LastCheckpointId = null;
             LastCheckpointScenePath = null;
+            _checkpointPose = default;
         }
 
         public void Initialize(ModuleOwner owner)
@@ -38,6 +54,28 @@ namespace Member.KYM.Scripts.Player
             LastCheckpointScenePath = spawnPoint.gameObject.scene.path;
             _checkpointPose = new Pose(spawnPoint.position, spawnPoint.rotation);
             LastRespawnPose = _checkpointPose;
+            dataChannel?.RaiseEvent(SaveEvents.SavePref);
+        }
+
+        public string GetSaveData() => JsonUtility.ToJson(new CheckpointData
+        {
+            Id = LastCheckpointId.GetValueOrDefault(),
+            ScenePath = LastCheckpointScenePath,
+            Position = _checkpointPose.position,
+            Rotation = _checkpointPose.rotation,
+            LitIds = BonfireInteraction.GetLitCheckpointIds()
+        });
+
+        public void RestoreData(string data)
+        {
+            var checkpoint = JsonUtility.FromJson<CheckpointData>(data);
+            ResetCheckpoint();
+            BonfireInteraction.RestoreLitCheckpoints(checkpoint.LitIds);
+            if (string.IsNullOrEmpty(checkpoint.ScenePath)) return;
+
+            LastCheckpointId = checkpoint.Id;
+            LastCheckpointScenePath = checkpoint.ScenePath;
+            _checkpointPose = new Pose(checkpoint.Position, checkpoint.Rotation);
         }
 
         public void NotifyDeathAnimationEnded()

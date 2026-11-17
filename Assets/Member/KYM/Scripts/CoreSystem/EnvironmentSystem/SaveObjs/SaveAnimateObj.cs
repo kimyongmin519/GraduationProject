@@ -48,6 +48,7 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.SaveObjs
         {
             if (bool.TryParse(data, out bool isOn))
                 _isOn = isOn;
+            RefreshObj();
         }
     }
 }

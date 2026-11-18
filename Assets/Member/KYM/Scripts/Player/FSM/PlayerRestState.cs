@@ -14,7 +14,7 @@ namespace Member.KYM.Scripts.Player.FSM
         private readonly AgentTrigger _trigger;
         private readonly PlayerWeaponSocketModule _weaponSockets;
 
-        private BonfireInteraction _bonfire;
+        private Bonfire _bonfire;
         private RestPhase _phase;
         private bool _previousManualMove;
         private bool _wasWeaponOnBack;
@@ -31,7 +31,7 @@ namespace Member.KYM.Scripts.Player.FSM
 
         public override void Enter(float transitionDuration, int layerIndex = 0)
         {
-            _bonfire = (BonfireInteraction)_interaction.Target;
+            _bonfire = (Bonfire)_interaction.Target;
             _interaction.SaveCheckpoint(_bonfire);
             _phase = RestPhase.SittingDown;
             _previousManualMove = _controlMovement.CanManualMove;

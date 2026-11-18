@@ -2,20 +2,19 @@
 using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 using System;
-using GGMLib.EventSystem;
+using System.Collections.Generic;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
-using Member.KYM.Scripts.CoreSystem.Events;
 
 namespace Member.KYM.Scripts.Player
 {
     public class PlayerRespawnModule : MonoBehaviour, IModule, ISaveable
     {
         [field:SerializeField] public Pose LastRespawnPose { get;private set; }
-        public static int? LastCheckpointId { get; private set; }
-        public static string LastCheckpointScenePath { get; private set; }
-        private static Pose _checkpointPose;
+        public int? LastCheckpointId { get; private set; }
+        public string LastCheckpointScenePath { get; private set; }
+        private Pose _checkpointPose;
+        private readonly HashSet<int> _litCheckpointIds = new();
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
-        [SerializeField] private GameEventChannelSO dataChannel;
 
         [Serializable]
         private struct CheckpointData
@@ -30,19 +29,13 @@ namespace Member.KYM.Scripts.Player
         public event Action OnDeathAnimationEnded;
 
         private ModuleOwner _owner;
+        private PlayerMover _mover;
         private Pose _initialSpawnPose;
-
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        internal static void ResetCheckpoint()
-        {
-            LastCheckpointId = null;
-            LastCheckpointScenePath = null;
-            _checkpointPose = default;
-        }
 
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
+            _mover = owner.GetModule<PlayerMover>();
             Transform playerRoot = owner.transform;
             _initialSpawnPose = new Pose(playerRoot.position, playerRoot.rotation);
             LastRespawnPose = _initialSpawnPose;
@@ -54,28 +47,45 @@ namespace Member.KYM.Scripts.Player
             LastCheckpointScenePath = spawnPoint.gameObject.scene.path;
             _checkpointPose = new Pose(spawnPoint.position, spawnPoint.rotation);
             LastRespawnPose = _checkpointPose;
-            dataChannel?.RaiseEvent(SaveEvents.SavePref);
         }
 
-        public string GetSaveData() => JsonUtility.ToJson(new CheckpointData
+        public string GetSaveData()
         {
-            Id = LastCheckpointId.GetValueOrDefault(),
-            ScenePath = LastCheckpointScenePath,
-            Position = _checkpointPose.position,
-            Rotation = _checkpointPose.rotation,
-            LitIds = BonfireInteraction.GetLitCheckpointIds()
-        });
+            foreach (Bonfire bonfire in FindObjectsByType<Bonfire>(FindObjectsInactive.Include))
+            {
+                if (bonfire.IsLit)
+                    _litCheckpointIds.Add(bonfire.CheckpointId);
+            }
+
+            var litIds = new int[_litCheckpointIds.Count];
+            _litCheckpointIds.CopyTo(litIds);
+            return JsonUtility.ToJson(new CheckpointData
+            {
+                Id = LastCheckpointId.GetValueOrDefault(),
+                ScenePath = LastCheckpointScenePath,
+                Position = _checkpointPose.position,
+                Rotation = _checkpointPose.rotation,
+                LitIds = litIds
+            });
+        }
 
         public void RestoreData(string data)
         {
             var checkpoint = JsonUtility.FromJson<CheckpointData>(data);
-            ResetCheckpoint();
-            BonfireInteraction.RestoreLitCheckpoints(checkpoint.LitIds);
-            if (string.IsNullOrEmpty(checkpoint.ScenePath)) return;
+            _litCheckpointIds.Clear();
+            if (checkpoint.LitIds != null)
+                _litCheckpointIds.UnionWith(checkpoint.LitIds);
 
-            LastCheckpointId = checkpoint.Id;
-            LastCheckpointScenePath = checkpoint.ScenePath;
-            _checkpointPose = new Pose(checkpoint.Position, checkpoint.Rotation);
+            foreach (Bonfire bonfire in FindObjectsByType<Bonfire>(FindObjectsInactive.Include))
+            {
+                if (_litCheckpointIds.Contains(bonfire.CheckpointId))
+                    bonfire.RestoreLitState();
+            }
+            bool hasCheckpoint = !string.IsNullOrEmpty(checkpoint.ScenePath);
+            LastCheckpointId = hasCheckpoint ? checkpoint.Id : null;
+            LastCheckpointScenePath = hasCheckpoint ? checkpoint.ScenePath : null;
+            _checkpointPose = hasCheckpoint ? new Pose(checkpoint.Position, checkpoint.Rotation) : default;
+            LastRespawnPose = hasCheckpoint ? _checkpointPose : _initialSpawnPose;
         }
 
         public void NotifyDeathAnimationEnded()
@@ -88,11 +98,11 @@ namespace Member.KYM.Scripts.Player
             Pose respawnPose = _initialSpawnPose;
             var playerScene = _owner.gameObject.scene;
 
-            if (LastCheckpointId is int checkpointId && LastCheckpointScenePath == playerScene.path)
+            if (LastCheckpointId is {} checkpointId && LastCheckpointScenePath == playerScene.path) //LastCheckPointId에 값이 있다면 checkpointID에 넣어준다.
             {
                 respawnPose = _checkpointPose;
-                var bonfires = FindObjectsByType<BonfireInteraction>();
-                foreach (BonfireInteraction bonfire in bonfires)
+                var bonfires = FindObjectsByType<Bonfire>();
+                foreach (Bonfire bonfire in bonfires)
                 {
                     if (bonfire.gameObject.scene != playerScene || bonfire.CheckpointId != checkpointId
                         || bonfire.RespawnPoint == null)
@@ -105,7 +115,7 @@ namespace Member.KYM.Scripts.Player
             }
 
             LastRespawnPose = respawnPose;
-            _owner.GetModule<PlayerMover>().Teleport(respawnPose.position, respawnPose.rotation);
+            _mover.Teleport(respawnPose.position, respawnPose.rotation);
         }
     }
 }

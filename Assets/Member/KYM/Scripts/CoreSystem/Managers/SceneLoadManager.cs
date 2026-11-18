@@ -67,11 +67,13 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             IsLoading = true;
             dataChannel.RaiseEvent(SaveEvents.SavePref);
             StartCoroutine(LoadSceneRoutine(scenePath, onSceneReady, cutCameraAfterLoad));
+            
             return true;
         }
 
         private IEnumerator LoadSceneRoutine(string scenePath, Action<Scene> onSceneReady, bool cutCameraAfterLoad)
         {
+            
             try
             {
                 uiChannel.RaiseEvent(new FadeInEvent(FADE_DURATION));

@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using System.Collections.Generic;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
@@ -12,7 +11,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 {
     public abstract class AbstractTimelineController : MonoBehaviour, ISaveable
     {
-        private static readonly HashSet<TimelineAsset> CompletedTimelines = new();
+        private bool _playbackCompleted;
 
         [SerializeField] protected TimelineManager timeline;
         [SerializeField] protected TimelineAsset introTimeline;
@@ -24,7 +23,6 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         
         [field:Header("세이브 관련")]
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
-        [SerializeField] private GameEventChannelSO dataChannel;
         private FadeInEvent _pendingFade;
 
 
@@ -32,23 +30,19 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         protected abstract bool OwnsPlayback { get; }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        internal static void ResetCompletedTimelines() => CompletedTimelines.Clear();
-
         public string GetSaveData() => ShouldSkipPlayback().ToString();
 
         public void RestoreData(string data)
         {
-            if (playOnce && introTimeline != null && bool.TryParse(data, out bool completed) && completed)
-                CompletedTimelines.Add(introTimeline);
+            _playbackCompleted = bool.TryParse(data, out bool completed) && completed;
         }
 
-        protected bool ShouldSkipPlayback() => playOnce && CompletedTimelines.Contains(introTimeline);
+        protected bool ShouldSkipPlayback() => playOnce && _playbackCompleted;
 
         protected void MarkPlaybackCompleted()
         {
-            if (playOnce && CompletedTimelines.Add(introTimeline) && SaveId != null)
-                dataChannel?.RaiseEvent(SaveEvents.SavePref);
+            if (playOnce)
+                _playbackCompleted = true;
         }
 
         protected void PlayAfterFade(Action onScreenCovered)

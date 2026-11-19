@@ -81,7 +81,8 @@ namespace Member.KYM.Scripts.Player
                 return;
             }
 
-            if (!IsKnockbackActive && ShouldFaceMouse && _player.PlayerInput.TryGetWorldMousePosition(out Vector3 point))
+            if (!IsKnockbackActive && ShouldFaceMouse
+                && _player.PlayerInput.TryGetMousePositionOnPlane(_owner.transform.position, out Vector3 point))
                 RotateTo(point - _owner.transform.position);
         }
 

@@ -2,7 +2,7 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.Player;
 
-namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
+namespace Member.KYM.Scripts.CoreSystem.Events.TutorialEvents
 {
     public sealed class LocationReachedEvent : GameEvent
     {

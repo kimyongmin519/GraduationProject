@@ -89,8 +89,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _attackHandler.ClearAttack();
             _step = _currentAttack.AttackData.AttackSteps[ComboCounter];
 
-            Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
-            _movement.RotateTo(direction);
+            if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
+                _movement.RotateTo(point - _player.transform.position);
 
             DamageData damage = _damageCalculate.CreateDamage(
                 _currentAttack, _step, _player.transform.forward);

@@ -58,8 +58,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _renderer.UseRootMotion = true;
 
             // 공격 시작 시 마우스 방향을 바라보고 애니메이션의 이동량으로 전진한다.
-            Vector3 direction = _player.PlayerInput.GetWorldMousePosition() - _player.transform.position;
-            _movement.RotateTo(direction);
+            if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
+                _movement.RotateTo(point - _player.transform.position);
             DamageData damage = _damageCalculate.CreateDamage(attack, _step, _player.transform.forward);
             _attackHandler.SetDamageData(damage);
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;

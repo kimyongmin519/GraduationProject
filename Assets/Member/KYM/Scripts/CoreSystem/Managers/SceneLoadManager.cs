@@ -53,6 +53,21 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 Instance = null;
         }
 
+        private IEnumerator Start()
+        {
+            if (Instance != this || IsLoading) yield break;
+
+            uiChannel.RaiseEvent(new FadeInEvent(0f));
+            // 저장 복원과 시작 위치 배치가 끝난 뒤 카메라 위치를 맞춘다.
+            yield return null;
+            if (IsLoading) yield break;
+
+            yield return SnapGameplayCamera();
+            if (IsLoading) yield break;
+
+            uiChannel.RaiseEvent(new FadeOutEvent(FADE_DURATION));
+        }
+
         public bool LoadScene(string scenePath, Action<Scene> onSceneReady = null, bool cutCameraAfterLoad = false)
         {
             if (IsLoading)
@@ -80,7 +95,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 yield return new WaitForSecondsRealtime(FADE_DURATION);
                 yield return null;
 
-                uiChannel.RaiseEvent(new SetLoadingUIEvent(true));
+                yield return SetLoadingUIVisible(true);
                 // 로딩 화면이 표시될 프레임을 확보한다.
                 yield return null;
                 yield return SceneManager.LoadSceneAsync(scenePath, LoadSceneMode.Single);
@@ -88,19 +103,15 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
                 onSceneReady?.Invoke(SceneManager.GetActiveScene());
                 if (onSceneReady != null || cutCameraAfterLoad)
-                    yield return WaitForGameplayCamera(cutCameraAfterLoad);
+                    yield return SnapGameplayCamera();
             }
             finally
             {
-                // 로딩 화면을 걷기 전에 현재 씬의 페이드 캔버스로 화면을 덮는다.
-                uiChannel.RaiseEvent(new FadeInEvent(0f));
-                uiChannel.RaiseEvent(new SetLoadingUIEvent(false));
-                uiChannel.RaiseEvent(new FadeOutEvent(FADE_DURATION));
                 StartCoroutine(FinishTransition());
             }
         }
 
-        private IEnumerator WaitForGameplayCamera(bool cutCameraAfterLoad)
+        private IEnumerator SnapGameplayCamera()
         {
             // 텔레포트 이후 물리 트리거와 카메라 갱신이 한 번씩 실행되기를 기다린다.
             Physics.SyncTransforms();
@@ -116,23 +127,34 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             if (outputCamera == null || !outputCamera.TryGetComponent(out CinemachineBrain brain))
                 yield break;
 
-            if (cutCameraAfterLoad)
+            if (brain.ActiveVirtualCamera is CinemachineVirtualCameraBase activeCamera)
             {
-                // 로딩 화면을 걷기 전에 전환 결과를 출력 카메라에 반영한다.
-                brain.ActiveBlend = null;
-                yield return new WaitForEndOfFrame();
-                yield break;
+                // 이전 위치의 댐핑을 버리고 현재 추적 대상 기준으로 카메라를 계산한다.
+                activeCamera.PreviousStateIsValid = false;
+                activeCamera.InternalUpdateCameraState(brain.DefaultWorldUp, -1f);
             }
 
-            float blendDeadline = Time.unscaledTime + Mathf.Max(3f, brain.DefaultBlend.Time + 1f);
-            while (brain != null && brain.IsBlending && Time.unscaledTime < blendDeadline)
-                yield return new WaitForEndOfFrame();
+            brain.ActiveBlend = null;
+            // 계산한 카메라 상태가 실제 출력에 반영된 뒤 화면을 보여준다.
+            yield return new WaitForEndOfFrame();
         }
 
         private IEnumerator FinishTransition()
         {
+            uiChannel.RaiseEvent(new FadeInEvent(0f));
+            yield return SetLoadingUIVisible(false);
+            uiChannel.RaiseEvent(new FadeOutEvent(FADE_DURATION));
             yield return new WaitForSecondsRealtime(FADE_DURATION);
             IsLoading = false;
+        }
+
+        private IEnumerator SetLoadingUIVisible(bool visible)
+        {
+            bool completed = false;
+            var request = new SetLoadingUIEvent(visible, () => completed = true);
+            uiChannel.RaiseEvent(request);
+            if (request.IsHandled)
+                yield return new WaitUntil(() => completed);
         }
     }
 }

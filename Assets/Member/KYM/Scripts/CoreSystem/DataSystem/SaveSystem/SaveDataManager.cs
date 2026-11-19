@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
         public struct SaveData
         {
             public int Id;
+            public string Key;
             public string Data;
         }
         [Serializable]
@@ -40,7 +41,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             DataChannel.RemoveListener<SavePrefEvent>(HandleSavePrefEvent);
             DataChannel.RemoveListener<LoadPrefEvent>(HandleLoadPrefEvent);
         }
-
+        
         private void Start() => HandleLoadPrefEvent(SaveEvents.LoadPref);
 
         private void OnApplicationQuit()
@@ -60,10 +61,17 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             foreach (ISaveable saveable in saveableObjects)
             {
                 if (saveable.SaveId == null) continue;
-                toSaveData.Add(new SaveData{Id = saveable.SaveId.Id, Data = saveable.GetSaveData()});
+                toSaveData.Add(new SaveData
+                {
+                    Id = saveable.SaveId.Id,
+                    Key = saveable.SaveId.SaveKey,
+                    Data = saveable.GetSaveData()
+                });
             }
-            var sceneIds = new HashSet<int>(toSaveData.Select(data => data.Id));
-            toSaveData.AddRange(_unUsedData.Where(data => !sceneIds.Contains(data.Id)));
+            var sceneKeys = new HashSet<string>(toSaveData.Where(data => !string.IsNullOrEmpty(data.Key)).Select(data => data.Key));
+            var sceneLegacyIds = new HashSet<int>(saveableObjects.Where(s => s.SaveId != null).Select(s => s.SaveId.LegacyId));
+            toSaveData.AddRange(_unUsedData.Where(data => string.IsNullOrEmpty(data.Key)
+                ? !sceneLegacyIds.Contains(data.Id) : !sceneKeys.Contains(data.Key)));
             DataCollection dataCollection = new DataCollection{Collection = toSaveData};
 
             return JsonUtility.ToJson(dataCollection);
@@ -100,7 +108,9 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             {
                 foreach (SaveData saveData in parsedData.Collection)
                 {
-                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId != null && s.SaveId.Id == saveData.Id);
+                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId != null &&
+                        (string.IsNullOrEmpty(saveData.Key)
+                            ? s.SaveId.LegacyId == saveData.Id : s.SaveId.SaveKey == saveData.Key));
                     if (saveable != null)
                     {
                         saveable.RestoreData(saveData.Data);

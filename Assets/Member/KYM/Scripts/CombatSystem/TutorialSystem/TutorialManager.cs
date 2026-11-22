@@ -51,6 +51,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             {
                 OnStepChanged?.Invoke(null);
                 OnTutorialCompleted?.Invoke();
+                Debug.Log("튜토리얼 완료");
                 return;
             }
 

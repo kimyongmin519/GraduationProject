@@ -103,6 +103,7 @@ namespace Member.PJM.Scripts
             {
                 if (smr == rootSmr) continue;
                 if (smr.sharedMesh == null) continue;
+                if (smr.TryGetComponent<Cloth>(out _)) continue;
 
                 Mesh sourceMesh = smr.sharedMesh;
                 int sourceVertexCount = sourceMesh.vertexCount;

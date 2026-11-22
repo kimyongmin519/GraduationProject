@@ -1,5 +1,6 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Agents;
+using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.Player.Combat;
@@ -24,10 +25,17 @@ namespace Member.KYM.Scripts.Player
         [SerializeField] private AnimParamSO hitYParam;
         [SerializeField] private AnimParamSO hitVariantParam;
 
+        [Header("피격 애니메이션")]
+        [SerializeField] private AnimParamSO lightHitParam;
+        [SerializeField] private AnimParamSO heavyHitParam;
+        [SerializeField] private AnimParamSO launchHitParam;
+
         private PlayerMover _mover;
         private PlayerWeaponHolder _weaponHolder;
         private int _weaponLayerIndex;
         private int _currentClipHash;
+
+        public int WeaponLayerIndex => _weaponLayerIndex;
 
         private void Update()
         {
@@ -53,6 +61,18 @@ namespace Member.KYM.Scripts.Player
         public void RandomizeHitVariant()
         {
             Animator.SetFloat(hitVariantParam.ParamHash, Random.Range(0, 2));
+        }
+
+        public int GetHitClipHash(HitReactionType reaction)
+        {
+            AnimParamSO animation = reaction switch
+            {
+                HitReactionType.Heavy => heavyHitParam,
+                HitReactionType.Launch => launchHitParam,
+                _ => lightHitParam
+            };
+
+            return animation.ParamHash;
         }
 
         public override void Initialize(ModuleOwner owner)

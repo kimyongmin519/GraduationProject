@@ -8,6 +8,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public Vector3 HitPoint { get; set; }
         public Vector3 HitNormal { get; set; }
         public ModuleOwner Attacker { get; set; }
+        public HitReactionType HitReaction { get; set; }
 
         private ModuleOwner _owner;
         

@@ -18,5 +18,6 @@ namespace Member.KYM.Scripts.CombatSystem
         public SkillDamageType damageType;
         public float baseDamage;
         public float damageMultiplier = 1f;
+        [Min(0f)] public float attackStrength;
     }
 }

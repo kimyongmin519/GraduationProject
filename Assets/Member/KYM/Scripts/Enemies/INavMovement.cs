@@ -8,6 +8,7 @@ namespace Member.KYM.Scripts.Enemies
         NavMeshAgent NavAgent { get; }
         Vector3 Velocity { get; set; }
         float Speed { get; set; }
+        float StopDistance { get; }
         bool IsStopped { get; set; }
         bool IsArrived { get; } //get만 준다
         bool IsTurning { get; }

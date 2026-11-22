@@ -26,6 +26,7 @@ namespace Member.KYM.Scripts.Editor
 
             string path = AssetDatabase.GenerateUniqueAssetPath($"{folder}/Save id.asset");
             AssetDatabase.CreateAsset(asset, path);
+            SaveIdCategoryEditor.RefreshAllCatalogs();
             ProjectWindowUtil.ShowCreatedAsset(asset);
         }
 
@@ -34,6 +35,7 @@ namespace Member.KYM.Scripts.Editor
             serializedObject.Update();
             using (new EditorGUI.DisabledScope(true))
                 EditorGUILayout.PropertyField(serializedObject.FindProperty(IdProperty));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("<Category>k__BackingField"));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("description"));
             serializedObject.ApplyModifiedProperties();
 
@@ -41,8 +43,7 @@ namespace Member.KYM.Scripts.Editor
             using (new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode))
             {
                 if (FindSaveIds().Any(other => other != asset && (other.Id == asset.Id
-                    || !string.IsNullOrEmpty(asset.SaveKey) && other.SaveKey == asset.SaveKey
-                    || other.LegacyId == asset.LegacyId)))
+                    || !string.IsNullOrEmpty(asset.SaveKey) && other.SaveKey == asset.SaveKey)))
                 {
                     EditorGUILayout.HelpBox("같은 저장 식별자를 사용하는 에셋이 있습니다. 복제한 에셋에서만 새 ID를 발급하세요.", MessageType.Warning);
                     if (GUILayout.Button("중복 ID 재발급") && EditorUtility.DisplayDialog(
@@ -67,9 +68,8 @@ namespace Member.KYM.Scripts.Editor
                 .ThenBy(asset => AssetDatabase.GetAssetPath(asset), System.StringComparer.Ordinal).ToArray();
             if (assets.Length == 0) return;
 
-            if (assets.GroupBy(asset => asset.LegacyId).Any(group => group.Count() > 1)
-                || assets.Where(asset => !string.IsNullOrEmpty(asset.SaveKey))
-                    .GroupBy(asset => asset.SaveKey).Any(group => group.Count() > 1))
+            if (assets.Where(asset => !string.IsNullOrEmpty(asset.SaveKey))
+                .GroupBy(asset => asset.SaveKey).Any(group => group.Count() > 1))
             {
                 EditorUtility.DisplayDialog("저장 ID 중복", "기존 저장 대상이 중복되어 구분할 수 없습니다. 복제한 에셋의 중복 ID를 먼저 재발급하세요.", "확인");
                 return;
@@ -80,13 +80,12 @@ namespace Member.KYM.Scripts.Editor
                 var data = new SerializedObject(assets[i]);
                 if (string.IsNullOrEmpty(assets[i].SaveKey))
                     data.FindProperty("saveKey").stringValue = AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(assets[i]));
-                data.FindProperty("legacyId").intValue = assets[i].LegacyId;
                 data.FindProperty(IdProperty).intValue = i;
                 data.ApplyModifiedPropertiesWithoutUndo();
                 AssetDatabase.SaveAssetIfDirty(assets[i]);
             }
 
-            Debug.Log($"저장 ID {assets.Length}개를 0부터 재정렬했습니다. 고정 저장 키와 기존 ID를 보존했습니다.");
+            Debug.Log($"저장 ID {assets.Length}개를 0부터 재정렬했습니다. 고정 저장 키를 보존했습니다.");
         }
 
         [MenuItem("Tools/KYM/Save/전체 ID 재정렬", true)]
@@ -94,15 +93,14 @@ namespace Member.KYM.Scripts.Editor
 
         private static void AssignNextId(SaveIdDataSO asset)
         {
-            int nextId = FindSaveIds().Select(existing => System.Math.Max(existing.Id, existing.LegacyId)).DefaultIfEmpty(-1).Max() + 1;
+            int nextId = FindSaveIds().Select(existing => existing.Id).DefaultIfEmpty(-1).Max() + 1;
             var data = new SerializedObject(asset);
             data.FindProperty(IdProperty).intValue = nextId;
-            data.FindProperty("legacyId").intValue = nextId;
             data.FindProperty("saveKey").stringValue = System.Guid.NewGuid().ToString("N");
             data.ApplyModifiedProperties();
         }
 
-        private static SaveIdDataSO[] FindSaveIds() =>
+        internal static SaveIdDataSO[] FindSaveIds() =>
             AssetDatabase.FindAssets("t:SaveIdDataSO", new[] { "Assets" })
                 .Select(guid => AssetDatabase.LoadAssetAtPath<SaveIdDataSO>(AssetDatabase.GUIDToAssetPath(guid)))
                 .Where(asset => asset != null)

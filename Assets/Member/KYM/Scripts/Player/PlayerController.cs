@@ -15,7 +15,7 @@ namespace Member.KYM.Scripts.Player
         private StateMachine _stateMachine;
         private PlayerControlModule _controlModule;
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
-        public bool IsHit => _stateMachine?.CurrentState is PlayerHitState;
+        public bool IsHit => _stateMachine?.CurrentState is PlayerStunHitState;
         public bool IsResting => _stateMachine?.CurrentState is PlayerRestState;
         public bool CanStandFromRest => _stateMachine?.CurrentState is PlayerRestState { CanStand: true };
 
@@ -66,7 +66,7 @@ namespace Member.KYM.Scripts.Player
         protected override void HandleHitEvent()
         {
             if (_controlModule.IsLocked) return;
-            ChangeState(PlayerState.HIT, 0.05f);
+            ChangeState(PlayerState.STUN_HIT, 0.05f);
         }
 
         protected override void HandleDeath()

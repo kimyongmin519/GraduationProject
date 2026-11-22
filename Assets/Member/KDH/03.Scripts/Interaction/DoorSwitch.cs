@@ -1,14 +1,18 @@
 using LitMotion;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class DoorSwitch : MonoBehaviour, IAnimatedInteractable
+    public class DoorSwitch : MonoBehaviour, IAnimatedInteractable, ISaveable
     {
         [field: SerializeField] public Transform InteractionPoint { get; private set; }
         [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
+        
+        public UnityEvent OnSwitchOn;
 
         public Door door;
         public float doorDelay = 0.3f;
@@ -25,6 +29,25 @@ namespace Member.KDH._03.Scripts.Interaction
         private Quaternion switchStart;
         private float switchAngle;
         private float switchShake;
+        private SphereCollider _interactionCollider;
+        private InteractTrigger _interactTrigger;
+        private bool _colliderWasEnabled;
+        private bool _triggerWasEnabled;
+        private MotionHandle _pullMotion;
+
+        private void Awake()
+        {
+            switchStart = lever.localRotation;
+            _interactionCollider = GetComponent<SphereCollider>();
+            _interactTrigger = GetComponent<InteractTrigger>();
+            _colliderWasEnabled = _interactionCollider.enabled;
+            _triggerWasEnabled = _interactTrigger.enabled;
+        }
+
+        private void Start()
+        {
+            Refresh();
+        }
 
         public Pose GetInteractionPose(Vector3 playerPos)
         {
@@ -43,9 +66,8 @@ namespace Member.KDH._03.Scripts.Interaction
 
             isPulled = true;
             PullLever();
-            door.Open(doorDelay);
-            GetComponent<SphereCollider>().enabled = false;
-            GetComponent<InteractTrigger>().enabled = false;
+            if (door != null) door.Open(doorDelay);
+            Refresh();
         }
 
         public string GetInteractText()
@@ -60,9 +82,7 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void PullLever()
         {
-            switchStart = lever.localRotation;
-
-            LSequence.Create()
+            _pullMotion = LSequence.Create()
                 .Insert(0f, LMotion.Create(0f, pullAmount, pullTime)
                     .WithEase(pullEase)
                     .Bind(angle => { switchAngle = angle; UpdateSwitch(); }))
@@ -70,12 +90,39 @@ namespace Member.KDH._03.Scripts.Interaction
                     .WithFrequency(switchShakeCount)
                     .WithDampingRatio(1f)
                     .Bind(shake => { switchShake = shake; UpdateSwitch(); }))
-                .Run();
+                .Run(builder => builder.WithOnComplete(() => OnSwitchOn?.Invoke()));
         }
 
         private void UpdateSwitch()
         {
             lever.localRotation = switchStart * Quaternion.AngleAxis(switchAngle + switchShake, Vector3.right);
         }
+
+        [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        public string GetSaveData() => isPulled.ToString();
+
+        public void RestoreData(string data)
+        {
+            if (bool.TryParse(data, out bool pulled))
+                isPulled = pulled;
+            _pullMotion.TryCancel();
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (!_pullMotion.IsActive())
+            {
+                switchAngle = isPulled ? pullAmount : 0f;
+                switchShake = 0f;
+                UpdateSwitch();
+                if (door != null) door.RestoreOpenState(isPulled);
+            }
+
+            _interactionCollider.enabled = !isPulled && _colliderWasEnabled;
+            _interactTrigger.enabled = !isPulled && _triggerWasEnabled;
+        }
+
+        private void OnDestroy() => _pullMotion.TryCancel();
     }
 }

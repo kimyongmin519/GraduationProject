@@ -5,6 +5,7 @@ using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.PJM.Scripts.UI;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.Player.Interaction
 {
@@ -30,6 +31,8 @@ namespace Member.KYM.Scripts.Player.Interaction
         [field: Header("불 지피는거 관련")]
         [field: SerializeField] private float litUIDelay;
         [field: SerializeField] private float interactPosRadius;
+
+        public UnityEvent OnBonfireLit;
         
 
         internal void RestoreLitState()
@@ -66,6 +69,7 @@ namespace Member.KYM.Scripts.Player.Interaction
         {
             await Awaitable.WaitForSecondsAsync(litUIDelay);
             IndicatorEvents.BonfireLit();
+            OnBonfireLit.Invoke();
         }
 
 

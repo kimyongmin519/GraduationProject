@@ -48,7 +48,7 @@ namespace Member.KYM.Scripts.Enemies
         {
             if (IsDead) return; //사망했다면 피격처리 하지 않는다.
 
-            StateChannel.SendEventMessage(EnemyState.HIT);
+            StateChannel.SendEventMessage(EnemyState.STUN_HIT);
         }
 
         protected override void HandleDeath()

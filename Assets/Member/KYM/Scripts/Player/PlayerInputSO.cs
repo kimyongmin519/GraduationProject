@@ -135,6 +135,20 @@ namespace Member.KYM.Scripts.Player
             _screenMousePosition = context.ReadValue<Vector2>();
         }
 
+        public bool TryGetMousePositionOnPlane(Vector3 playerPosition, out Vector3 position)
+        {
+            position = playerPosition;
+            if (MainCam == null) return false; //교차점을 못 구했다면 걍 플레이어 위치로 하고 false 반환
+
+            Ray ray = MainCam.ScreenPointToRay(_screenMousePosition);
+            
+            Plane plane = new Plane(Vector3.up, playerPosition);  // 플레이어 위치를 지나고, 위쪽을 법선으로 하는 수평면을 만들기
+            if (!plane.Raycast(ray, out float distance)) return false;
+
+            position = ray.GetPoint(distance);
+            return true;
+        }
+
         public Vector3 GetWorldMousePosition()
         {
             TryGetWorldMousePosition(out _);

@@ -22,16 +22,16 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.SaveObjs
 
         private void Start()
         {
-            RefreshObj();
+            Refresh();
         }
 
         public void SetIsOn(bool value)
         {
             _isOn = value;
-            RefreshObj();
+            Refresh();
         }
 
-        private void RefreshObj()
+        private void Refresh()
         {
             if (_isOn)
             {
@@ -48,7 +48,7 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem.SaveObjs
         {
             if (bool.TryParse(data, out bool isOn))
                 _isOn = isOn;
-            RefreshObj();
+            Refresh();
         }
     }
 }

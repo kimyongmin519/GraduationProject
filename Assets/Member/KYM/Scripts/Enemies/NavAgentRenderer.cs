@@ -255,7 +255,7 @@ namespace Member.KYM.Scripts.Enemies
                 return;
             }
             _velocity = CalculateVelocity(_smoothDeltaPosition, deltaTime,
-                _navAgent.remainingDistance, _navAgent.stoppingDistance);
+                _navAgent.remainingDistance, _navMovement.StopDistance);
 
             float deltaMagnitude = worldDeltaPosition.magnitude;
             if (deltaMagnitude > _navAgent.radius * 0.5f && IsFinite(Animator.rootPosition))

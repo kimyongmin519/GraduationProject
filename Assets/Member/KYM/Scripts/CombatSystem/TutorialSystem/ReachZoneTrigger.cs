@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
+using Member.KYM.Scripts.CoreSystem.Events.TutorialEvents;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.Serialization;

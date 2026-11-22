@@ -1,5 +1,6 @@
 using GGMLib.CoreLibrary;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Agents
@@ -8,12 +9,15 @@ namespace Member.KYM.Scripts.Agents
     {
         [Header("피드백들")]
         [SerializeField] private FeedbackPlayer hitFeedbacks;
+        [SerializeField] private FeedbackPlayer additiveHitFeedbacks;
         [SerializeField] private FeedbackPlayer deathFeedbacks;
         private Agent _agent;
+        private StunGaugeModule _stunGauge;
 
         public void Initialize(ModuleOwner owner)
         {
             _agent = owner as Agent;
+            _stunGauge = owner.GetModule<StunGaugeModule>();
             Debug.Assert(_agent != null, "AgentFeedbackModule은 Agent 전용 모듈입니다!");
         }
 
@@ -21,6 +25,19 @@ namespace Member.KYM.Scripts.Agents
         {
             _agent.OnHit.AddListener(HandleHit);
             _agent.OnDeath.AddListener(HandleDeath);
+
+            if (_stunGauge != null)
+                _stunGauge.OnHitReactionRequested += HandleHitReactionRequested;
+        }
+
+        private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
+        {
+            if (!_agent.CanApplyHitReaction || additiveHitFeedbacks == null) return;
+
+            if (reaction == HitReactionType.Additive)
+                additiveHitFeedbacks.PlayAllFeedbacks();
+            else
+                additiveHitFeedbacks.StopAllFeedbacks();
         }
 
         private void HandleHit()
@@ -30,6 +47,9 @@ namespace Member.KYM.Scripts.Agents
 
         private void HandleDeath()
         {
+            if (additiveHitFeedbacks != null)
+                additiveHitFeedbacks.StopAllFeedbacks();
+
             if (deathFeedbacks != null) deathFeedbacks.PlayAllFeedbacks();
         }
 
@@ -38,6 +58,9 @@ namespace Member.KYM.Scripts.Agents
             if (_agent == null) return;
             _agent.OnHit.RemoveListener(HandleHit);
             _agent.OnDeath.RemoveListener(HandleDeath);
+
+            if (_stunGauge != null)
+                _stunGauge.OnHitReactionRequested -= HandleHitReactionRequested;
         }
     }
 }

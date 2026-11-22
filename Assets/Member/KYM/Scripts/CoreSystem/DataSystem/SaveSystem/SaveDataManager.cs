@@ -10,37 +10,42 @@ using UnityEngine.SceneManagement;
 namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 {
     [DefaultExecutionOrder(-1000)]
-    public class DataManager : MonoBehaviour
+    public class SaveDataManager : MonoBehaviour
     {
         [Serializable]
         public struct SaveData
         {
             public int Id;
+            public string Key;
             public string Data;
+            public SaveCategoryEnum category;
         }
         [Serializable]
-        public struct DataCollection
+        public struct DataCollection //그냥 세이브 데이터들을 리스트업 시켜둔 구조체
         {
             public List<SaveData> Collection;
         }
 
         [SerializeField] private string prefKey = "saveData";
         
-        private List<SaveData> _unUsedData = new List<SaveData>();
+        private List<SaveData> _unUsedData = new List<SaveData>(); //세이브 저장기록은 있지만 지금 복원할 필요는 없는 애들을 넣는다.
         [field:SerializeField] public GameEventChannelSO DataChannel { get; private set; }
+        [SerializeField] private SaveIdCategorySO saveIdCategory;
 
         private void Awake()
         {
             DataChannel.AddListener<SavePrefEvent>(HandleSavePrefEvent);
             DataChannel.AddListener<LoadPrefEvent>(HandleLoadPrefEvent);
+            DataChannel.AddListener<ResetProgressEvent>(HandleResetProgress);
         }
 
         private void OnDestroy()
         {
             DataChannel.RemoveListener<SavePrefEvent>(HandleSavePrefEvent);
             DataChannel.RemoveListener<LoadPrefEvent>(HandleLoadPrefEvent);
+            DataChannel.RemoveListener<ResetProgressEvent>(HandleResetProgress);
         }
-
+        
         private void Start() => HandleLoadPrefEvent(SaveEvents.LoadPref);
 
         private void OnApplicationQuit()
@@ -59,11 +64,17 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             List<SaveData> toSaveData = new List<SaveData>();
             foreach (ISaveable saveable in saveableObjects)
             {
-                if (saveable.SaveId == null) continue;
-                toSaveData.Add(new SaveData{Id = saveable.SaveId.Id, Data = saveable.GetSaveData()});
+                if (saveable.SaveId == null || string.IsNullOrEmpty(saveable.SaveId.SaveKey)) continue;
+                toSaveData.Add(new SaveData
+                {
+                    Id = saveable.SaveId.Id,
+                    Key = saveable.SaveId.SaveKey,
+                    Data = saveable.GetSaveData(),
+                    category = saveable.SaveId.Category
+                });
             }
-            var sceneIds = new HashSet<int>(toSaveData.Select(data => data.Id));
-            toSaveData.AddRange(_unUsedData.Where(data => !sceneIds.Contains(data.Id)));
+            var sceneKeys = new HashSet<string>(toSaveData.Select(data => data.Key));
+            toSaveData.AddRange(_unUsedData.Where(data => !string.IsNullOrEmpty(data.Key) && !sceneKeys.Contains(data.Key)));
             DataCollection dataCollection = new DataCollection{Collection = toSaveData};
 
             return JsonUtility.ToJson(dataCollection);
@@ -100,7 +111,9 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             {
                 foreach (SaveData saveData in parsedData.Collection)
                 {
-                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId != null && s.SaveId.Id == saveData.Id);
+                    if (string.IsNullOrEmpty(saveData.Key)) continue;
+
+                    ISaveable saveable = saveables.FirstOrDefault(s => s.SaveId != null && s.SaveId.SaveKey == saveData.Key);
                     if (saveable != null)
                     {
                         saveable.RestoreData(saveData.Data);
@@ -115,6 +128,40 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
 
         #endregion
 
+        private void HandleResetProgress(ResetProgressEvent evt) => ResetProgress(evt.Category);
+
+        public void ResetProgress(SaveCategoryEnum category)
+        {
+            if (Application.isPlaying && SceneLoadManager.Instance?.IsLoading == true)
+                return;
+            
+            string json = Application.isPlaying //런타임과 에디터상에 따라 로직을 구분짓기 위함
+                ? GetSceneSaveData()
+                : PlayerPrefs.GetString(prefKey, string.Empty);
+
+            if (string.IsNullOrEmpty(json)) return; //비어있으면 겟아웃
+
+            DataCollection collection = JsonUtility.FromJson<DataCollection>(json);
+            if (collection.Collection == null) return;
+
+            collection.Collection.RemoveAll(data =>
+            {
+                SaveCategoryEnum saveCategory =
+                    saveIdCategory != null && saveIdCategory.TryGetCategory(data.Key, out SaveCategoryEnum currentCategory)
+                        ? currentCategory
+                        : data.category;
+
+                return saveCategory == category; //이 비교에서 true면 삭제.
+            });
+            
+            PlayerPrefs.SetString(prefKey, JsonUtility.ToJson(collection));
+            PlayerPrefs.Save();
+            
+            _unUsedData.Clear();
+            
+            ReloadAfterReset();
+        }
+
         [ContextMenu("진행 데이터 전체 초기화")]
         public void ClearPrefData()
         {
@@ -124,9 +171,14 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
             PlayerPrefs.Save();
             _unUsedData.Clear();
 
-            // 씬 전환 매니저의 자동 저장을 건너뛰고 초기 상태로 돌아간다.
-            if (Application.isPlaying)
-                SceneManager.LoadScene(gameObject.scene.path);
+            ReloadAfterReset();
+        }
+
+        private void ReloadAfterReset()
+        {
+            if (!Application.isPlaying) return;
+
+            SceneManager.LoadScene(gameObject.scene.path);
         }
     }
 }

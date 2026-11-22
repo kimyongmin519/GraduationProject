@@ -4,6 +4,7 @@ using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
@@ -20,20 +21,13 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         [Header("에너미 감지 부분")]
         [SerializeField] private LayerMask enemyLayer;
+        [SerializeField] private UnityEvent onBossDefeated = new();
 
         private readonly HashSet<AbstractEnemy> _enemies = new();
         public bool IsCleared { get; private set; }
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
         public event Action OnCombatCleared;
-
-        public string GetSaveData() => IsCleared.ToString();
-
-        public void RestoreData(string data)
-        {
-            if (bool.TryParse(data, out bool cleared))
-                IsCleared = cleared;
-        }
-
+        
         private void Awake()
         {
             _bounds = GetComponent<BoxCollider>();
@@ -108,6 +102,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             // 전투 상태와 무기 교체 잠금만 해제.
             _playerCombat?.ExitZone(this);
             OnCombatCleared?.Invoke();
+            Refresh();
         }
 
         private void OnTriggerEnter(Collider other) => Register(other);
@@ -174,5 +169,25 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             Gizmos.DrawWireCube(bounds.center, bounds.size);
             Gizmos.matrix = previous;
         }
+
+        #region 세이브 로직
+
+        public string GetSaveData() => IsCleared.ToString();
+
+        public void RestoreData(string data)
+        {
+            if (bool.TryParse(data, out bool cleared))
+                IsCleared = cleared;
+        }
+
+        public void Refresh()
+        {
+            if (IsCleared)
+            {
+                onBossDefeated.Invoke();
+            }
+        }
+
+        #endregion
     }
 }

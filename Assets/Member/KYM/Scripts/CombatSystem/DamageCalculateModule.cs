@@ -31,6 +31,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public DamageData CreateDamage(WeaponAttackSelection attack, AttackStepData step, Vector3 direction)
         {
             DamageData damage = CreateDamage(attack.BaseDamage, step.damageMultiplier, direction);
+            damage.AttackStrength = step.attackStrength;
             damage.KnockbackForce = step.knockbackForce;
             damage.KnockbackDuration = Mathf.Max(0f, step.knockbackDuration);
             return damage;
@@ -38,10 +39,11 @@ namespace Member.KYM.Scripts.CombatSystem
 
         public DamageData  CreateDamage(SkillDataSO skill, Vector3 direction)
         {
-            return CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
+            DamageData damage = CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
+            damage.AttackStrength = skill.attackStrength;
+            return damage;
         }
-
-        //나중에 수정해야함 <- 태윤이 콜렉션으로
+        
         private DamageData CreateDamage(float baseDamage, float multiplier, Vector3 direction)
         {
             direction.y = 0f;

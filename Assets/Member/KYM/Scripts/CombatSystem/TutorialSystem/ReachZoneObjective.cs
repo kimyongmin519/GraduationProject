@@ -1,4 +1,5 @@
 using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events.TutorialEvents;
 using Member.KYM.Scripts.Player;
 
 namespace Member.KYM.Scripts.CombatSystem.TutorialSystem

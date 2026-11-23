@@ -11,7 +11,7 @@ namespace Member.KYM.Scripts.Player
 {
 
 
-    public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable
+    public class PlayerMover : MonoBehaviour, IModule, IControlMovement, IAfterInitModule, IKnockbackable, IVerticalRootMotionMover
     {
         [SerializeField] private ActorSubStatSO moveSpeedStat;
         [SerializeField] private float gravity = -9.8f;
@@ -81,7 +81,8 @@ namespace Member.KYM.Scripts.Player
                 return;
             }
 
-            if (!IsKnockbackActive && ShouldFaceMouse && _player.PlayerInput.TryGetWorldMousePosition(out Vector3 point))
+            if (!IsKnockbackActive && ShouldFaceMouse
+                && _player.PlayerInput.TryGetMousePositionOnPlane(_owner.transform.position, out Vector3 point))
                 RotateTo(point - _owner.transform.position);
         }
 
@@ -89,8 +90,28 @@ namespace Member.KYM.Scripts.Player
             && _renderer.UseRootMotion;
 
         public bool CanManualMove { get; set; } = true;
+        public bool UseVerticalRootMotion { get; private set; }
         public Vector3 Velocity => _velocity;
         public bool IsGround => _characterController.isGrounded;
+
+        public void SetVerticalRootMotion(bool active)
+        {
+            UseVerticalRootMotion = active;
+
+            _velocity = Vector3.zero;
+            _verticalVelocity = 0f;
+
+            if (active)
+            {
+                _knockbackVelocity = Vector3.zero;
+                _knockbackRemaining = 0f;
+            }
+        }
+
+        public void ApplyVerticalRootMotion(Vector3 deltaPosition)
+        {
+            _characterController.Move(deltaPosition);
+        }
 
         public void Initialize(ModuleOwner owner)
         {
@@ -149,6 +170,12 @@ namespace Member.KYM.Scripts.Player
                 return;
             }
             
+            if (UseVerticalRootMotion)
+            {
+                ApplyVerticalRootMotion(deltaPosition);
+                return;
+            }
+
             // 수직 이동은 기존 중력 계산을 사용한다.
             deltaPosition.y = 0f;
             if (RedirectRootMotion)
@@ -202,7 +229,7 @@ namespace Member.KYM.Scripts.Player
         {
             if (_characterController == null || !_characterController.enabled) return;
 
-            if (_player.IsClimbing)
+            if (_player.IsClimbing || UseVerticalRootMotion)
             {
                 _velocity = Vector3.zero;
                 _verticalVelocity = 0;
@@ -268,6 +295,8 @@ namespace Member.KYM.Scripts.Player
 
         public void ApplyKnockback(Vector3 direction, float speed, float duration)
         {
+            if (UseVerticalRootMotion) return;
+
             direction.y = 0f;
             if (!isActiveAndEnabled || _characterController == null || !_characterController.enabled
                 || direction.sqrMagnitude < Mathf.Epsilon || speed <= 0f || duration <= 0f) return;

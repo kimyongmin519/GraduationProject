@@ -41,7 +41,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
                 return Status.Failure;
 
             Vector3 newDestination = TargetGameObject.Value.transform.position;
-            if (_needsDestination || Vector3.Distance(_destination, newDestination) > 1f)
+            if (_needsDestination || Vector3.Distance(_destination, newDestination) > 0.5f)
             {
                 _destination = newDestination;
                 _needsDestination = false;

@@ -7,8 +7,14 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     public sealed class SetLoadingUIEvent : GameEvent
     {
         public bool Visible { get; }
+        public Action OnCompleted { get; }
+        public bool IsHandled { get; set; }
 
-        public SetLoadingUIEvent(bool visible) => Visible = visible;
+        public SetLoadingUIEvent(bool visible, Action onCompleted = null)
+        {
+            Visible = visible;
+            OnCompleted = onCompleted;
+        }
     }
 
     public sealed class SceneLoadRequestEvent : GameEvent

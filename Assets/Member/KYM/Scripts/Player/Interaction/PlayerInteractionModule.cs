@@ -48,7 +48,7 @@ namespace Member.KYM.Scripts.Player.Interaction
             if (!target.CanInteract())
                 return false;
 
-            if (target is BonfireInteraction { IsLit: true } bonfire)
+            if (target is Bonfire { IsLit: true } bonfire)
             {
                 PlayerRenderer renderer = _player.GetModule<PlayerRenderer>();
                 if (!renderer.HasWeaponAnimation(bonfire.SitAnimParam) || !renderer.HasWeaponAnimation(bonfire.StandAnimParam))
@@ -74,7 +74,7 @@ namespace Member.KYM.Scripts.Player.Interaction
 
             _interactionCommited = true;
 
-            if (Target is BonfireInteraction bonfire)
+            if (Target is Bonfire bonfire)
             {
                 if (bonfire.TryLight())
                     SaveCheckpoint(bonfire);
@@ -85,7 +85,7 @@ namespace Member.KYM.Scripts.Player.Interaction
             Target.Interact();
         }
 
-        public void SaveCheckpoint(BonfireInteraction bonfire)
+        public void SaveCheckpoint(Bonfire bonfire)
         {
             if (bonfire.RespawnPoint != null)
                 _respawnModule?.SetCheckpoint(bonfire.CheckpointId, bonfire.RespawnPoint);

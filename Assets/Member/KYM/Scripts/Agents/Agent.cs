@@ -20,24 +20,44 @@ namespace Member.KYM.Scripts.Agents
         public HealthModule Health { get; private set; }
         public ActionDataModule ActionData { get; private set; }
 
+        private StunGaugeModule _stunGauge;
+
         protected override void InitializeModules()
         {
             base.InitializeModules();
             Health = GetModule<HealthModule>();
             ActionData = GetModule<ActionDataModule>();
+            _stunGauge = GetModule<StunGaugeModule>();
         }
 
         protected override void AfterInitializeModules()
         {
             base.AfterInitializeModules();
             Health.OnDeath += HandleDeath;
-            OnHit.AddListener(HandleHitEvent);
+            if (_stunGauge != null)
+                _stunGauge.OnHitReactionRequested += HandleHitReactionRequested;
+            else
+                OnHit.AddListener(HandleHitEvent);
         }
 
         protected virtual void OnDestroy()
         {
             Health.OnDeath -= HandleDeath;   
-            OnHit.RemoveListener(HandleHitEvent);
+            if (_stunGauge != null)
+                _stunGauge.OnHitReactionRequested -= HandleHitReactionRequested;
+            else
+                OnHit.RemoveListener(HandleHitEvent);
+        }
+
+        private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
+        {
+            if (!CanApplyHitReaction) return;
+
+            ActionData.HitReaction = reaction;
+
+            if (reaction == HitReactionType.Additive) return; //경직이 걸리지않는 에디티브 히트면 아래 핸들 히트 이벤트를 실행하지않음.
+
+            HandleHitEvent();
         }
 
         protected abstract void HandleHitEvent();

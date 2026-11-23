@@ -6,6 +6,7 @@ namespace Member.KYM.Scripts.CombatSystem
     public struct DamageData
     {
         public float DamageAmount;
+        public float AttackStrength;
         public Vector3 HitPoint;
         public Vector3 HitNormal;
         public ModuleOwner Attacker;
@@ -17,6 +18,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public DamageData(float damageAmount, Vector3 hitPoint, Vector3 hitNormal, ModuleOwner attacker, bool isCritical)
         {
             DamageAmount = damageAmount;
+            AttackStrength = 0f;
             HitPoint = hitPoint;
             HitNormal = hitNormal;
             Attacker = attacker;

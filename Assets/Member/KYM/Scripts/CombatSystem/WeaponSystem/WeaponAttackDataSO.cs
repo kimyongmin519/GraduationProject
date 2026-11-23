@@ -9,6 +9,7 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     {
         public AnimParamSO animationParam;
         [Min(0f)] public float damageMultiplier = 1f;
+        [Min(0f)] public float attackStrength;
         public Vector2 knockbackForce;
         public float knockbackDuration;
     }

@@ -1,6 +1,7 @@
 using System.Collections;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Managers;
 using Member.PJM.Scripts.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,6 +14,14 @@ namespace Member.KYM.Scripts.Player
         [UnityEngine.Serialization.FormerlySerializedAs("sceneLoadChannel")]
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField, Min(0f)] private float gameOverDuration = 2f;
+
+        private void Start()
+        {
+            // DataManager가 저장을 복원한 뒤, 게임 시작 시 현재 씬의 체크포인트를 적용한다.
+            if (SceneLoadManager.Instance?.IsLoading == true) return;
+            if (respawnModule.LastCheckpointScenePath == respawnModule.gameObject.scene.path)
+                respawnModule.MoveToRespawnPoint();
+        }
 
         private void OnEnable()
         {
@@ -34,7 +43,7 @@ namespace Member.KYM.Scripts.Player
             IndicatorEvents.YouDied();
             yield return new WaitForSecondsRealtime(gameOverDuration);
 
-            string scenePath = PlayerRespawnModule.LastCheckpointScenePath ?? gameObject.scene.path;
+            string scenePath = respawnModule.LastCheckpointScenePath ?? respawnModule.gameObject.scene.path;
             uiChannel.RaiseEvent(new SceneLoadRequestEvent(
                 scenePath, MovePlayerToRespawnPoint, cutCameraAfterLoad: true));
         }

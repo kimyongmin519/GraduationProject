@@ -1,5 +1,7 @@
 ﻿using GGMLib.EventSystem;
 
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
+
 namespace Member.KYM.Scripts.CoreSystem.Events
 {
     public class SaveEvents
@@ -10,4 +12,14 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     
     public class SavePrefEvent : GameEvent { }
     public class LoadPrefEvent : GameEvent { }
+
+    public sealed class ResetProgressEvent : GameEvent
+    {
+        public SaveCategoryEnum Category { get; }
+
+        public ResetProgressEvent(SaveCategoryEnum category)
+        {
+            Category = category;
+        }
+    }
 }

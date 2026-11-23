@@ -2,12 +2,13 @@ using LitMotion;
 using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Item.DataSO;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class Chest : MonoBehaviour, IAnimatedInteractable
+    public class Chest : MonoBehaviour, IAnimatedInteractable, ISaveable
     {
         [field: SerializeField] public Transform InteractionPoint { get; private set; }
         [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }
@@ -21,8 +22,7 @@ namespace Member.KDH._03.Scripts.Interaction
         public Ease openEase = Ease.OutBack;
         public float shakePower = 2f;
         public int shakeCount = 20;
-
-        private bool isOpen;
+        
         private Vector3 lidStart;
         private float lidAngle;
         private float lidShake;
@@ -35,7 +35,7 @@ namespace Member.KDH._03.Scripts.Interaction
         public bool CanInteract()
         {
             return InteractionPoint != null && InteractAnimParam != null
-                && !isOpen && HasKey();
+                && !_isOpen && HasKey();
         }
 
         public void Interact()
@@ -46,7 +46,7 @@ namespace Member.KDH._03.Scripts.Interaction
             if (needKey != null)
                 InventoryManager.Instance.RemoveItem(needKey);
 
-            isOpen = true;
+            _isOpen = true;
             OpenLid();
             GetComponentInChildren<InteractTrigger>().gameObject.SetActive(false);
         }
@@ -91,6 +91,22 @@ namespace Member.KDH._03.Scripts.Interaction
         private void UpdateLid()
         {
             lid.localRotation = Quaternion.Euler(lidAngle + lidShake, lidStart.y, lidStart.z);
+        }
+
+        [field:SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        
+        private bool _isOpen;
+        public string GetSaveData()
+        {
+            return _isOpen.ToString();
+        }
+
+        public void RestoreData(string data)
+        {
+            if (bool.TryParse(data, out bool isOpen))
+            {
+                _isOpen = isOpen;
+            }
         }
     }
 }

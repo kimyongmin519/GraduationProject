@@ -31,6 +31,10 @@ namespace Member.KYM.Scripts.CombatSystem
             if (_agent.IsDead) return;
 
             HitReactionType reaction = AddStun(damage.AttackStrength);
+            if (stunGaugeData.resetGaugeOnStun && _agent.CanApplyHitReaction
+                && reaction >= HitReactionType.LightHit)
+                CurrentGauge = 0f;
+
             OnHitReactionRequested?.Invoke(reaction, damage);
         }
 
@@ -70,7 +74,7 @@ namespace Member.KYM.Scripts.CombatSystem
                     return stages[i].reactionType;
             }
 
-            return HitReactionType.Additive;
+            return HitReactionType.AddtiveHit;
         }
     }
 }

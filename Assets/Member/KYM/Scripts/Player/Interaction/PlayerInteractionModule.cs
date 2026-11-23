@@ -25,6 +25,7 @@ namespace Member.KYM.Scripts.Player.Interaction
             }
         } 
         public bool IsInteracting => Target != null;
+        public bool IsRespawnStand { get; private set; }
 
         public event Action OnInteractionStateChanged;
 
@@ -85,6 +86,13 @@ namespace Member.KYM.Scripts.Player.Interaction
             Target.Interact();
         }
 
+        public void BeginRespawnStand(Bonfire bonfire)
+        {
+            Target = bonfire;
+            IsRespawnStand = true;
+            _player.ChangeState(PlayerState.REST, 0f);
+        }
+
         public void SaveCheckpoint(Bonfire bonfire)
         {
             if (bonfire.RespawnPoint != null)
@@ -95,6 +103,7 @@ namespace Member.KYM.Scripts.Player.Interaction
         {
             Target = null;
             _interactionCommited = false;
+            IsRespawnStand = false;
         }
     }
 }

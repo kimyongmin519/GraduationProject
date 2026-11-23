@@ -55,7 +55,7 @@ namespace Member.KYM.Scripts.Agents
 
             ActionData.HitReaction = reaction;
 
-            if (reaction == HitReactionType.Additive) return; //경직이 걸리지않는 에디티브 히트면 아래 핸들 히트 이벤트를 실행하지않음.
+            if (reaction == HitReactionType.AddtiveHit) return; //경직이 없는 피격은 별도 레이어에서 애니메이션만 재생한다.
 
             HandleHitEvent();
         }
@@ -81,6 +81,7 @@ namespace Member.KYM.Scripts.Agents
             {
                 ActionData.HitPoint = damageData.HitPoint;
                 ActionData.HitNormal = damageData.HitNormal; 
+                ActionData.ImpactDirection = damageData.ImpactDirection;
                 ActionData.Attacker = damageData.Attacker;
             }
             

@@ -2,6 +2,7 @@ using GGMLib.CoreLibrary;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Agents
 {
@@ -9,7 +10,8 @@ namespace Member.KYM.Scripts.Agents
     {
         [Header("피드백들")]
         [SerializeField] private FeedbackPlayer hitFeedbacks;
-        [SerializeField] private FeedbackPlayer additiveHitFeedbacks;
+        [FormerlySerializedAs("additiveHitFeedbacks")]
+        [SerializeField] private FeedbackPlayer addtiveHitFeedbacks;
         [SerializeField] private FeedbackPlayer deathFeedbacks;
         private Agent _agent;
         private StunGaugeModule _stunGauge;
@@ -32,12 +34,12 @@ namespace Member.KYM.Scripts.Agents
 
         private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
         {
-            if (!_agent.CanApplyHitReaction || additiveHitFeedbacks == null) return;
+            if (!_agent.CanApplyHitReaction || addtiveHitFeedbacks == null) return;
 
-            if (reaction == HitReactionType.Additive)
-                additiveHitFeedbacks.PlayAllFeedbacks();
+            if (reaction == HitReactionType.AddtiveHit)
+                addtiveHitFeedbacks.PlayAllFeedbacks();
             else
-                additiveHitFeedbacks.StopAllFeedbacks();
+                addtiveHitFeedbacks.StopAllFeedbacks();
         }
 
         private void HandleHit()
@@ -47,8 +49,8 @@ namespace Member.KYM.Scripts.Agents
 
         private void HandleDeath()
         {
-            if (additiveHitFeedbacks != null)
-                additiveHitFeedbacks.StopAllFeedbacks();
+            if (addtiveHitFeedbacks != null)
+                addtiveHitFeedbacks.StopAllFeedbacks();
 
             if (deathFeedbacks != null) deathFeedbacks.PlayAllFeedbacks();
         }

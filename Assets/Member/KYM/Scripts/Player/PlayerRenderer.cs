@@ -27,8 +27,8 @@ namespace Member.KYM.Scripts.Player
 
         [Header("피격 애니메이션")]
         [SerializeField] private AnimParamSO lightHitParam;
+        [SerializeField] private AnimParamSO middleHitParam;
         [SerializeField] private AnimParamSO heavyHitParam;
-        [SerializeField] private AnimParamSO launchHitParam;
 
         private PlayerMover _mover;
         private PlayerWeaponHolder _weaponHolder;
@@ -67,8 +67,8 @@ namespace Member.KYM.Scripts.Player
         {
             AnimParamSO animation = reaction switch
             {
-                HitReactionType.Heavy => heavyHitParam,
-                HitReactionType.Launch => launchHitParam,
+                HitReactionType.MiddleHit => middleHitParam,
+                HitReactionType.HeavyHit => heavyHitParam,
                 _ => lightHitParam
             };
 

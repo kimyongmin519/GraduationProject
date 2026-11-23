@@ -13,8 +13,6 @@ namespace Member.KYM.Scripts.Player.FSM
         private readonly PlayerMover _playerMover;
         private bool _previousManualMove;
         private bool _previousAnimatorRotation;
-        private bool _previousVerticalRootMotion;
-        private bool _previousUseRootMotion;
         private int _hitClipHash;
 
         public PlayerStunHitState(Agent agent, int stateClipHash) : base(agent, stateClipHash)
@@ -28,15 +26,7 @@ namespace Member.KYM.Scripts.Player.FSM
         public override void Enter(float transitionDuration, int layerIndex = 0)
         {
             _skillModule.StopSkillIfNotFinished();
-
-            _previousVerticalRootMotion = _playerMover.UseVerticalRootMotion;
-            _previousUseRootMotion = _playerRenderer.UseRootMotion;
-
-            bool isLaunch = _player.ActionData.HitReaction == HitReactionType.Launch;
-            _playerMover.SetVerticalRootMotion(isLaunch);
-
-            if (isLaunch)
-                _playerRenderer.UseRootMotion = true;
+            _playerMover.SetVerticalRootMotion(false);
 
             _previousManualMove = _controlMovement.CanManualMove;
             _previousAnimatorRotation = _playerRenderer.UpdateRotationByAnimator;
@@ -56,6 +46,9 @@ namespace Member.KYM.Scripts.Player.FSM
 
             _hitClipHash = _playerRenderer.GetHitClipHash(_player.ActionData.HitReaction);
 
+            if (_player.ActionData.HitReaction == HitReactionType.MiddleHit)
+                _playerMover.RotateTo(_player.ActionData.HitNormal);
+            
             _playerRenderer.PlayClip(
                 _hitClipHash,
                 crossFadeDuration: transitionDuration,
@@ -66,8 +59,6 @@ namespace Member.KYM.Scripts.Player.FSM
         public override void Exit()
         {
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
-            _playerMover.SetVerticalRootMotion(_previousVerticalRootMotion);
-            _playerRenderer.UseRootMotion = _previousUseRootMotion;
             _controlMovement.CanManualMove = _previousManualMove;
             _playerRenderer.UpdateRotationByAnimator = _previousAnimatorRotation;
             base.Exit();

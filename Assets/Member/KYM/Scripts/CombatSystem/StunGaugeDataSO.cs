@@ -5,10 +5,10 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public enum HitReactionType
     {
-        Additive,
-        Light,
-        Heavy,
-        Launch
+        AddtiveHit = 0,
+        LightHit = 1,
+        MiddleHit = 2,
+        HeavyHit = 3
     }
 
     [Serializable]
@@ -23,6 +23,8 @@ namespace Member.KYM.Scripts.CombatSystem
     {
         [Min(0f)] public float maxGauge = 100f;
         [Min(0f)] public float decreasePerSecond = 10f;
+        [Tooltip("LightHit 이상 경직이 발생하면 스턴 게이지를 0으로 초기화합니다.")]
+        public bool resetGaugeOnStun;
 
         public StunStageData[] stages;
     }

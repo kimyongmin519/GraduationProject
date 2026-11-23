@@ -56,7 +56,7 @@ namespace Member.KYM.Scripts.Player.Combat
 
             WeaponDataSO data = CurrentWeaponData;
             if (!data.TryGetAttack(type, out WeaponAttackDataSO attack)) return false;
-            selection = new WeaponAttackSelection(data, data.BaseDamage, attack);
+            selection = new WeaponAttackSelection(data, data.BaseDamage, data.BaseAttackStrength, attack);
             return true;
         }
 

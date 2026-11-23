@@ -32,19 +32,31 @@ namespace Member.KYM.Scripts.Player.FSM
         public override void Enter(float transitionDuration, int layerIndex = 0)
         {
             _bonfire = (Bonfire)_interaction.Target;
-            _interaction.SaveCheckpoint(_bonfire);
+            bool isRespawnStand = _interaction.IsRespawnStand;
+            if (!isRespawnStand)
+                _interaction.SaveCheckpoint(_bonfire);
             _phase = RestPhase.SittingDown;
             _previousManualMove = _controlMovement.CanManualMove;
             _controlMovement.CanManualMove = false;
             _controlMovement.SetMovementDirection(Vector2.zero);
             _controlMovement.SetMovementVelocity(Vector3.zero);
 
-            Pose pose = _bonfire.GetInteractionPose(_player.transform.position);
-            _mover.Teleport(pose.position, pose.rotation);
+            if (!isRespawnStand)
+            {
+                Pose pose = _bonfire.GetInteractionPose(_player.transform.position);
+                _mover.Teleport(pose.position, pose.rotation);
+            }
             _wasWeaponOnBack = _weaponSockets.IsOnBack;
             _weaponSockets.ShowOnBack();
 
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
+            if (isRespawnStand)
+            {
+                _phase = RestPhase.Seated;
+                TryStand();
+                return;
+            }
+
             _renderer.PlayClip(_bonfire.SitAnimParam.ParamHash, transitionDuration, 0f, layerIndex);
         }
 

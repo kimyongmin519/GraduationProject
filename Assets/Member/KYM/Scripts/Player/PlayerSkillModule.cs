@@ -32,7 +32,8 @@ namespace Member.KYM.Scripts.Player
         private float _atkSpeed = 1f;
         
         protected override bool CanStartSkill =>
-            !Player.IsDead && !Player.IsHit && !Player.IsClimbing && !Player.IsResting && !_controlModule.IsLocked;
+            !Player.IsDead && !Player.IsHit && !Player.IsClimbing && !Player.IsResting
+            && !Player.IsKnockedDown && !Player.IsGettingUp && !_controlModule.IsLocked;
 
         protected override void InitializeOwner(ModuleOwner owner)
         {

@@ -1,13 +1,15 @@
 ﻿using GGMLib.CoreLibrary;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.CoreSystem.Feedback
 {
     public class HitImpactAnimFeedback : AbstractFeedback
     {
         [SerializeField] private Animator animator;
-        [SerializeField] private AnimParamSO hitParam;
+        [FormerlySerializedAs("hitParam")]
+        [SerializeField] private AnimParamSO addtiveHitParam;
 
         [Header("피격 레이어 설정")]
         [SerializeField] private string layerName = "Additive Layer";
@@ -20,9 +22,7 @@ namespace Member.KYM.Scripts.CoreSystem.Feedback
         {
             _layerIndex = animator.GetLayerIndex(layerName);
             
-            
-            Debug.Assert(_layerIndex > 0,
-                "피격 반응은 별도의 Additive 레이어가 필요합니다.");
+            Debug.Assert(_layerIndex > 0, $"피격 반응은 별도의 Additive 레이어가 필요합니다. {gameObject.name}");
 
             StopFeedback();
         }
@@ -32,7 +32,7 @@ namespace Member.KYM.Scripts.CoreSystem.Feedback
             animator.SetLayerWeight(_layerIndex, weight);
 
             // 기본 동작은 유지하고 피격 레이어만 처음부터 재생한다.
-            animator.CrossFadeInFixedTime(hitParam.ParamHash, crossFadeDuration,
+            animator.CrossFadeInFixedTime(addtiveHitParam.ParamHash, crossFadeDuration,
                 _layerIndex, 0f);
         }
 

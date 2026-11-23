@@ -7,6 +7,7 @@ namespace Member.KYM.Scripts.CombatSystem
     {
         public float DamageAmount;
         public float AttackStrength;
+        public Vector3 ImpactDirection;
         public Vector3 HitPoint;
         public Vector3 HitNormal;
         public ModuleOwner Attacker;
@@ -19,6 +20,7 @@ namespace Member.KYM.Scripts.CombatSystem
         {
             DamageAmount = damageAmount;
             AttackStrength = 0f;
+            ImpactDirection = Vector3.zero;
             HitPoint = hitPoint;
             HitNormal = hitNormal;
             Attacker = attacker;

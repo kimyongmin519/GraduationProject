@@ -48,6 +48,7 @@ namespace Member.KYM.Scripts.Enemies
 
         private INavMovement _navMovement;
         private IKnockbackable _knockback;
+        private IVerticalRootMotionMover _verticalMover;
         private NavMeshAgent _navAgent;
         private IActorStatModule _statModule;
 
@@ -56,6 +57,9 @@ namespace Member.KYM.Scripts.Enemies
         private float _moveSpeedMultiplier;
 
         public bool NavigationAnimationPaused { get; set; }
+
+        protected bool IsControllingVerticalMovement =>
+            _verticalMover != null && _verticalMover.VerticalMode != VerticalMovementMode.Normal;
 
         public bool UpdateRotationByAnimator
         {
@@ -75,6 +79,7 @@ namespace Member.KYM.Scripts.Enemies
             base.Initialize(owner);
             _navMovement = owner.GetModule<INavMovement>();
             _knockback = owner.GetModule<IKnockbackable>();
+            _verticalMover = owner.GetModule<IVerticalRootMotionMover>();
             _trigger = owner.GetModule<AgentTrigger>();
             Debug.Assert(_navMovement != null, "NavAgentRenderer는 INavMovement가 필요합니다.");
             _statModule = owner.GetModule<IActorStatModule>();
@@ -110,6 +115,16 @@ namespace Member.KYM.Scripts.Enemies
 
         protected override void ApplyRootMotion()
         {
+            if (IsControllingVerticalMovement)
+            {
+                Vector3 deltaPosition = Animator.deltaPosition;
+
+                if (IsFinite(deltaPosition))
+                    _verticalMover.ApplyVerticalRootMotion(deltaPosition);
+
+                return;
+            }
+
             if (!isActiveAndEnabled || _navAgent == null || !_navAgent.isActiveAndEnabled
                 || !_navAgent.isOnNavMesh || _knockback is { IsKnockbackActive: true }) return;
             if (_navMovement.IsTurning)
@@ -144,6 +159,12 @@ namespace Member.KYM.Scripts.Enemies
 
         protected virtual void Update()
         {
+            if (IsControllingVerticalMovement)
+            {
+                ResetVelocity();
+                return;
+            }
+
             // 페이즈 전환 중에는 추격 보정만 멈추고 OnAnimatorMove의 루트 모션은 유지한다.
             if (NavigationAnimationPaused)
             {

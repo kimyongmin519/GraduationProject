@@ -18,6 +18,7 @@ namespace Member.KYM.Scripts.CombatSystem.WeaponSystem
     {
         [field:SerializeField] public WeaponType WeaponType { get; private set; }
         [field: SerializeField, Min(0f)] public float BaseDamage { get; private set; } = 5f;
+        [field: SerializeField, Min(0f)] public float BaseAttackStrength { get; private set; }
         [field:SerializeField] public WeaponAttackEntry[] Attacks { get; private set; }
         [field: SerializeField] public AbstractPlayerWeapon WeaponPrefab { get; private set; }
 

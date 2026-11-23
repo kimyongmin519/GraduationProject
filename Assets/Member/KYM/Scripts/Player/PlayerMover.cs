@@ -91,6 +91,9 @@ namespace Member.KYM.Scripts.Player
 
         public bool CanManualMove { get; set; } = true;
         public bool UseVerticalRootMotion { get; private set; }
+        public VerticalMovementMode VerticalMode => UseVerticalRootMotion
+            ? VerticalMovementMode.RootMotion
+            : VerticalMovementMode.Normal;
         public Vector3 Velocity => _velocity;
         public bool IsGround => _characterController.isGrounded;
 

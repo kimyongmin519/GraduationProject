@@ -3,6 +3,8 @@ using Member.KYM.Scripts.Player.Interaction;
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using System.Collections;
+using Member.KYM.Scripts.CoreSystem.Managers;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 
 namespace Member.KYM.Scripts.Player
@@ -30,12 +32,16 @@ namespace Member.KYM.Scripts.Player
 
         private ModuleOwner _owner;
         private PlayerMover _mover;
+        private PlayerControlModule _control;
+        private PlayerInteractionModule _interaction;
         private Pose _initialSpawnPose;
 
         public void Initialize(ModuleOwner owner)
         {
             _owner = owner;
             _mover = owner.GetModule<PlayerMover>();
+            _control = owner.GetModule<PlayerControlModule>();
+            _interaction = owner.GetModule<PlayerInteractionModule>();
             Transform playerRoot = owner.transform;
             _initialSpawnPose = new Pose(playerRoot.position, playerRoot.rotation);
             LastRespawnPose = _initialSpawnPose;
@@ -96,6 +102,7 @@ namespace Member.KYM.Scripts.Player
         public void MoveToRespawnPoint()
         {
             Pose respawnPose = _initialSpawnPose;
+            Bonfire respawnBonfire = null;
             var playerScene = _owner.gameObject.scene;
 
             if (LastCheckpointId is {} checkpointId && LastCheckpointScenePath == playerScene.path) //LastCheckPointId에 값이 있다면 checkpointID에 넣어준다.
@@ -110,12 +117,27 @@ namespace Member.KYM.Scripts.Player
 
                     Transform point = bonfire.RespawnPoint;
                     respawnPose = new Pose(point.position, point.rotation);
+                    respawnBonfire = bonfire;
                     break;
                 }
             }
 
             LastRespawnPose = respawnPose;
             _mover.Teleport(respawnPose.position, respawnPose.rotation);
+            if (respawnBonfire != null)
+                StartCoroutine(StandUpAfterRespawn(respawnBonfire));
+        }
+
+        private IEnumerator StandUpAfterRespawn(Bonfire bonfire)
+        {
+            _control.LockControl();
+            // 씬의 Start와 로딩 화면 전환이 끝난 뒤 일어서기를 시작한다.
+            yield return null;
+            while (SceneLoadManager.Instance?.IsLoading == true)
+                yield return null;
+
+            _control.UnlockControl();
+            _interaction.BeginRespawnStand(bonfire);
         }
     }
 }

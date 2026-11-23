@@ -12,7 +12,10 @@ namespace Member.KYM.Scripts.Enemies
         private EnemyDataSO _enemyData;
         public float StopDistance => _enemyData.StopDistance;
 
-        public bool UseVerticalRootMotion { get; private set; }
+        private VerticalMovementMode _verticalMovementMode;
+
+        public VerticalMovementMode VerticalMode => _verticalMovementMode;
+        public bool UseVerticalRootMotion => _verticalMovementMode == VerticalMovementMode.RootMotion;
         private bool _verticalResumePosition;
         private bool _verticalResumeRotation;
         private bool _verticalResumeStopped;
@@ -27,6 +30,15 @@ namespace Member.KYM.Scripts.Enemies
         private bool _turnResumeStopped;
         private bool _turnResumeRotation;
         public bool IsTurning { get; private set; }
+
+        //중력 관련
+        [SerializeField, Min(0f)] private float fallGravity = 9.8f;
+
+        private float _fallVelocity;
+
+        private bool IsControllingVerticalMovement =>
+            _verticalMovementMode != VerticalMovementMode.Normal;
+
         public float RemainingTurnAngle
         {
             get
@@ -41,7 +53,7 @@ namespace Member.KYM.Scripts.Enemies
 
         public bool BeginTurn(Transform target, float tolerance)
         {
-            if (UseVerticalRootMotion) return false;
+            if (IsControllingVerticalMovement) return false;
 
             if (!isActiveAndEnabled || !CanUseAgent || IsKnockbackActive || target == null) return false;
             CancelSmoothRotate();
@@ -81,7 +93,7 @@ namespace Member.KYM.Scripts.Enemies
 
         public void ApplyKnockback(Vector3 direction, float speed, float duration)
         {
-            if (UseVerticalRootMotion) return;
+            if (IsControllingVerticalMovement) return;
 
             direction.y = 0f;
             if (!isActiveAndEnabled || !CanUseAgent || direction.sqrMagnitude < Mathf.Epsilon
@@ -97,6 +109,12 @@ namespace Member.KYM.Scripts.Enemies
 
         private void LateUpdate()
         {
+            if (_verticalMovementMode == VerticalMovementMode.Falling)
+            {
+                UpdateFalling();
+                return;
+            }
+
             if (UseVerticalRootMotion) return;
 
             UpdateSmoothRotate();
@@ -129,8 +147,8 @@ namespace Member.KYM.Scripts.Enemies
 
         private void OnDisable()
         {
-            if (UseVerticalRootMotion)
-                SetVerticalRootMotion(false);
+            if (IsControllingVerticalMovement)
+                EndVerticalMovement();
 
             CancelSmoothRotate();
             CancelTurn();
@@ -158,35 +176,80 @@ namespace Member.KYM.Scripts.Enemies
                 if (IsKnockbackActive)
                     EndKnockback();
 
-                _verticalResumePosition = NavAgent.updatePosition;
-                _verticalResumeRotation = NavAgent.updateRotation;
-                _verticalResumeStopped = NavAgent.isStopped;
+                if (_verticalMovementMode == VerticalMovementMode.Normal)
+                {
+                    _verticalResumePosition = NavAgent.updatePosition;
+                    _verticalResumeRotation = NavAgent.updateRotation;
+                    _verticalResumeStopped = NavAgent.isStopped;
+                }
 
                 NavAgent.isStopped = true;
                 NavAgent.velocity = Vector3.zero;
                 NavAgent.updatePosition = false;
                 NavAgent.updateRotation = false;
+
+                _fallVelocity = 0f;
+                _verticalMovementMode = VerticalMovementMode.RootMotion;
             }
             else
             {
-                if (CanUseAgent)
-                {
-                    NavAgent.Warp(NavAgent.nextPosition);
-                    NavAgent.isStopped = _verticalResumeStopped;
-                }
+                _fallVelocity = 0f;
+                _verticalMovementMode = VerticalMovementMode.Falling;
 
-                NavAgent.updatePosition = _verticalResumePosition;
-                NavAgent.updateRotation = _verticalResumeRotation;
+                if (CanUseAgent
+                    && NavAgent.transform.position.y <= NavAgent.nextPosition.y)
+                    EndVerticalMovement();
+            }
+        }
+
+        private void EndVerticalMovement()
+        {
+            if (CanUseAgent)
+            {
+                NavAgent.Warp(NavAgent.nextPosition);
+                NavAgent.isStopped = _verticalResumeStopped;
             }
 
-            UseVerticalRootMotion = active;
+            NavAgent.updatePosition = _verticalResumePosition;
+            NavAgent.updateRotation = _verticalResumeRotation;
+
+            _fallVelocity = 0f;
+            _verticalMovementMode = VerticalMovementMode.Normal;
+        }
+
+        private void UpdateFalling()
+        {
+            if (!CanUseAgent) return;
+
+            _fallVelocity -= fallGravity * Time.deltaTime;
+
+            Vector3 position = NavAgent.transform.position;
+            float groundHeight = NavAgent.nextPosition.y;
+
+            position.y += _fallVelocity * Time.deltaTime;
+
+            if (position.y <= groundHeight)
+            {
+                position.y = groundHeight;
+                NavAgent.transform.position = position;
+
+                EndVerticalMovement();
+                return;
+            }
+
+            NavAgent.transform.position = position;
         }
 
         public void ApplyVerticalRootMotion(Vector3 deltaPosition)
         {
-            if (!UseVerticalRootMotion || !CanUseAgent) return;
+            if (_verticalMovementMode == VerticalMovementMode.Normal || !CanUseAgent)
+                return;
 
-            Vector3 position = NavAgent.transform.position + deltaPosition;
+            Vector3 position = NavAgent.transform.position;
+
+            if (_verticalMovementMode == VerticalMovementMode.RootMotion)
+                position.y += deltaPosition.y;
+
             Vector3 horizontalDelta = new(deltaPosition.x, 0f, deltaPosition.z);
 
             NavAgent.Move(horizontalDelta);
@@ -202,7 +265,8 @@ namespace Member.KYM.Scripts.Enemies
             get => NavAgent != null ? NavAgent.velocity : Vector3.zero;
             set
             {
-                if(NavAgent != null && !IsKnockbackActive && !IsTurning)
+                if (NavAgent != null && !IsControllingVerticalMovement
+                    && !IsKnockbackActive && !IsTurning)
                     NavAgent.velocity = value;
             }
         }
@@ -224,7 +288,8 @@ namespace Member.KYM.Scripts.Enemies
             {
                 if(NavAgent != null)
                 {
-                    if (IsTurning) _turnResumeStopped = value;
+                    if (IsControllingVerticalMovement) _verticalResumeStopped = value;
+                    else if (IsTurning) _turnResumeStopped = value;
                     else if (IsKnockbackActive) _resumeStopped = value;
                     else NavAgent.isStopped = value;
                 }
@@ -258,7 +323,7 @@ namespace Member.KYM.Scripts.Enemies
 
         public bool BeginSmoothRotate(Transform target, float rotateSpeed, float duration)
         {
-            if (UseVerticalRootMotion) return false;
+            if (IsControllingVerticalMovement) return false;
 
             if (!isActiveAndEnabled || !CanUseAgent || IsKnockbackActive
                 || target == null || rotateSpeed <= 0f || duration < 0f)

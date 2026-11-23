@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2dd922ae02c94c87a66e46a10a7319b9, type: 3}
+  m_Name: HitParamBlackboard
+  m_EditorClassIdentifier: Unity.Behavior.Authoring::Unity.Behavior.BehaviorBlackboardAuthoringAsset
+  AssetID:
+    m_Value0: 14140241270673876802
+    m_Value1: 2441136321125627433
+  m_Variables:
+  - rid: 1183294934407970914
+  - rid: 1183294934407970916
+  - rid: 1183294934407970918
+  - rid: 1183294934407971075
+  m_VersionTimestamp: 639310209130718508
+  m_CommandBuffer:
+    m_Commands: []
+  m_RuntimeBlackboardAsset: {fileID: 2050139991362202789}
+  references:
+    version: 2
+    RefIds:
+    - rid: 1183294934407970914
+      type: {class: 'TypedVariableModel`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 125471644475058299
+          m_Value1: 630265820882097218
+        Name: LightHit_Param
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 11400000, guid: 9422d11b0f07c7d419d513b81d46bc55, type: 2}
+    - rid: 1183294934407970916
+      type: {class: 'TypedVariableModel`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 7263047267649690020
+          m_Value1: 437451764399477848
+        Name: MiddleHit_Param
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 11400000, guid: e72063207c63f7b4a8f626e5288faf46, type: 2}
+    - rid: 1183294934407970918
+      type: {class: 'TypedVariableModel`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 4165073589769965712
+          m_Value1: 6177108691527194192
+        Name: HeavyHit_Param
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 11400000, guid: 6034e15bba77e044d89695e5051c5f9b, type: 2}
+    - rid: 1183294934407971075
+      type: {class: 'TypedVariableModel`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior.GraphFramework, asm: Unity.Behavior.GraphFramework}
+      data:
+        ID:
+          m_Value0: 13361953797483912806
+          m_Value1: 5786062362833967764
+        Name: SelectedHitParam
+        IsExposed: 1
+        m_IsShared: 0
+        m_Value: {fileID: 0}
+--- !u!114 &2050139991362202789
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5c02bb70996b49eba31d0c206e28da24, type: 3}
+  m_Name: HitParamBlackboard
+  m_EditorClassIdentifier: Unity.Behavior::Unity.Behavior.RuntimeBlackboardAsset
+  VersionTimestamp: 639310209130718508
+  AssetID:
+    m_Value0: 14140241270673876802
+    m_Value1: 2441136321125627433
+  m_Blackboard:
+    m_Variables:
+    - rid: 1183294934407970915
+    - rid: 1183294934407970917
+    - rid: 1183294934407970919
+    - rid: 1183294934407971176
+  m_SharedBlackboardVariableGuids: []
+  references:
+    version: 2
+    RefIds:
+    - rid: 1183294934407970915
+      type: {class: 'BlackboardVariable`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 125471644475058299
+          m_Value1: 630265820882097218
+        Name: LightHit_Param
+        m_Value: {fileID: 11400000, guid: 9422d11b0f07c7d419d513b81d46bc55, type: 2}
+    - rid: 1183294934407970917
+      type: {class: 'BlackboardVariable`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 7263047267649690020
+          m_Value1: 437451764399477848
+        Name: MiddleHit_Param
+        m_Value: {fileID: 11400000, guid: e72063207c63f7b4a8f626e5288faf46, type: 2}
+    - rid: 1183294934407970919
+      type: {class: 'BlackboardVariable`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 4165073589769965712
+          m_Value1: 6177108691527194192
+        Name: HeavyHit_Param
+        m_Value: {fileID: 11400000, guid: 6034e15bba77e044d89695e5051c5f9b, type: 2}
+    - rid: 1183294934407971176
+      type: {class: 'BlackboardVariable`1[[Member.KYM.Scripts.CoreSystem.AnimationSystem.AnimParamSO, Assembly-CSharp]]', ns: Unity.Behavior, asm: Unity.Behavior}
+      data:
+        GUID:
+          m_Value0: 13361953797483912806
+          m_Value1: 5786062362833967764
+        Name: SelectedHitParam
+        m_Value: {fileID: 0}

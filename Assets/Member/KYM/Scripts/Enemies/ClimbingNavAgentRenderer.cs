@@ -15,12 +15,24 @@ namespace Member.KYM.Scripts.Enemies
 
         protected override void Update()
         {
+            if (IsControllingVerticalMovement)
+            {
+                base.Update();
+                return;
+            }
+
             if (!_climbModule.UpdateClimb())
                 base.Update();
         }
 
         protected override void ApplyRootMotion()
         {
+            if (IsControllingVerticalMovement)
+            {
+                base.ApplyRootMotion();
+                return;
+            }
+
             if (_climbModule.IsClimbing)
             {
                 _climbModule.ApplyClimbRootMotion(Animator.deltaPosition);

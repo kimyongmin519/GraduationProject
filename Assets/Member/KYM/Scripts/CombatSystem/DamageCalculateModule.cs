@@ -31,7 +31,8 @@ namespace Member.KYM.Scripts.CombatSystem
         public DamageData CreateDamage(WeaponAttackSelection attack, AttackStepData step, Vector3 direction)
         {
             DamageData damage = CreateDamage(attack.BaseDamage, step.damageMultiplier, direction);
-            damage.AttackStrength = step.attackStrength;
+            damage.AttackStrength = Mathf.Max(0f, attack.BaseAttackStrength) * Mathf.Max(0f, step.attackStrengthMultiplier);
+            damage.ImpactDirection = _owner.transform.TransformDirection(step.impactDirection.normalized);
             damage.KnockbackForce = step.knockbackForce;
             damage.KnockbackDuration = Mathf.Max(0f, step.knockbackDuration);
             return damage;
@@ -41,6 +42,7 @@ namespace Member.KYM.Scripts.CombatSystem
         {
             DamageData damage = CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
             damage.AttackStrength = skill.attackStrength;
+            damage.ImpactDirection = _owner.transform.TransformDirection(skill.impactDirection.normalized);
             return damage;
         }
         

@@ -5,6 +5,13 @@ namespace Member.KYM.Scripts.Enemies.BT
     [BlackboardEnum]
     public enum EnemyState
     {
-        IDLE, MOVE, COMBAT, STUN_HIT, DEATH, PHASE_TRANSITION
+        IDLE = 0,
+        MOVE = 1,
+        COMBAT = 2,
+        STUN_HIT = 3,
+        DEATH = 4,
+        PHASE_TRANSITION = 5,
+        KNOCKDOWN = 6,
+        GET_UP = 7
     }
 }

@@ -8,6 +8,8 @@ namespace Member.KDH._03.Scripts.Interaction
         private IInteractable interactable;
         private PlayerInteract player;
 
+        public PlayerInteract Player => player;
+
         private void Reset()
         {
             SphereCollider col = GetComponent<SphereCollider>();

@@ -27,6 +27,16 @@ namespace Member.KDH._03.Scripts.Interaction
         private float lidAngle;
         private float lidShake;
 
+        private void Awake()
+        {
+            lidStart = lid.localEulerAngles;
+        }
+
+        private void Start()
+        {
+            Refresh();
+        }
+
         public Pose GetInteractionPose(Vector3 playerPos)
         {
             return new Pose(InteractionPoint.position, InteractionPoint.rotation);
@@ -48,7 +58,7 @@ namespace Member.KDH._03.Scripts.Interaction
 
             _isOpen = true;
             OpenLid();
-            GetComponentInChildren<InteractTrigger>().gameObject.SetActive(false);
+            GetComponentInChildren<InteractTrigger>(true).gameObject.SetActive(false);
         }
 
         public string GetInteractText()
@@ -74,7 +84,6 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void OpenLid()
         {
-            lidStart = lid.localEulerAngles;
             lidAngle = lidStart.x;
 
             LSequence.Create()
@@ -107,6 +116,19 @@ namespace Member.KDH._03.Scripts.Interaction
             {
                 _isOpen = isOpen;
             }
+
+            Refresh();
+        }
+
+        private void Refresh()
+        {
+            if (!_isOpen)
+                return;
+
+            lidAngle = openAngle;
+            lidShake = 0f;
+            UpdateLid();
+            GetComponentInChildren<InteractTrigger>(true).gameObject.SetActive(false);
         }
     }
 }

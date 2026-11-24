@@ -19,9 +19,9 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
         public static bool IsTalking { get; private set; }
 
-        private TalkNpc npc;
-        private int index;
-        private bool canNext;
+        private TalkNpc _npc;
+        private int _index;
+        private bool _canNext;
 
         private void Awake()
         {
@@ -44,8 +44,8 @@ namespace Member.KDH._03.Scripts.NpcTalk
             if (IsTalking)
                 return;
 
-            npc = target;
-            index = 0;
+            _npc = target;
+            _index = 0;
             StartCoroutine(OpenTalk());
         }
 
@@ -55,20 +55,22 @@ namespace Member.KDH._03.Scripts.NpcTalk
             playerInput.SetPlayerControl(false);
             ShowHud(false);
 
-            npc.talkCamera.SetActive(true);
+            _npc.talkCamera.SetActive(true);
             yield return StartCoroutine(FadeInOut());
 
             talkUI.Show();
-            talkUI.ShowLine(npc.talk.lines[index]);
-            canNext = true;
+            talkUI.ShowLine(_npc.talk.lines[_index]);
+            _canNext = true;
         }
 
         private IEnumerator CloseTalk()
         {
-            canNext = false;
+            _canNext = false;
             talkUI.Hide();
 
-            npc.talkCamera.SetActive(false);
+            if (_npc != null)
+                _npc.talkCamera.SetActive(false);
+
             yield return StartCoroutine(FadeInOut());
 
             ShowHud(true);
@@ -84,7 +86,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
         private void NextLine()
         {
-            if (canNext == false)
+            if (_canNext == false)
                 return;
 
             if (talkUI.IsTyping)
@@ -93,14 +95,14 @@ namespace Member.KDH._03.Scripts.NpcTalk
                 return;
             }
 
-            index++;
+            _index++;
 
-            if (index < npc.talk.lines.Length)
-                talkUI.ShowLine(npc.talk.lines[index]);
+            if (_npc != null && _index < _npc.talk.lines.Length)
+                talkUI.ShowLine(_npc.talk.lines[_index]);
             else
                 StartCoroutine(CloseTalk());
         }
-
+        
         private void ShowHud(bool show)
         {
             for (int i = 0; i < hideObjects.Length; i++)

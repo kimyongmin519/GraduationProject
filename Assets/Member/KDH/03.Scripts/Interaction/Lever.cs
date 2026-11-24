@@ -7,7 +7,7 @@ using UnityEngine.Events;
 
 namespace Member.KDH._03.Scripts.Interaction
 {
-    public class DoorSwitch : MonoBehaviour, IAnimatedInteractable, ISaveable
+    public class Lever : MonoBehaviour, IAnimatedInteractable, ISaveable
     {
         [field: SerializeField] public Transform InteractionPoint { get; private set; }
         [field: SerializeField] public AnimParamSO InteractAnimParam { get; private set; }

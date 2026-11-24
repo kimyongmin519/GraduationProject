@@ -68,7 +68,9 @@ namespace Member.KDH._03.Scripts.NpcTalk
             canNext = false;
             talkUI.Hide();
 
-            npc.talkCamera.SetActive(false);
+            if (npc != null)
+                npc.talkCamera.SetActive(false);
+
             yield return StartCoroutine(FadeInOut());
 
             ShowHud(true);
@@ -95,7 +97,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
             index++;
 
-            if (index < npc.talk.lines.Length)
+            if (npc != null && index < npc.talk.lines.Length)
                 talkUI.ShowLine(npc.talk.lines[index]);
             else
                 StartCoroutine(CloseTalk());

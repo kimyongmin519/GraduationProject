@@ -5755,6 +5755,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e7bd3d4128c74b04848831559716ab91, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.ClimbingNavAgentRenderer
+  hitDirectionYParam: {fileID: 11400000, guid: e6bb0530c4b09914196ed59b0188f90e, type: 2}
   moveSpeedMultiplierParam: {fileID: 11400000, guid: 67846f4e3479f374b9a293f18fcf8880, type: 2}
   moveSpeedStat: {fileID: 11400000, guid: 63bf75d6a01df3e499fee937cdb90d6e, type: 2}
   updateRotation: 1
@@ -9640,6 +9641,7 @@ Transform:
   - {fileID: 1809007115181137802}
   - {fileID: 2806492921618279083}
   - {fileID: 6737680068703017469}
+  - {fileID: 2738624777382131972}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: -90, z: 0}
 --- !u!114 &5016279023393746639
@@ -10354,6 +10356,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 8796927969121091385, guid: 775dd80efd726c3429eab3ccbe8a82a9, type: 3}
   m_PrefabInstance: {fileID: 2852462131636135620}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &2908338779466039137
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 995889933861126510}
+    m_Modifications:
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4754692988513875181, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+      propertyPath: m_Name
+      value: EnemyCoinDropModule
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+--- !u!4 &2738624777382131972 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 1035249624201365093, guid: 287de9a53d61c954f85603f26ebb0458, type: 3}
+  m_PrefabInstance: {fileID: 2908338779466039137}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1001 &3093085346834141678
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10618,6 +10682,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6547515128734476288}
     m_Modifications:
+    - target: {fileID: -3243094653640595312, guid: bf82a18e1303c074a9afdddb272f4dee, type: 3}
+      propertyPath: positionSource
+      value: 
+      objectReference: {fileID: 995889933861126510}
     - target: {fileID: 976897671126118078, guid: bf82a18e1303c074a9afdddb272f4dee, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -11032,6 +11100,10 @@ PrefabInstance:
       propertyPath: targetRenderer
       value: 
       objectReference: {fileID: 6175650604026477647}
+    - target: {fileID: 1039576148360720296, guid: 61dade59d7eabb4408fd4ed42d8fb67c, type: 3}
+      propertyPath: positionSource
+      value: 
+      objectReference: {fileID: 995889933861126510}
     - target: {fileID: 2157113776841284020, guid: 61dade59d7eabb4408fd4ed42d8fb67c, type: 3}
       propertyPath: m_LocalPosition.x
       value: 8.598802
@@ -11074,7 +11146,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3146270765627301675, guid: 61dade59d7eabb4408fd4ed42d8fb67c, type: 3}
       propertyPath: m_Name
-      value: DeathFeedback
+      value: EnemyDeathFeedback
       objectReference: {fileID: 0}
     - target: {fileID: 7229210897223911269, guid: 61dade59d7eabb4408fd4ed42d8fb67c, type: 3}
       propertyPath: visualTrm

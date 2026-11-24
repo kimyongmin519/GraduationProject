@@ -19,6 +19,7 @@ namespace Member.KYM.Scripts.Enemies
         [field: SerializeField] public float DetectRadius { get; private set; } = 5f;
         [field: SerializeField] public float ViewAngle { get; private set; } = 160f;
         [field: SerializeField] public float StopDistance { get; private set; } = 1f;
+        [field: SerializeField, Min(0)] public int CoinReward { get; private set; } = 10;
 
         //이걸 만든 이유가 BT에서는 리플렉션을 쓰기 까다로워서 이렇게 만들었어.
         public float GetFieldValue(EnemyDataField fieldEnum) => fieldEnum switch

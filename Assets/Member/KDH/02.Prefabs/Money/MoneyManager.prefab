@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7336841635941040644}
   - component: {fileID: 4764374505195627943}
+  - component: {fileID: 5492580760074860092}
   m_Layer: 0
   m_Name: MoneyManager
   m_TagString: Untagged
@@ -44,4 +45,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 32f9833af737650428a31bdce76b6928, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.Money.MoneyManager
+  systemChannel: {fileID: 11400000, guid: f5a69a5b794179141852b16bed755e02, type: 2}
   money: 100
+--- !u!114 &5492580760074860092
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8640657516610017221}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7b45f8f178f76343bda5eaa20c3caff, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.Managers.CoinDropManager
+  systemChannel: {fileID: 11400000, guid: f5a69a5b794179141852b16bed755e02, type: 2}
+  poolManager: {fileID: 11400000, guid: a7d8705260bdcf649b37f936989fc070, type: 2}
+  coinPoolItem: {fileID: 11400000, guid: d18c7ab8b55a9f048af325493006871f, type: 2}
+  amountPerCoin: 20
+  maxCoinCount: 20

@@ -4,6 +4,7 @@ using GGMLib.CoreLibrary;
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using UnityEngine;
 using UnityEngine.Events;
 

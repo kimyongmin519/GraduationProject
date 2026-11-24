@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Unity.Cinemachine;
@@ -36,14 +36,21 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         private IEnumerator ReturnToGameplay()
         {
-            // Timeline 종료가 실제 카메라 출력에 반영될 때까지 기다린다.
-            do
+            // Timeline이 카메라 제어를 반환한 뒤 게임 카메라를 현재 추적 위치로 맞춘다.
+            yield return new WaitForEndOfFrame();
+            if (brain != null)
             {
+                if (brain.ActiveVirtualCamera is CinemachineVirtualCameraBase activeCamera)
+                {
+                    activeCamera.PreviousStateIsValid = false;
+                    activeCamera.InternalUpdateCameraState(brain.DefaultWorldUp, -1f);
+                }
+
+                brain.ActiveBlend = null;
                 yield return new WaitForEndOfFrame();
             }
-            while (brain != null && brain.IsBlending);
 
-            uiChannel.RaiseEvent(new FadeOutEvent(revealDuration));
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(revealDuration));
             _returnRoutine = null;
         }
     }

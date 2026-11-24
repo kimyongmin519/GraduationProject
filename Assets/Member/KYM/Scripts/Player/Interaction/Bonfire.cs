@@ -3,6 +3,7 @@ using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using Member.PJM.Scripts.UI;
 using UnityEngine;
 using UnityEngine.Events;
@@ -48,7 +49,7 @@ namespace Member.KYM.Scripts.Player.Interaction
 
         public void Interact() => TryLight();
 
-        public void CompleteRest() => fieldEnemyChannel?.RaiseEvent(new FieldEnemyRespawnEvent(gameObject.scene));
+        public void CompleteRest() => fieldEnemyChannel?.RaiseEvent(FieldEnemyEvents.Respawn.InitData(gameObject.scene));
 
         public bool TryLight()
         {

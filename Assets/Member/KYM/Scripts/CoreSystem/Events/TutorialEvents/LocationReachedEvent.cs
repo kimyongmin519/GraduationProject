@@ -6,13 +6,14 @@ namespace Member.KYM.Scripts.CoreSystem.Events.TutorialEvents
 {
     public sealed class LocationReachedEvent : GameEvent
     {
-        public PlayerController Player { get; }
-        public AssetNameSO Location { get; }
+        public PlayerController Player { get; private set; }
+        public AssetNameSO Location { get; private set; }
 
-        public LocationReachedEvent(PlayerController player, AssetNameSO location)
+        public LocationReachedEvent InitData(PlayerController player, AssetNameSO location)
         {
             Player = player;
             Location = location;
+            return this;
         }
     }
 }

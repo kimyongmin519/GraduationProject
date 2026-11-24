@@ -59,10 +59,12 @@ namespace Member.KYM.Scripts.UI
 
         private void HandleSetLoadingUI(SetLoadingUIEvent evt)
         {
+            bool visible = evt.Visible;
+            Action onCompleted = evt.OnCompleted;
             evt.IsHandled = true;
             CancelPanelFade();
-            _onCompleted = evt.OnCompleted;
-            _panelRoutine = StartCoroutine(FadePanel(evt.Visible));
+            _onCompleted = onCompleted;
+            _panelRoutine = StartCoroutine(FadePanel(visible));
         }
 
         private IEnumerator FadePanel(bool visible)

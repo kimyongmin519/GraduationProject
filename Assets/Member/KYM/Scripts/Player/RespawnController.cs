@@ -44,7 +44,7 @@ namespace Member.KYM.Scripts.Player
             yield return new WaitForSecondsRealtime(gameOverDuration);
 
             string scenePath = respawnModule.LastCheckpointScenePath ?? respawnModule.gameObject.scene.path;
-            uiChannel.RaiseEvent(new SceneLoadRequestEvent(
+            uiChannel.RaiseEvent(SceneLoadEvents.LoadScene.InitData(
                 scenePath, MovePlayerToRespawnPoint, cutCameraAfterLoad: true));
         }
 

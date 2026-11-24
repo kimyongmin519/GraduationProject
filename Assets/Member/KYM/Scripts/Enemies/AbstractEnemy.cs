@@ -30,6 +30,9 @@ namespace Member.KYM.Scripts.Enemies
 
         [SerializeField] private bool isDebugMode = false;
         private BossPhaseModule _phaseModule;
+        private BlackboardVariable<EnemyState> _state;
+        public bool IsStaggered => _state != null && _state.Value is
+            EnemyState.STUN_HIT or EnemyState.KNOCKDOWN or EnemyState.GET_UP;
         protected override bool CanReceiveDamage => _phaseModule == null || !_phaseModule.IsTransitionInvincible;
         protected override bool CanReactToHit => _phaseModule == null || !_phaseModule.IsTransitioning;
         protected override void InitializeModules()
@@ -48,7 +51,10 @@ namespace Member.KYM.Scripts.Enemies
         {
             if (IsDead) return; //사망했다면 피격처리 하지 않는다.
 
-            StateChannel.SendEventMessage(EnemyState.STUN_HIT);
+            SkillModule.StopSkillIfNotFinished();
+            EnemyState state = ActionData.HitReaction == HitReactionType.HeavyHit
+                ? EnemyState.KNOCKDOWN : EnemyState.STUN_HIT;
+            StateChannel.SendEventMessage(state);
         }
 
         protected override void HandleDeath()
@@ -65,6 +71,7 @@ namespace Member.KYM.Scripts.Enemies
         protected virtual void Start()
         {
             SetVariableValue(BtVar.Enemy, this);
+            GetVariable(BtVar.State, out _state);
             if (!GetVariable(BtVar.StateChannel, out BlackboardVariable<StateChannel> stateChannel))
             {
                 Debug.LogError("상태 변경 채널이 존재하지 않습니다.");

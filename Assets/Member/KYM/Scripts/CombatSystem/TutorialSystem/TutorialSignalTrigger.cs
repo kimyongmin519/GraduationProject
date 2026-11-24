@@ -1,4 +1,4 @@
-﻿using GGMLib.EventSystem;
+using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.Events.TutorialEvents;
 using UnityEngine;
@@ -12,7 +12,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         public void SendSignal()
         {
-            tutorialChannel.RaiseEvent(new TutorialSignalEvent(signal));
+            tutorialChannel.RaiseEvent(TutorialGameEvents.Signal.InitData(signal));
         }
     }
 }

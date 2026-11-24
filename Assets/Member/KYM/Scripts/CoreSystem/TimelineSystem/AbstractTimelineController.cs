@@ -23,7 +23,8 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         
         [field:Header("세이브 관련")]
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
-        private FadeInEvent _pendingFade;
+        private bool _isFadePending;
+        private int _fadeRequestVersion;
 
 
         public UnityEvent OnTimelineComplete;
@@ -47,16 +48,15 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         protected void PlayAfterFade(Action onScreenCovered)
         {
-            FadeInEvent request = null;
-            request = new FadeInEvent(fadeBeforePlayDuration, () =>
+            int version = ++_fadeRequestVersion;
+            _isFadePending = true;
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeIn.InitData(fadeBeforePlayDuration, () =>
             {
-                if (_pendingFade != request) return;
+                if (!_isFadePending || _fadeRequestVersion != version) return;
 
-                _pendingFade = null;
+                _isFadePending = false;
                 onScreenCovered();
-            });
-            _pendingFade = request;
-            uiChannel.RaiseEvent(request);
+            }));
         }
 
         /// <summary>
@@ -64,16 +64,17 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         /// </summary>
         protected bool CancelPendingFade()
         {
-            if (_pendingFade == null) return false;
+            if (!_isFadePending) return false;
 
-            _pendingFade = null;
+            _isFadePending = false;
+            _fadeRequestVersion++;
             RevealScreen();
             return true;
         }
 
-        protected void RevealScreen() => uiChannel.RaiseEvent(new FadeOutEvent(fadeBeforePlayDuration));
+        protected void RevealScreen() => uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(fadeBeforePlayDuration));
 
-        protected void RequestReturnFade() => uiChannel.RaiseEvent(new TimelineReturnFadeRequestEvent());
+        protected void RequestReturnFade() => uiChannel.RaiseEvent(SceneLoadEvents.TimelineReturnFade);
 
         protected virtual void Update()
         {

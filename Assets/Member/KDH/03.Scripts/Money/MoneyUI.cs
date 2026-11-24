@@ -10,7 +10,7 @@ namespace Member.KDH._03.Scripts.Money
         private void OnEnable()
         {
             MoneyManager.OnMoneyChanged += Refresh;
-            Refresh(MoneyManager.Instance.money);
+            //Refresh(MoneyManager.Instance.money);
         }
 
         private void OnDisable()

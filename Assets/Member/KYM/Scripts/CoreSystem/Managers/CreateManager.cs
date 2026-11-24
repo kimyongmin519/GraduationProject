@@ -2,6 +2,7 @@ using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.UI;
 using UnityEngine;
@@ -29,11 +30,13 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
         private void HandleShowDamageText(ShowDamageText evt)
         {
-            FloatingDamageText text = poolManager.Pop<FloatingDamageText>(evt.ItemData);
-            text.OnDisplayEnd += HandleDamageTextEnd;
-            
+            var itemData = evt.ItemData;
+            Vector3 position = evt.Position;
+            float damageAmount = evt.DamageAmount;
             bool isPlayer = evt.Attacker is PlayerController;
-            text.Play(evt.Position, evt.DamageAmount, isPlayer);
+            FloatingDamageText text = poolManager.Pop<FloatingDamageText>(itemData);
+            text.OnDisplayEnd += HandleDamageTextEnd;
+            text.Play(position, damageAmount, isPlayer);
         }
 
         private void HandleDamageTextEnd(FloatingDamageText text)
@@ -44,7 +47,12 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
         private void HandleDisintegrateEffect(ShowDisintegrateEffect evt)
         {
-            PoolableVfx vfx = poolManager.Pop<PoolableVfx>(evt.ItemData);
+            var itemData = evt.ItemData;
+            Vector3 position = evt.Position;
+            Quaternion rotation = evt.Rotation;
+            Transform visual = evt.VisualTrm;
+            SkinnedMeshRenderer meshRenderer = evt.MeshRenderer;
+            PoolableVfx vfx = poolManager.Pop<PoolableVfx>(itemData);
             if (vfx.PlayableVfx is not DisintegrateVfx disintegrate)
             {
                 Debug.LogError("사망 VFX 풀 프리팹에 DisintegrateVfx가 필요합니다.", vfx);
@@ -52,17 +60,21 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 return;
             }
 
-            disintegrate.SetEffectData(evt.VisualTrm, evt.MeshRenderer);
+            disintegrate.SetEffectData(visual, meshRenderer);
             vfx.OnVfxEnd += HandleVfxEnd;
-            vfx.PlayVfx(evt.Position, evt.Rotation);
+            vfx.PlayVfx(position, rotation);
         }
 
         private void HandleShowPoolingEffect(ShowPoolingEffect evt)
         {
-            PoolableVfx vfx = poolManager.Pop<PoolableVfx>(evt.ItemData);
-            vfx.transform.localScale = Vector3.one * evt.Scale;
+            var itemData = evt.ItemData;
+            Vector3 position = evt.Position;
+            Quaternion rotation = evt.Rotation;
+            float scale = evt.Scale;
+            PoolableVfx vfx = poolManager.Pop<PoolableVfx>(itemData);
+            vfx.transform.localScale = Vector3.one * scale;
             vfx.OnVfxEnd += HandleVfxEnd;
-            vfx.PlayVfx(evt.Position, evt.Rotation);
+            vfx.PlayVfx(position, rotation);
         }
 
         private void HandleVfxEnd(PoolableVfx vfx)

@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
@@ -22,7 +21,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private Transform _facingTarget;
         private OverlapDamageCaster _damageCaster;
         private DamageCalculateModule _damageCalculate;
-        protected IReadOnlyList<AnimParamSO> AttackAnimParams => attackAnimParams;
+        protected virtual SkillDataSO CurrentAttackData => SkillData;
 
         public override void InitializeSkill(AbstractSkillModule skillModule)
         {
@@ -45,16 +44,21 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         public override bool CanUseSkill(GameObject target = null)
         {
-            if (target == null || attackAnimParams == null || attackAnimParams.Length == 0)
+            if (target == null || !HasValidAttacks())
                 return false;
-
-            foreach (AnimParamSO attackParam in attackAnimParams)
-                if (attackParam == null) return false;
 
             Vector3 distanceToTarget = target.transform.position - _ownerEnemy.transform.position;
             distanceToTarget.y = 0;
 
             return NormalizedCooldown >= 1f && distanceToTarget.sqrMagnitude <= SkillData.skillRange * SkillData.skillRange;
+        }
+
+        protected virtual bool HasValidAttacks()
+        {
+            if (attackAnimParams == null || attackAnimParams.Length == 0) return false;
+            foreach (AnimParamSO attackParam in attackAnimParams)
+                if (attackParam == null) return false;
+            return true;
         }
 
         public override void UseSkill(GameObject target = null)
@@ -85,7 +89,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         {
             if (!IsUsing || !IsCurrentAttackEvent(animationEvent)) return;
 
-            DamageData damageData = _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward);
+            DamageData damageData = _damageCalculate.CreateDamage(CurrentAttackData, _ownerEnemy.transform.forward);
             
             Debug.Log(damageData.DamageAmount);
             _damageCaster.BeginDamageCast(damageData);

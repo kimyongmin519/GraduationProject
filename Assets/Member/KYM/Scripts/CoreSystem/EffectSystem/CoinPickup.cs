@@ -1,6 +1,7 @@
 using System;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
+using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 namespace Member.KYM.Scripts.CoreSystem.EffectSystem
@@ -15,10 +16,16 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             Following
         }
         
-        [SerializeField, Min(0f)] private float scatterRadius = 1.5f;
+        [SerializeField, Min(0f)] private float minScatterRadius = 0.75f;
+        [FormerlySerializedAs("scatterRadius")]
+        [SerializeField, Min(0f)] private float maxScatterRadius = 1.5f;
         [SerializeField, Min(0f)] private float scatterHeight = 0.8f;
-        [SerializeField, Min(0.01f)] private float scatterDuration = 0.35f;
-        [SerializeField, Min(0f)] private float followSpeed = 12f;
+        [SerializeField, Min(0.01f)] private float minScatterDuration = 0.5f;
+        [FormerlySerializedAs("scatterDuration")]
+        [SerializeField, Min(0.01f)] private float maxScatterDuration = 0.75f;
+        [SerializeField, Min(0f)] private float minFollowSpeed = 8f;
+        [FormerlySerializedAs("followSpeed")]
+        [SerializeField, Min(0f)] private float maxFollowSpeed = 12f;
         [SerializeField, Min(0f)] private float collectDistance = 0.2f;
         [SerializeField] private float targetHeight = 1f;
         
@@ -28,6 +35,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         private Vector3 _scatterStart;
         private Vector3 _scatterEnd;
         private float _scatterElapsed;
+        private float _scatterDuration;
+        private float _followSpeed;
         private CoinState _state;
         private Transform _target;
         private TrailRenderer[] _trails;
@@ -40,6 +49,13 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             ResetTrails(false);
         }
 
+        private void OnValidate()
+        {
+            maxScatterRadius = Mathf.Max(minScatterRadius, maxScatterRadius);
+            maxScatterDuration = Mathf.Max(minScatterDuration, maxScatterDuration);
+            maxFollowSpeed = Mathf.Max(minFollowSpeed, maxFollowSpeed);
+        }
+
         public void Spawn(int amount, Vector3 position, Transform target)
         {
             ResetTrails(false);
@@ -47,11 +63,15 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             transform.position = position;
             _target = target;
             
-            Vector2 offset = Random.insideUnitCircle * scatterRadius; //이 벡터값을 값 2개를 저장하는 느낌으로 쓸꺼다.
+            float angle = Random.Range(0f, Mathf.PI * 2f);
+            float radius = Random.Range(minScatterRadius, maxScatterRadius);
+            Vector2 offset = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle)) * radius;
 
             _scatterStart = position;
             _scatterEnd = position + new Vector3(offset.x, 0f, offset.y);
             _scatterElapsed = 0f;
+            _scatterDuration = Random.Range(minScatterDuration, maxScatterDuration);
+            _followSpeed = Random.Range(minFollowSpeed, maxFollowSpeed);
             _state = CoinState.Scattering;
             ResetTrails(true);
         }
@@ -85,7 +105,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         private void UpdateScatter()
         {
             _scatterElapsed += Time.deltaTime;
-            float progress = Mathf.Clamp01(_scatterElapsed / scatterDuration);
+            float progress = Mathf.Clamp01(_scatterElapsed / _scatterDuration);
 
             float horizontalProgress = 1f - (1f - progress) * (1f - progress);
             Vector3 position = Vector3.Lerp(
@@ -106,7 +126,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             transform.position = Vector3.MoveTowards(
                 transform.position,
                 destination,
-                followSpeed * Time.deltaTime
+                _followSpeed * Time.deltaTime
             );
 
             float distanceSquared = (destination - transform.position).sqrMagnitude;

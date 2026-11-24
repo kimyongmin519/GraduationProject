@@ -27,7 +27,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b00045f12942b46c698459096c89274e, type: 3}
   m_Name: FullScreenPassRendererFeature
   m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.FullScreenPassRendererFeature
-  m_Active: 1
+  m_Active: 0
   injectionPoint: 600
   fetchColorBuffer: 1
   requirements: 0
@@ -35,6 +35,34 @@ MonoBehaviour:
   passIndex: 0
   bindDepthStencilAttachment: 0
   m_Version: 1
+--- !u!114 &-4430596217657770628
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16bc2bf1ab3bd4540a829407315f01a7, type: 3}
+  m_Name: CameraFeedbackRendererFeature
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks.CameraFeedbackRendererFeature
+  m_Active: 1
+  distortionShader: {fileID: 4800000, guid: 498ba1bafabd1684893dbf9fc225d7c9, type: 3}
+--- !u!114 &-3560673464301777219
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 828483a252b4df0418dfddf2a71931e4, type: 3}
+  m_Name: VoxelVignetteRendererFeature
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks.VoxelVignetteRendererFeature
+  m_Active: 1
+  vignetteShader: {fileID: 4800000, guid: 66ebb3c8820c9f642baeaba777374f31, type: 3}
 --- !u!114 &11400000
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -65,7 +93,9 @@ MonoBehaviour:
   - {fileID: -7630860300440012882}
   - {fileID: 5788478640405699057}
   - {fileID: -6124008752607107107}
-  m_RendererFeatureMap: ad6b866f10d7b46c9906d741bf2cfc70ae77a49dfcbc1996f159519fa7ce5450dd6778637c2603ab
+  - {fileID: -4430596217657770628}
+  - {fileID: -3560673464301777219}
+  m_RendererFeatureMap: ad6b866f10d7b46c9906d741bf2cfc70ae77a49dfcbc1996f159519fa7ce5450dd6778637c2603ab7cbd51df365c83c2bd0e227759f295ce
   xrSystemData: {fileID: 0}
   postProcessData: {fileID: 11400000, guid: 41439944d30ece34e96484bdb6645b55, type: 2}
   m_AssetVersion: 3

@@ -30,7 +30,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
 
-            tutorialChannel.RaiseEvent(new LocationReachedEvent(player, location));
+            tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, location));
         }
 
         private void OnTriggerExit(Collider other)

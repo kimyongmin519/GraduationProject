@@ -23,6 +23,7 @@ namespace Member.KYM.Scripts.Enemies
         private ActorSubStatSO _runtimeCooldownRecoverySpeed;
         public AbstractEnemy Enemy { get; private set; }
         protected override bool CanStartSkill => Enemy != null && !Enemy.IsDead
+            && !Enemy.IsStaggered
             && _climbModule?.IsClimbing != true;
 
         protected override bool CanTarget(GameObject target)

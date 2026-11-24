@@ -10,7 +10,6 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
     public partial class WaitForHitAnimationAction : WaitForAnimationAction
     {
         private IVerticalRootMotionMover _verticalMover;
-        private bool _previousVerticalRootMotion;
 
         protected override Status OnStart()
         {
@@ -22,20 +21,9 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
             _verticalMover = Enemy.Value.NavMovement as IVerticalRootMotionMover;
             if (_verticalMover == null) return Status.Failure;
 
-            _previousVerticalRootMotion = _verticalMover.UseVerticalRootMotion;
-
-            bool isHeavyHit = Enemy.Value.ActionData.HitReaction == HitReactionType.HeavyHit;
-            _verticalMover.SetVerticalRootMotion(isHeavyHit);
+            _verticalMover.SetVerticalRootMotion(false);
 
             return Status.Running;
-        }
-
-        protected override void OnEnd()
-        {
-            base.OnEnd();
-
-            if (_verticalMover != null)
-                _verticalMover.SetVerticalRootMotion(_previousVerticalRootMotion);
         }
     }
 }

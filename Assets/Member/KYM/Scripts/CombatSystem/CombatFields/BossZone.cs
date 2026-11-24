@@ -1,8 +1,10 @@
 using System;
 using System.Collections.Generic;
+using GGMLib.Helpers;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player;
+using Member.PJM.Scripts.UI;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -22,6 +24,9 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         [Header("에너미 감지 부분")]
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private UnityEvent onBossDefeated = new();
+
+        [Header("인디게이터 관련")]
+        [SerializeField] private float showIndicatorDelay;
 
         private readonly HashSet<AbstractEnemy> _enemies = new();
         public bool IsCleared { get; private set; }
@@ -88,7 +93,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             }
         }
 
-        private void HandleEnemyDeath()
+        private async void HandleEnemyDeath()
         {
             if (IsCleared || _enemies.Count == 0) return;
 
@@ -103,10 +108,26 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _playerCombat?.ExitZone(this);
             OnCombatCleared?.Invoke();
             Refresh();
+            
+            await Awaitable.WaitForSecondsAsync(showIndicatorDelay);
+            IndicatorEvents.GreatEnemyFelled();
         }
 
-        private void OnTriggerEnter(Collider other) => Register(other);
-        private void OnTriggerStay(Collider other) => Register(other);
+        private void OnTriggerEnter(Collider other)
+        {
+            if (!other.transform.TryGetComponent<PlayerController>(out PlayerController player))
+                return;
+            
+            Register(other);
+        }
+
+        private void OnTriggerStay(Collider other)
+        {
+            if (!other.transform.TryGetComponent<PlayerController>(out PlayerController player))
+                return;
+            
+            Register(other);
+        }
 
         private void Register(Collider other)
         {

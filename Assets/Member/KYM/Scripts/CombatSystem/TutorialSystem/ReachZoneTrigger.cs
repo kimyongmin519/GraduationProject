@@ -13,7 +13,11 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
     {
         [FormerlySerializedAs("gameplayChannel")]
         [SerializeField] private GameEventChannelSO tutorialChannel;
-        [SerializeField] private AssetNameSO location;
+        [SerializeField] private AssetNameSO locationName;
+        [SerializeField] private Transform guidePoint;
+
+        public AssetNameSO LocationName => locationName;
+        public Transform GuidePoint => guidePoint;
 
         private readonly HashSet<Collider> _playerColliders = new();
 
@@ -30,7 +34,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
 
-            tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, location));
+            tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, locationName));
         }
 
         private void OnTriggerExit(Collider other)

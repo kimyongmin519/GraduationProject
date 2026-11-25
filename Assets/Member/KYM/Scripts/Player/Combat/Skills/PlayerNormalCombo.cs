@@ -93,7 +93,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
                 _movement.RotateTo(point - _player.transform.position);
 
-            DamageData damage = _damageCalculate.CreateDamage(
+            DamageDataContext damage = _damageCalculate.CreateDamage(
                 _currentAttack, _step, _player.transform.forward);
             _attackHandler.SetDamageData(damage);
 
@@ -108,7 +108,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
                 || state.fullPathHash == _step.animationParam.ParamHash;
         }
 
-        private void HandleHit(DamageData damage)
+        private void HandleHit(DamageDataContext damage)
         {
             if (impactVfxItem == null) return;
 

@@ -61,7 +61,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             // 공격 시작 시 마우스 방향을 바라보고 애니메이션의 이동량으로 전진한다.
             if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
                 _movement.RotateTo(point - _player.transform.position);
-            DamageData damage = _damageCalculate.CreateDamage(attack, _step, _player.transform.forward);
+            DamageDataContext damage = _damageCalculate.CreateDamage(attack, _step, _player.transform.forward);
             _attackHandler.SetDamageData(damage);
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _attackHandler.OnHit += HandleHit;
@@ -76,7 +76,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
                 || state.fullPathHash == _step.animationParam.ParamHash;
         }
 
-        private void HandleHit(DamageData damage)
+        private void HandleHit(DamageDataContext damage)
         {
             if (impactVfxItem == null) return;
 

@@ -32,7 +32,7 @@ namespace Member.KYM.Scripts.Agents
             _agent.OnDamageReceived -= HandleDamageReceived;
         }
 
-        private void HandleDamageReceived(DamageData damage)
+        private void HandleDamageReceived(DamageDataContext damage)
         {
             if (damage.DamageAmount <= 0f) return;
 

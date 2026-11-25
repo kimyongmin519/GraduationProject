@@ -25,6 +25,10 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         [SerializeField] private LayerMask enemyLayer;
         [SerializeField] private UnityEvent onBossDefeated = new();
 
+        [Header("보스 소환")]
+        [field: SerializeField, Min(1)] public int BossSpawnCount { get; private set; } = 1;
+        [field: SerializeField, Min(0.1f)] public float BossSpawnSpacing { get; private set; } = 3f;
+
         [Header("인디게이터 관련")]
         [SerializeField] private float showIndicatorDelay;
 

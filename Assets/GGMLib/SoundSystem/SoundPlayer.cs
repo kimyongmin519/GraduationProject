@@ -1,0 +1,117 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+using GGMLib.ObjectPool.Runtime;
+using UnityEngine;
+using UnityEngine.Audio;
+using IPoolable = GGMLib.ObjectPool.Runtime.IPoolable;
+using Random = UnityEngine.Random;
+
+namespace GGMLib.SoundSystem
+{
+    [RequireComponent(typeof(AudioSource))]
+    public class SoundPlayer : MonoBehaviour, IPoolable
+    {
+        [field:SerializeField] public PoolItemSO PoolItem { get; set; }
+        [SerializeField] private AudioMixerGroup sfxGroup;
+        [SerializeField] private AudioMixerGroup musicGroup;
+        
+        private AudioSource _audioSource;
+        private CancellationTokenSource _playbackCancellation;
+        private bool _isPlaying;
+        public GameObject GameObject => this == null ? null : gameObject;
+
+        public event Action<SoundPlayer> OnSoundFinished;
+
+        private void Awake()
+        {
+            _audioSource = GetComponent<AudioSource>();
+            _audioSource.playOnAwake = false;
+        }
+
+        public void PlaySound(SoundClipSO clipData)
+        {
+            StopPlayback();
+            if (clipData.audioTypes == AudioTypes.Sfx)
+            {
+                _audioSource.outputAudioMixerGroup = sfxGroup; 
+            }
+            else if  (clipData.audioTypes == AudioTypes.Music)
+            {
+                _audioSource.outputAudioMixerGroup = musicGroup;
+            }
+            
+            _audioSource.volume = clipData.volume;
+            _audioSource.pitch = clipData.pitch;
+
+            if (clipData.randomizePitch)
+            {
+                _audioSource.pitch += 
+                    Random.Range(-clipData.randomPitchModifier,clipData.randomPitchModifier);
+            }
+
+            _audioSource.clip = clipData.audioClip;
+            _audioSource.loop = clipData.loop;
+            _isPlaying = true;
+            _audioSource.Play();
+
+            if (!_audioSource.loop)
+            {
+                float time = (_audioSource.clip.length * (1 / clipData.pitch)) + 1f;
+                _playbackCancellation = new CancellationTokenSource();
+                _ = DisableSoundTimer(time, _playbackCancellation.Token);
+            }
+        }
+
+        private async Task DisableSoundTimer(float time, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await Awaitable.WaitForSecondsAsync(time, cancellationToken);
+                if (cancellationToken.IsCancellationRequested || !_isPlaying) return;
+
+                _isPlaying = false;
+                OnSoundFinished?.Invoke(this);
+            }
+            catch (OperationCanceledException)
+            {
+                // 정지하거나 풀에 반환된 재생의 완료 알림은 보내지 않는다.
+            }
+        }
+
+        public void ForceStopSound()
+        {
+            bool wasPlaying = _isPlaying;
+            StopPlayback();
+            if (wasPlaying) OnSoundFinished?.Invoke(this);
+        }
+
+        private void StopPlayback()
+        {
+            _isPlaying = false;
+            if (_playbackCancellation != null)
+            {
+                CancellationTokenSource cancellation = _playbackCancellation;
+                _playbackCancellation = null;
+                cancellation.Cancel();
+                cancellation.Dispose();
+            }
+
+            if (_audioSource != null)
+                _audioSource.Stop();
+        }
+
+        private void OnDisable() => StopPlayback();
+        private void OnDestroy() => StopPlayback();
+
+        public void ResetItem()
+        {
+            StopPlayback();
+            _audioSource.clip = null;
+            _audioSource.loop = false;
+            _audioSource.volume = 1f;
+            _audioSource.pitch = 1f;
+            _audioSource.outputAudioMixerGroup = null;
+        }
+    }
+}

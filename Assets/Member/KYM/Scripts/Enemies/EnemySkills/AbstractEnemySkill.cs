@@ -33,10 +33,9 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Debug.Assert(_ownerEnemy != null, $"적 스킬은 반드시 적 공격콤포넌트 밑에 있어야 합니다. {gameObject}");
             _renderer = _ownerEnemy.GetModule<IRenderer>();
             _cooldownRecoverySpeed = 1f;
-            _lastCooldownUpdateTime = Time.time;
-            // 기존의 게임 시작 시점 기준 초기 쿨다운을 유지한다.
-            _cooldownProgress = SkillData.cooldown <= 0f ? 1f
-                : Mathf.Clamp01((Time.time - _lastUseTime) / SkillData.cooldown);
+            _lastUseTime = Time.time;
+            _lastCooldownUpdateTime = _lastUseTime;
+            _cooldownProgress = SkillData.startWithCooldownReady || SkillData.cooldown <= 0f ? 1f : 0f;
         }
 
         public void SetCooldownRecoverySpeed(float speed)

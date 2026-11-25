@@ -45,6 +45,8 @@ namespace Member.KYM.Scripts.Player
         {
             _knockbackRemaining = 0f;
             _knockbackVelocity = Vector3.zero;
+            
+            EndHitDistanceCorrection();
         }
 
 
@@ -109,11 +111,27 @@ namespace Member.KYM.Scripts.Player
                 _knockbackVelocity = Vector3.zero;
                 _knockbackRemaining = 0f;
             }
+            
+            if (!active)
+                EndHitDistanceCorrection();
         }
 
         public void ApplyVerticalRootMotion(Vector3 deltaPosition)
         {
+            if (_hitCorrectionRemaining > 0f)
+            {
+                float distance = Mathf.Min(
+                    _hitCorrectionRemaining,
+                    _hitCorrectionSpeed * Time.deltaTime
+                );
+
+                deltaPosition += _hitCorrectionDirection * distance;
+                _hitCorrectionRemaining -= distance;
+            }
+
+            
             _characterController.Move(deltaPosition);
+            
         }
 
         public void Initialize(ModuleOwner owner)
@@ -306,6 +324,33 @@ namespace Member.KYM.Scripts.Player
             _knockbackVelocity = direction.normalized * speed;
             _knockbackRemaining = duration;
         }
+        
+        
+        #region 넉백 보정 section
+
+        [Header("넉백 보정 관련")]
+        [SerializeField, Min(0.01f)] private float hitCorrectionDuration = 0.25f;
+
+        private Vector3 _hitCorrectionDirection;
+        private float _hitCorrectionRemaining;
+        private float _hitCorrectionSpeed;
+
+        public void BeginHitDistanceCorrection(Vector3 direction, float distance)
+        {
+            direction.y = 0f;
+
+            _hitCorrectionDirection = direction.normalized;
+            _hitCorrectionRemaining = Mathf.Max(0f, distance); //- 방지
+            _hitCorrectionSpeed = _hitCorrectionRemaining / hitCorrectionDuration; //필요 거리만큼 보정 시간을 나눠 속도 구하기.
+        }
+        
+        
+        public void EndHitDistanceCorrection()
+        {
+            _hitCorrectionRemaining = 0f;
+        }
+
+        #endregion
 
     }
 }

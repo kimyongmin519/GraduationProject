@@ -24,21 +24,21 @@ namespace Member.KYM.Scripts.CombatSystem
             _agent.OnDamageReceived += HandleDamageReceived;
         }
 
-        private void HandleDamageReceived(DamageData damageData)
+        private void HandleDamageReceived(DamageDataContext damageDataContext)
         {
             if (!isActiveAndEnabled || !_agent.CanApplyHitReaction) return;
 
-            float speed = damageData.KnockbackForce.x;
-            float duration = damageData.KnockbackDuration;
+            float speed = damageDataContext.KnockbackForce.x;
+            float duration = damageDataContext.KnockbackDuration;
             if (speed <= 0f || duration <= 0f) return;
 
             // HitNormal은 피해 대상에서 공격자를 향하므로 반대로 밀어낸다.
-            Vector3 direction = -damageData.HitNormal;
+            Vector3 direction = -damageDataContext.HitNormal;
             direction.y = 0f;
 
             if (direction.sqrMagnitude == 0f)
             {
-                direction = damageData.KnockbackDirection;
+                direction = damageDataContext.KnockbackDirection;
                 direction.y = 0f;
             }
 

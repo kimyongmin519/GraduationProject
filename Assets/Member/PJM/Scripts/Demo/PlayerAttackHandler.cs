@@ -11,12 +11,12 @@ namespace Member.PJM.Scripts.Demo
     [DisallowMultipleComponent]
     public sealed class PlayerAttackHandler : MonoBehaviour, IModule
     {
-        private DamageData? _currentDamage;
+        private DamageDataContext? _currentDamage;
         private readonly HashSet<IDamageable> _hitTargets = new();
         private readonly Dictionary<Collider, DamageTargetCache> _targetCache = new();
         private WeaponSweepHitDetector _hitDetector;
 
-        public event System.Action<DamageData> OnHit;
+        public event System.Action<DamageDataContext> OnHit;
 
         private sealed class DamageTargetCache
         {
@@ -52,7 +52,7 @@ namespace Member.PJM.Scripts.Demo
             _targetCache.Clear();
         }
 
-        public void SetDamageData(DamageData damage) => _currentDamage = damage;
+        public void SetDamageData(DamageDataContext damage) => _currentDamage = damage;
 
         public void ClearAttack()
         {
@@ -64,7 +64,7 @@ namespace Member.PJM.Scripts.Demo
 
         private void HandleHit(Collider target, RaycastHit hit)
         {
-            if (_currentDamage is not DamageData damage)
+            if (_currentDamage is not DamageDataContext damage)
                 return;
 
             IDamageable damageable = GetDamageable(target);

@@ -45,11 +45,21 @@ namespace Member.KYM.Scripts.Player.FSM
             Vector3 direction = _player.ActionData.Attacker != null
                 ? _player.ActionData.Attacker.transform.position - _player.transform.position
                 : _player.transform.forward;
+            
             _playerRenderer.SetHitDirection(direction);
             _playerRenderer.RandomizeHitVariant();
 
             _hitClipHash = _playerRenderer.GetHitClipHash(HitReactionType.HeavyHit);
-            _playerMover.RotateTo(_player.ActionData.HitNormal);
+            if (_player.ActionData.ImpactDirection.y < 0f)
+            {
+                _playerMover.EndHitDistanceCorrection();
+            }
+            else
+            {
+                float extraDistance = Mathf.Max(0f, _player.ActionData.AttackRange - _player.ActionData.HitDistance);
+                _playerMover.BeginHitDistanceCorrection(-direction, extraDistance);
+                _playerMover.RotateTo(_player.ActionData.HitNormal);
+            }
             _playerRenderer.SetHitImpactDirection(_player.ActionData.ImpactDirection);
 
             _isAnimationEnd = false;

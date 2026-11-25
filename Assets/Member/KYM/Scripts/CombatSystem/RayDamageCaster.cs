@@ -14,7 +14,7 @@ namespace Member.KYM.Scripts.CombatSystem
 
         [SerializeField] private bool isDebug;
         
-        public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
+        public override bool CastDamage(Vector3 position, Vector3 direction, DamageDataContext damageDataContext)
         {
             Vector3 startPosition = position - direction * casterInterpolation * 2f;
             
@@ -33,13 +33,13 @@ namespace Member.KYM.Scripts.CombatSystem
             if (isHit && hit.collider != null && hit.collider.TryGetComponent(out IDamageable damageable))
             {
                 Debug.Log($"<color=red>Hit. </color> : {hit.collider.name}");
-                LastHitCritical = damageData.IsCritical;
+                LastHitCritical = damageDataContext.IsCritical;
                 LastHitPosition = hit.point;
                 LastHitNormal = hit.normal;
-                damageData.Attacker = CasterOwner;
-                damageData.HitPoint = hit.point;
-                damageData.HitNormal = hit.normal;
-                damageable.ApplyDamage(damageData);
+                damageDataContext.Attacker = CasterOwner;
+                damageDataContext.HitPoint = hit.point;
+                damageDataContext.HitNormal = hit.normal;
+                damageable.ApplyDamage(damageDataContext);
             }
             
             return isHit;

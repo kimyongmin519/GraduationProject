@@ -14,7 +14,7 @@ namespace Member.KYM.Scripts.Agents
         public bool IsDead { get; protected set; }
         public UnityEvent OnHit;
         public UnityEvent OnDeath;
-        public event System.Action<DamageData> OnDamageReceived;
+        public event System.Action<DamageDataContext> OnDamageReceived;
         public bool CanApplyHitReaction => !IsDead && CanReactToHit;
         
         public HealthModule Health { get; private set; }
@@ -49,7 +49,7 @@ namespace Member.KYM.Scripts.Agents
                 OnHit.RemoveListener(HandleHitEvent);
         }
 
-        private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
+        private void HandleHitReactionRequested(HitReactionType reaction, DamageDataContext damage)
         {
             if (!CanApplyHitReaction) return;
 
@@ -70,7 +70,7 @@ namespace Member.KYM.Scripts.Agents
             OnDeath?.Invoke();
         }
 
-        public void ApplyDamage(DamageData damageData)
+        public void ApplyDamage(DamageDataContext damageDataContext)
         {
             
             if(IsDead) return;
@@ -79,17 +79,29 @@ namespace Member.KYM.Scripts.Agents
 
             if (ActionData != null)
             {
-                ActionData.HitPoint = damageData.HitPoint;
-                ActionData.HitNormal = damageData.HitNormal; 
-                ActionData.ImpactDirection = damageData.ImpactDirection;
-                ActionData.Attacker = damageData.Attacker;
+                ActionData.HitPoint = damageDataContext.HitPoint;
+                ActionData.HitNormal = damageDataContext.HitNormal; 
+                ActionData.ImpactDirection = damageDataContext.ImpactDirection;
+                ActionData.Attacker = damageDataContext.Attacker;
+                ActionData.AttackRange = Mathf.Max(0f, damageDataContext.AttackRange);
+
+                if (damageDataContext.Attacker != null)
+                {
+                    Vector3 offset = transform.position - damageDataContext.Attacker.transform.position;
+                    offset.y = 0f;
+                    ActionData.HitDistance = offset.magnitude;
+                }
+                else
+                {
+                    ActionData.HitDistance = ActionData.AttackRange;
+                }
             }
             
-            Health.ApplyDamage(damageData.DamageAmount);
-            Debug.Log($"{gameObject.name}한테 <color=red>{damageData.DamageAmount}</color> 데미지 입힘!!");
+            Health.ApplyDamage(damageDataContext.DamageAmount);
+            Debug.Log($"{gameObject.name}한테 <color=red>{damageDataContext.DamageAmount}</color> 데미지 입힘!!");
 
             // 치명적인 데미지도 전달하며, 피격 반응 여부는 구독자가 판단한다.
-            OnDamageReceived?.Invoke(damageData);
+            OnDamageReceived?.Invoke(damageDataContext);
             if (CanApplyHitReaction) OnHit?.Invoke();
         }
     }

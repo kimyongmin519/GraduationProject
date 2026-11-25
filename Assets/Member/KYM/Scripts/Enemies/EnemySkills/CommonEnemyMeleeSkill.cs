@@ -89,10 +89,10 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         {
             if (!IsUsing || !IsCurrentAttackEvent(animationEvent)) return;
 
-            DamageData damageData = _damageCalculate.CreateDamage(CurrentAttackData, _ownerEnemy.transform.forward);
+            DamageDataContext damageDataContext = _damageCalculate.CreateDamage(CurrentAttackData, _ownerEnemy.transform.forward);
             
-            Debug.Log(damageData.DamageAmount);
-            _damageCaster.BeginDamageCast(damageData);
+            Debug.Log(damageDataContext.DamageAmount);
+            _damageCaster.BeginDamageCast(damageDataContext);
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)

@@ -32,7 +32,7 @@ namespace Member.KYM.Scripts.Agents
                 _stunGauge.OnHitReactionRequested += HandleHitReactionRequested;
         }
 
-        private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
+        private void HandleHitReactionRequested(HitReactionType reaction, DamageDataContext damage)
         {
             if (!_agent.CanApplyHitReaction || addtiveHitFeedbacks == null) return;
 

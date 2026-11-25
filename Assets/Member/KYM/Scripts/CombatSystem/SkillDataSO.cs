@@ -14,6 +14,8 @@ namespace Member.KYM.Scripts.CombatSystem
         public int skillIndex;
         public string skillName;
         public float cooldown;
+        [Tooltip("켜면 스킬 초기화 직후 쿨타임이 모두 회복된 상태로 시작합니다.")]
+        public bool startWithCooldownReady;
         public float skillRange = 1f;
         public SkillDamageType damageType;
         public float baseDamage;

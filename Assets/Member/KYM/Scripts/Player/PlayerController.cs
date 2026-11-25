@@ -71,7 +71,7 @@ namespace Member.KYM.Scripts.Player
             if (_controlModule.IsLocked) return;
             PlayerState state = ActionData.HitReaction == HitReactionType.HeavyHit
                 ? PlayerState.KNOCKDOWN : PlayerState.STUN_HIT;
-            ChangeState(state, 0.05f);
+            ChangeState(state, 0.01f);
         }
 
         protected override void HandleDeath()

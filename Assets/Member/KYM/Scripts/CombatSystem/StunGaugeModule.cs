@@ -7,7 +7,7 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class StunGaugeModule : MonoBehaviour, IModule, IAfterInitModule
     {
-        public event Action<HitReactionType, DamageData> OnHitReactionRequested;
+        public event Action<HitReactionType, DamageDataContext> OnHitReactionRequested;
 
         [SerializeField] private StunGaugeDataSO stunGaugeData;
 
@@ -26,7 +26,7 @@ namespace Member.KYM.Scripts.CombatSystem
             _agent.OnDamageReceived += HandleDamageReceived;
         }
 
-        private void HandleDamageReceived(DamageData damage)
+        private void HandleDamageReceived(DamageDataContext damage)
         {
             if (_agent.IsDead) return;
 

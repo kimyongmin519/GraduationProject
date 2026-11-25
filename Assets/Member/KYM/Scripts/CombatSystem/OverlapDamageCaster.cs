@@ -8,7 +8,7 @@ namespace Member.KYM.Scripts.CombatSystem
 {
     public class OverlapDamageCaster : AbstractDamageCaster
     {
-        public event Action<DamageData> OnHit;
+        public event Action<DamageDataContext> OnHit;
 
         [SerializeField] private float radius;
         [SerializeField, Min(0f)] private float castingRange = 1f;
@@ -23,9 +23,9 @@ namespace Member.KYM.Scripts.CombatSystem
         private readonly HashSet<IDamageable> _hitTargets = new();
         private readonly HashSet<IDamageable> _instantHitTargets = new();
         private bool _isDamageWindowActive;
-        private DamageData _windowDamage;
+        private DamageDataContext _windowDamage;
 
-        public void BeginDamageCast(DamageData damage)
+        public void BeginDamageCast(DamageDataContext damage)
         {
             if (_isDamageWindowActive) return;
             _hitTargets.Clear();
@@ -62,13 +62,13 @@ namespace Member.KYM.Scripts.CombatSystem
             base.InitCaster(owner);
         }
 
-        public override bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData)
+        public override bool CastDamage(Vector3 position, Vector3 direction, DamageDataContext damageDataContext)
         {
             _instantHitTargets.Clear();
-            return CastOverlap(position, transform.rotation, damageData, false);
+            return CastOverlap(position, transform.rotation, damageDataContext, false);
         }
 
-        private bool CastOverlap(Vector3 position, Quaternion rotation, DamageData damageData, bool isWindow)
+        private bool CastOverlap(Vector3 position, Quaternion rotation, DamageDataContext damageDataContext, bool isWindow)
         {
             HashSet<IDamageable> hitTargets = isWindow ? _hitTargets : _instantHitTargets;
             int hitCount = 0;
@@ -104,15 +104,15 @@ namespace Member.KYM.Scripts.CombatSystem
                     attackerPosition.y = targetPosition.y;
                     Vector3 hitNormal = ActionHelper.CalculateHitNormal(
                         attackerPosition, targetPosition, -CasterOwner.transform.forward);
-                    LastHitCritical = damageData.IsCritical;
+                    LastHitCritical = damageDataContext.IsCritical;
                     LastHitPosition = hitPoint;
                     LastHitNormal = hitNormal;
-                    damageData.Attacker = CasterOwner;
-                    damageData.HitPoint = hitPoint;
-                    damageData.HitNormal = hitNormal;
+                    damageDataContext.Attacker = CasterOwner;
+                    damageDataContext.HitPoint = hitPoint;
+                    damageDataContext.HitNormal = hitNormal;
                     
-                    damageable.ApplyDamage(damageData);
-                    OnHit?.Invoke(damageData);
+                    damageable.ApplyDamage(damageDataContext);
+                    OnHit?.Invoke(damageDataContext);
                 }
             }
             

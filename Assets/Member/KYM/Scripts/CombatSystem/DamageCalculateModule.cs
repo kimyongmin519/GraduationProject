@@ -28,9 +28,9 @@ namespace Member.KYM.Scripts.CombatSystem
             _attackDamage = _statModule.GetSubStat(attackDamageDefinition);
         }
 
-        public DamageData CreateDamage(WeaponAttackSelection attack, AttackStepData step, Vector3 direction)
+        public DamageDataContext CreateDamage(WeaponAttackSelection attack, AttackStepData step, Vector3 direction)
         {
-            DamageData damage = CreateDamage(attack.BaseDamage, step.damageMultiplier, direction);
+            DamageDataContext damage = CreateDamage(attack.BaseDamage, step.damageMultiplier, direction);
             damage.AttackStrength = Mathf.Max(0f, attack.BaseAttackStrength) * Mathf.Max(0f, step.attackStrengthMultiplier);
             damage.ImpactDirection = _owner.transform.TransformDirection(step.impactDirection.normalized);
             damage.KnockbackForce = step.knockbackForce;
@@ -38,18 +38,19 @@ namespace Member.KYM.Scripts.CombatSystem
             return damage;
         }
 
-        public DamageData  CreateDamage(SkillDataSO skill, Vector3 direction)
+        public DamageDataContext  CreateDamage(SkillDataSO skill, Vector3 direction)
         {
-            DamageData damage = CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
+            DamageDataContext damage = CreateDamage(skill.baseDamage, skill.damageMultiplier, direction);
             damage.AttackStrength = skill.attackStrength;
             damage.ImpactDirection = _owner.transform.TransformDirection(skill.impactDirection.normalized);
+            damage.AttackRange = skill.skillRange;
             return damage;
         }
         
-        private DamageData CreateDamage(float baseDamage, float multiplier, Vector3 direction)
+        private DamageDataContext CreateDamage(float baseDamage, float multiplier, Vector3 direction)
         {
             direction.y = 0f;
-            return new DamageData
+            return new DamageDataContext
             {
                 DamageAmount = Mathf.Max(0f, _attackDamage.CurrentValue + baseDamage) * Mathf.Max(0f, multiplier),
                 Attacker = _owner,

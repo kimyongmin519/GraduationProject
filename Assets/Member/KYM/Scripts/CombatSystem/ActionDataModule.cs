@@ -10,6 +10,8 @@ namespace Member.KYM.Scripts.CombatSystem
         public ModuleOwner Attacker { get; set; }
         public HitReactionType HitReaction { get; set; }
         public Vector3 ImpactDirection { get; set; }
+        public float AttackRange { get; set; }
+        public float HitDistance { get; set; }
 
         private ModuleOwner _owner;
         

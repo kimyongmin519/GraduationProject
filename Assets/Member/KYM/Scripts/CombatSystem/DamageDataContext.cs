@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
 {
-    public struct DamageData
+    public struct DamageDataContext
     {
         public float DamageAmount;
         public float AttackStrength;
@@ -15,8 +15,9 @@ namespace Member.KYM.Scripts.CombatSystem
         public Vector2 KnockbackForce;
         public float KnockbackDuration;
         public Vector3 KnockbackDirection;
+        public float AttackRange;
 
-        public DamageData(float damageAmount, Vector3 hitPoint, Vector3 hitNormal, ModuleOwner attacker, bool isCritical)
+        public DamageDataContext(float damageAmount, Vector3 hitPoint, Vector3 hitNormal, ModuleOwner attacker, bool isCritical)
         {
             DamageAmount = damageAmount;
             AttackStrength = 0f;
@@ -28,6 +29,7 @@ namespace Member.KYM.Scripts.CombatSystem
             KnockbackForce = Vector2.zero;
             KnockbackDuration = 0f;
             KnockbackDirection = Vector3.zero;
+            AttackRange = 0f;
         }
     }
 }

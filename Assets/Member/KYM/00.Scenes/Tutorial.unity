@@ -15948,11 +15948,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5630246950697179898, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: m_WarningMessage
-      value: "\nBinding warning: Some generic clip(s) animate transforms that are
-        already bound by a Humanoid avatar. These transforms can only be changed
-        by Humanoid clips.\n\tTransform 'mixamorig:Spine'\n\tTransform 'mixamorig:Hips'\n\tTransform
-        'mixamorig:Spine'\n\tTransform 'mixamorig:Hips'\n\tTransform 'mixamorig:Spine'\n\tTransform
-        'mixamorig:Hips'"
+      value: 
       objectReference: {fileID: 0}
     - target: {fileID: 6526784209571576603, guid: ad77794fd1cc9d04cbfcbb7edb01da0f, type: 3}
       propertyPath: m_LocalPosition.x
@@ -32384,6 +32380,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 4787409903261705250, guid: 0739bbb5e37af484ea0d8c949e59c3d8, type: 3}
   m_PrefabInstance: {fileID: 1581087490}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1585873540
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1585873542}
+  - component: {fileID: 1585873541}
+  m_Layer: 0
+  m_Name: SoundManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1585873541
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1585873540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0051ab00a2224d92be822301c1a8b424, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GGMLib.SoundSystem.SoundManager
+  poolManager: {fileID: 11400000, guid: a7d8705260bdcf649b37f936989fc070, type: 2}
+  soundItem: {fileID: 11400000, guid: 110ebd64033471546b87c65ce968636f, type: 2}
+  <SoundChannel>k__BackingField: {fileID: 11400000, guid: 552f4a50cca05c647bcd8edff6728d82, type: 2}
+--- !u!4 &1585873542
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1585873540}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1585993010
 GameObject:
   m_ObjectHideFlags: 0
@@ -65205,3 +65248,4 @@ SceneRoots:
   - {fileID: 2031205015}
   - {fileID: 2086880239}
   - {fileID: 2083241949}
+  - {fileID: 1585873542}

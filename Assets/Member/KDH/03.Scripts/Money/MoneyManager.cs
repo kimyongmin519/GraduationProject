@@ -1,4 +1,6 @@
 using System;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Money
@@ -7,24 +9,27 @@ namespace Member.KDH._03.Scripts.Money
     [DefaultExecutionOrder(-100)]
     public class MoneyManager : MonoBehaviour
     {
-        public static MoneyManager Instance;
+        [SerializeField] private GameEventChannelSO systemChannel;
         public static event Action<int> OnMoneyChanged;
 
         public int money = 100;
 
-        private void Awake()
+        private void OnEnable()
         {
-            if (Instance != null && Instance != this)
-            {
-                Destroy(gameObject);
-                return;
-            }
+            systemChannel.AddListener<CollectCoinsEvent>(HandleCollected);
+        }
+        
 
-            Instance = this;
-            transform.SetParent(null);
-            DontDestroyOnLoad(gameObject);
+        private void OnDisable()
+        {
+            systemChannel.RemoveListener<CollectCoinsEvent>(HandleCollected);
         }
 
+        private void HandleCollected(CollectCoinsEvent evt)
+        {
+            Add(evt.Amount);
+        }
+        
         public void Add(int amount)
         {
             money += amount;

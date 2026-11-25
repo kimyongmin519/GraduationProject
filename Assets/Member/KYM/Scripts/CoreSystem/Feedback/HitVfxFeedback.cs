@@ -4,6 +4,7 @@ using GGMLib.ObjectPool.Runtime;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.Feedback

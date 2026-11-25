@@ -38,7 +38,7 @@ namespace Member.KDH._03.Scripts.Money
 
                 if (Vector3.Distance(moneyObject.position, playerBody) < pickupDistance)
                 {
-                    MoneyManager.Instance.Add(pickup.amount);
+                    //MoneyManager.Instance.Add(pickup.amount);
                     Destroy(pickup.gameObject);
                 }
             }

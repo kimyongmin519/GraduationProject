@@ -1,6 +1,9 @@
 using System.Collections.Generic;
+using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks;
+using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using UnityEngine;
 
 namespace Member.PJM.Scripts.Demo
@@ -71,6 +74,7 @@ namespace Member.PJM.Scripts.Demo
             damage.HitPoint = hit.point;
             damage.HitNormal = hit.normal;
             damageable.ApplyDamage(damage);
+            
             OnHit?.Invoke(damage);
         }
 

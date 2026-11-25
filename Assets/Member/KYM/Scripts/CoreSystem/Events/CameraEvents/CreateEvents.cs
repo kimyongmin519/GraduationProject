@@ -3,7 +3,7 @@ using GGMLib.ModuleSystems;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
 
-namespace Member.KYM.Scripts.CoreSystem.Events
+namespace Member.KYM.Scripts.CoreSystem.Events.CameraEvents
 {
     public static class CreateEvents
     {

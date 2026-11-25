@@ -57,7 +57,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         {
             if (Instance != this || IsLoading) yield break;
 
-            uiChannel.RaiseEvent(new FadeInEvent(0f));
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeIn.InitData(0f));
             // 저장 복원과 시작 위치 배치가 끝난 뒤 카메라 위치를 맞춘다.
             yield return null;
             if (IsLoading) yield break;
@@ -65,7 +65,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             yield return SnapGameplayCamera();
             if (IsLoading) yield break;
 
-            uiChannel.RaiseEvent(new FadeOutEvent(FADE_DURATION));
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(FADE_DURATION));
         }
 
         public bool LoadScene(string scenePath, Action<Scene> onSceneReady = null, bool cutCameraAfterLoad = false)
@@ -91,7 +91,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             
             try
             {
-                uiChannel.RaiseEvent(new FadeInEvent(FADE_DURATION));
+                uiChannel.RaiseEvent(SceneLoadEvents.FadeIn.InitData(FADE_DURATION));
                 yield return new WaitForSecondsRealtime(FADE_DURATION);
                 yield return null;
 
@@ -141,9 +141,9 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
         private IEnumerator FinishTransition()
         {
-            uiChannel.RaiseEvent(new FadeInEvent(0f));
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeIn.InitData(0f));
             yield return SetLoadingUIVisible(false);
-            uiChannel.RaiseEvent(new FadeOutEvent(FADE_DURATION));
+            uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(FADE_DURATION));
             yield return new WaitForSecondsRealtime(FADE_DURATION);
             IsLoading = false;
         }
@@ -151,7 +151,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         private IEnumerator SetLoadingUIVisible(bool visible)
         {
             bool completed = false;
-            var request = new SetLoadingUIEvent(visible, () => completed = true);
+            var request = SceneLoadEvents.SetLoadingUI.InitData(visible, () => completed = true);
             uiChannel.RaiseEvent(request);
             if (request.IsHandled)
                 yield return new WaitUntil(() => completed);

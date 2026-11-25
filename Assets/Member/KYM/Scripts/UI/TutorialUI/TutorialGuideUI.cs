@@ -11,6 +11,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
     {
         [SerializeField] private TutorialManager tutorialManager;
         [SerializeField] private RectTransform guidePanel;
+        [SerializeField] private CanvasGroup panelGroup;
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Transform objectiveRoot;
         [SerializeField] private TutorialObjectiveUI objectivePrefab;
@@ -19,6 +20,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         [Tooltip("모든 목표 완료 후 패널을 접기 전까지 기다리는 시간")]
         [SerializeField, Min(0f)] private float completeDelay = 0.4f;
         [SerializeField, Min(0.01f)] private float foldDuration = 0.25f;
+        [SerializeField, Min(0.01f)] private float fadeDuration = 0.3f;
         [SerializeField] private Ease closeEase = Ease.InOutSine;
         [SerializeField] private Ease openEase = Ease.InOutSine;
 
@@ -36,6 +38,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         {
             tutorialManager.OnStepChanged += HandleStepChanged;
 
+            panelGroup.alpha = 0f;
             guidePanel.gameObject.SetActive(false);
             SetPanelWidth(0f);
             HandleStepChanged(tutorialManager.CurrentStep);
@@ -69,10 +72,20 @@ namespace Member.KYM.Scripts.UI.TutorialUI
 
         private IEnumerator TransitionStep(TutorialStep step)
         {
-            if (guidePanel.gameObject.activeSelf)
+            bool firstShow = !guidePanel.gameObject.activeSelf;
+            if (!firstShow)
             {
                 yield return new WaitForSecondsRealtime(completeDelay);
-                yield return AnimateWidth(0f, closeEase);
+
+                if (step == null)
+                {
+                    yield return AnimatePanel(guidePanel.rect.width, 0f, fadeDuration, closeEase);
+                    ShowStep(null);
+                    _transitionRoutine = null;
+                    yield break;
+                }
+
+                yield return AnimatePanel(0f, panelGroup.alpha, foldDuration, closeEase);
             }
 
             ShowStep(step);
@@ -80,29 +93,35 @@ namespace Member.KYM.Scripts.UI.TutorialUI
             if (step != null)
             {
                 SetPanelWidth(0f);
-                yield return AnimateWidth(_expandedWidth, openEase);
+                if (firstShow)
+                    yield return AnimatePanel(0f, 1f, fadeDuration, openEase);
+
+                yield return AnimatePanel(_expandedWidth, 1f, foldDuration, openEase);
             }
 
             _transitionRoutine = null;
         }
 
-        private IEnumerator AnimateWidth(float targetWidth, Ease ease)
+        private IEnumerator AnimatePanel(float targetWidth, float targetAlpha, float duration, Ease ease)
         {
             float startWidth = guidePanel.rect.width;
+            float startAlpha = panelGroup.alpha;
             float elapsed = 0f;
 
-            while (elapsed < foldDuration)
+            while (elapsed < duration)
             {
                 elapsed += Time.unscaledDeltaTime;
 
-                float progress = Mathf.Clamp01(elapsed / foldDuration);
+                float progress = Mathf.Clamp01(elapsed / duration);
                 float eased = EaseUtility.Evaluate(progress, ease);
 
                 SetPanelWidth(Mathf.Max(0f, Mathf.LerpUnclamped(startWidth, targetWidth, eased)));
+                panelGroup.alpha = Mathf.Clamp01(Mathf.LerpUnclamped(startAlpha, targetAlpha, eased));
                 yield return null;
             }
 
             SetPanelWidth(targetWidth);
+            panelGroup.alpha = targetAlpha;
         }
 
         private void SetPanelWidth(float width)

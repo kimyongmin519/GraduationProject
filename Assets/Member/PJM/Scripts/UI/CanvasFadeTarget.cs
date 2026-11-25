@@ -1,5 +1,7 @@
 using LitMotion;
+using Member.KYM.Scripts.CoreSystem.TimelineSystem;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace Member.PJM.Scripts.UI
 {
@@ -14,6 +16,9 @@ namespace Member.PJM.Scripts.UI
         [Header("Initial State")]
         [SerializeField] private bool startVisible = true;
 
+        [Header("Timeline")]
+        [SerializeField] private bool fadeDuringTimeline;
+
         [Header("Fade In")]
         [SerializeField, Min(0f)] private float fadeInDuration = 0.25f;
         [SerializeField] private Ease fadeInEase = Ease.OutCubic;
@@ -24,6 +29,9 @@ namespace Member.PJM.Scripts.UI
 
         private MotionHandle _fadeMotion;
         private bool _isVisible;
+        private TimelineManager _timeline;
+        private bool _timelineHidden;
+        private bool _visibleBeforeTimeline;
 
         public CanvasType Type => canvasType;
         public bool IsVisible => _isVisible;
@@ -37,13 +45,81 @@ namespace Member.PJM.Scripts.UI
         private void OnEnable()
         {
             CanvasFadeManager.Instance.Register(this);
+            SceneManager.sceneLoaded += HandleSceneLoaded;
+            if (fadeDuringTimeline)
+                ConnectTimeline();
         }
 
         private void OnDisable()
         {
+            SceneManager.sceneLoaded -= HandleSceneLoaded;
+            DisconnectTimeline();
+            if (_timelineHidden)
+            {
+                _timelineHidden = false;
+                SetImmediate(_visibleBeforeTimeline);
+            }
             _fadeMotion.TryCancel();
             if (CanvasFadeManager.HasInstance)
                 CanvasFadeManager.Instance.Unregister(this);
+        }
+
+        public void SetTimelineFadeEnabled(bool enabled)
+        {
+            if (fadeDuringTimeline == enabled) return;
+            fadeDuringTimeline = enabled;
+            if (!isActiveAndEnabled) return;
+
+            if (enabled)
+                ConnectTimeline();
+            else
+            {
+                DisconnectTimeline();
+                HandleTimelineEnded();
+            }
+        }
+
+        private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+        {
+            if (fadeDuringTimeline && _timeline == null)
+                ConnectTimeline();
+        }
+
+        private void ConnectTimeline()
+        {
+            if (_timeline != null) return;
+            _timeline = FindFirstObjectByType<TimelineManager>();
+            if (_timeline == null) return;
+
+            _timeline.OnStarted += HandleTimelineStarted;
+            _timeline.OnEnded += HandleTimelineEnded;
+            if (_timeline.IsPlaying)
+                HandleTimelineStarted();
+        }
+
+        private void DisconnectTimeline()
+        {
+            if (_timeline != null)
+            {
+                _timeline.OnStarted -= HandleTimelineStarted;
+                _timeline.OnEnded -= HandleTimelineEnded;
+            }
+            _timeline = null;
+        }
+
+        private void HandleTimelineStarted()
+        {
+            if (_timelineHidden) return;
+            _visibleBeforeTimeline = _isVisible;
+            _timelineHidden = true;
+            SetVisible(false);
+        }
+
+        private void HandleTimelineEnded()
+        {
+            if (!_timelineHidden) return;
+            _timelineHidden = false;
+            SetVisible(_visibleBeforeTimeline);
         }
 
         private void OnValidate()

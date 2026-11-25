@@ -84,6 +84,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8354630769694499791}
+  - component: {fileID: 8712012414042641451}
   m_Layer: 5
   m_Name: ElementSwapper
   m_TagString: Untagged
@@ -111,6 +112,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 512, y: 512}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!225 &8712012414042641451
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 42250361957531409}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &192928971919221511
 GameObject:
   m_ObjectHideFlags: 0
@@ -4352,7 +4365,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5004456229828998326}
-  - component: {fileID: 2349095307905974372}
   m_Layer: 5
   m_Name: UpperContainer
   m_TagString: Untagged
@@ -4380,18 +4392,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!225 &2349095307905974372
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4789651212379198161}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
-  m_IgnoreParentGroups: 0
 --- !u!1 &4800159330181026043
 GameObject:
   m_ObjectHideFlags: 0
@@ -4885,7 +4885,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1237813786618866226}
-  - component: {fileID: 1050637074427286504}
+  - component: {fileID: 6230256750777597851}
   m_Layer: 5
   m_Name: Inventory
   m_TagString: Untagged
@@ -4913,24 +4913,18 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1050637074427286504
-MonoBehaviour:
+--- !u!225 &6230256750777597851
+CanvasGroup:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5280079160739508136}
   m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 36783ce9cbec4510bc5e61c7b983e2ff, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.UI.InventoryUI
-  content: {fileID: 8759689253363795713}
-  slotPrefab: {fileID: 7148501768127471480, guid: 6f8d04379e12996408d8e360c7bbd21b, type: 3}
-  allTab: {fileID: 233813351890076156}
-  weaponTab: {fileID: 3977429611086700904}
-  armorTab: {fileID: 8992309484515462432}
-  artifactTab: {fileID: 0}
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &5369101311299970294
 GameObject:
   m_ObjectHideFlags: 0
@@ -6153,11 +6147,11 @@ GameObject:
   - component: {fileID: 923408272161185736}
   - component: {fileID: 2862055337050049576}
   - component: {fileID: 4931134418066051770}
-  - component: {fileID: 4416468236399329874}
   - component: {fileID: 8258424842757163991}
   - component: {fileID: 6555630249104010661}
   - component: {fileID: 6385185472994465644}
   - component: {fileID: 900000000000000001}
+  - component: {fileID: 900000000000000002}
   m_Layer: 5
   m_Name: PopupCanvas
   m_TagString: Untagged
@@ -6249,7 +6243,7 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
---- !u!114 &4416468236399329874
+--- !u!114 &900000000000000002
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -6258,11 +6252,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 6545973561665560571}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 44f59f903d8280440b0ecb6ee831d692, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Member.KDH._03.Scripts.UI.InventoryToggle
-  inventoryPanel: {fileID: 5280079160739508136}
-  playerInput: {fileID: 11400000, guid: a7a050c20147fd142a974dd28298c888, type: 2}
+  m_Script: {fileID: 11500000, guid: ea7dc9b87f2b7c042a9f116319377122, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.UI.PlayerInventoryUI
 --- !u!114 &8258424842757163991
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6321,6 +6313,7 @@ MonoBehaviour:
   canvasType: 1
   mainContainerGroup: {fileID: 1545793103342590464}
   startVisible: 0
+  fadeDuringTimeline: 1
   fadeInDuration: 0.25
   fadeInEase: 8
   fadeOutDuration: 0.2
@@ -7720,7 +7713,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 5346944351226796333}
-  - component: {fileID: 2192983742200056273}
   m_Layer: 5
   m_Name: LowerContainer
   m_TagString: Untagged
@@ -7748,18 +7740,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!225 &2192983742200056273
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7904504100733448902}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 0
-  m_BlocksRaycasts: 0
-  m_IgnoreParentGroups: 0
 --- !u!1 &8280617566318982159
 GameObject:
   m_ObjectHideFlags: 0

@@ -50,39 +50,60 @@ namespace Member.PJM.Scripts.UI.Editor
                     return;
                 }
 
-                Transform configuredContainer = root.transform.Find("MainContainer");
-                CanvasFadeTarget configuredTarget = root.GetComponent<CanvasFadeTarget>();
-                if (configuredTarget != null
-                    && configuredContainer != null
-                    && configuredContainer.TryGetComponent(out CanvasGroup _))
-                    return;
-
                 RectTransform container = EnsureMainContainer(root.transform);
                 MoveCanvasChildren(root.transform, container);
+                ConfigureChildGroups(container);
 
                 CanvasGroup group = container.GetComponent<CanvasGroup>();
                 if (group == null)
+                {
                     group = container.gameObject.AddComponent<CanvasGroup>();
+                    group.alpha = info.StartVisible ? 1f : 0f;
+                    group.interactable = info.StartVisible;
+                    group.blocksRaycasts = info.StartVisible;
+                }
 
                 CanvasFadeTarget target = root.GetComponent<CanvasFadeTarget>();
                 if (target == null)
+                {
                     target = root.AddComponent<CanvasFadeTarget>();
+                    SerializedObject newTarget = new(target);
+                    newTarget.FindProperty("canvasType").enumValueIndex = (int)info.Type;
+                    newTarget.FindProperty("startVisible").boolValue = info.StartVisible;
+                    newTarget.ApplyModifiedPropertiesWithoutUndo();
+                }
 
                 SerializedObject serializedTarget = new(target);
-                serializedTarget.FindProperty("canvasType").enumValueIndex = (int)info.Type;
                 serializedTarget.FindProperty("mainContainerGroup").objectReferenceValue = group;
-                serializedTarget.FindProperty("startVisible").boolValue = info.StartVisible;
                 serializedTarget.ApplyModifiedPropertiesWithoutUndo();
-
-                group.alpha = info.StartVisible ? 1f : 0f;
-                group.interactable = info.StartVisible;
-                group.blocksRaycasts = info.StartVisible;
 
                 PrefabUtility.SaveAsPrefabAsset(root, info.Path);
             }
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void ConfigureChildGroups(RectTransform mainContainer)
+        {
+            foreach (Transform descendant in mainContainer.GetComponentsInChildren<Transform>(true))
+            {
+                if (descendant == mainContainer || descendant.name == "MainContainer"
+                    || !descendant.name.EndsWith("Container", System.StringComparison.Ordinal))
+                    continue;
+
+                if (descendant.TryGetComponent(out CanvasGroup containerGroup))
+                    Object.DestroyImmediate(containerGroup, true);
+            }
+
+            foreach (Transform child in mainContainer)
+            {
+                if (!child.name.EndsWith("Container", System.StringComparison.Ordinal)
+                    && !child.TryGetComponent(out CanvasGroup _))
+                {
+                    child.gameObject.AddComponent<CanvasGroup>();
+                }
             }
         }
 

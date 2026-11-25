@@ -17,7 +17,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
         [SerializeReference] public BlackboardVariable<int> Layer = new(0);
 
         private AgentTrigger _trigger;
-        private bool _isAnimationEnd;
+        protected bool _isAnimationEnd;
         private IRenderer _agentRenderer;
         private int _clipHash;
         private int _layer;

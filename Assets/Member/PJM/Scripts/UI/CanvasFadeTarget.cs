@@ -28,6 +28,7 @@ namespace Member.PJM.Scripts.UI
         [SerializeField] private Ease fadeOutEase = Ease.InCubic;
 
         private MotionHandle _fadeMotion;
+        private CanvasGroup[] _contentGroups;
         private bool _isVisible;
         private TimelineManager _timeline;
         private bool _timelineHidden;
@@ -140,6 +141,9 @@ namespace Member.PJM.Scripts.UI
 
             _fadeMotion.TryCancel();
             _isVisible = visible;
+            if (visible)
+                SetContentGroupsVisible(true);
+
             mainContainerGroup.interactable = visible;
             mainContainerGroup.blocksRaycasts = visible;
 
@@ -157,6 +161,11 @@ namespace Member.PJM.Scripts.UI
                     duration)
                 .WithEase(ease)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
+                .WithOnComplete(() =>
+                {
+                    if (!visible)
+                        SetContentGroupsVisible(false);
+                })
                 .Bind(mainContainerGroup, static (alpha, group) => group.alpha = alpha);
         }
 
@@ -174,16 +183,49 @@ namespace Member.PJM.Scripts.UI
             mainContainerGroup.alpha = visible ? 1f : 0f;
             mainContainerGroup.interactable = visible;
             mainContainerGroup.blocksRaycasts = visible;
+            SetContentGroupsVisible(visible);
         }
 
         private void CacheReferences()
         {
-            if (mainContainerGroup != null)
+            Transform container = mainContainerGroup != null
+                ? mainContainerGroup.transform
+                : transform.Find("MainContainer");
+            if (container != null)
+            {
+                mainContainerGroup = container.GetComponent<CanvasGroup>();
+
+                if (_contentGroups == null)
+                {
+                    var groups = new System.Collections.Generic.List<CanvasGroup>();
+                    for (int i = 0; i < container.childCount; i++)
+                    {
+                        Transform section = container.GetChild(i);
+                        if (section.name == "Indicator" || section.name == "Fader")
+                            continue;
+
+                        for (int j = 0; j < section.childCount; j++)
+                        {
+                            if (section.GetChild(j).TryGetComponent(out CanvasGroup group))
+                                groups.Add(group);
+                        }
+                    }
+
+                    _contentGroups = groups.ToArray();
+                }
+            }
+        }
+
+        private void SetContentGroupsVisible(bool visible)
+        {
+            if (_contentGroups == null)
                 return;
 
-            Transform container = transform.Find("MainContainer");
-            if (container != null)
-                mainContainerGroup = container.GetComponent<CanvasGroup>();
+            foreach (CanvasGroup group in _contentGroups)
+            {
+                if (group != null)
+                    group.alpha = visible ? 1f : 0f;
+            }
         }
     }
 }

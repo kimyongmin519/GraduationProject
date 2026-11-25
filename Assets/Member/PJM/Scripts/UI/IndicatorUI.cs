@@ -9,6 +9,13 @@ namespace Member.PJM.Scripts.UI
     [RequireComponent(typeof(CanvasGroup))]
     public sealed class IndicatorUI : MonoBehaviour
     {
+        [System.Serializable]
+        private struct IndicatorEaseSettings
+        {
+            public Ease Enter;
+            public Ease Exit;
+            public IndicatorEaseSettings(Ease enter, Ease exit) { Enter = enter; Exit = exit; }
+        }
         [Header("Targets")]
         [SerializeField] private CanvasGroup canvasGroup;
         [SerializeField] private RectTransform visualRoot;
@@ -31,10 +38,18 @@ namespace Member.PJM.Scripts.UI
         [SerializeField] private Ease enterEase = Ease.OutCubic;
         [SerializeField] private Ease exitEase = Ease.InCubic;
 
+        [Header("Per Indicator Easing")]
+        [SerializeField] private IndicatorEaseSettings enemyFelledEase = new(Ease.OutCubic, Ease.InCubic);
+        [SerializeField] private IndicatorEaseSettings greatEnemyFelledEase = new(Ease.OutBack, Ease.InCubic);
+        [SerializeField] private IndicatorEaseSettings regionFoundEase = new(Ease.OutCubic, Ease.InCubic);
+        [SerializeField] private IndicatorEaseSettings bonfireLitEase = new(Ease.OutBack, Ease.InCubic);
+        [SerializeField] private IndicatorEaseSettings youDiedEase = new(Ease.OutCubic, Ease.InCubic);
+
         private MotionHandle _fadeMotion;
         private MotionHandle _scaleMotion;
         private MotionHandle _holdMotion;
         private float _holdProgress;
+        private IndicatorType _activeType;
 
         private void Reset()
         {
@@ -70,6 +85,7 @@ namespace Member.PJM.Scripts.UI
             }
 
             CancelMotions();
+            _activeType = request.Type;
             SetActiveText(targetText);
 
             if (!string.IsNullOrWhiteSpace(request.OverrideText))
@@ -77,17 +93,19 @@ namespace Member.PJM.Scripts.UI
 
             UpdateRegionLine(request.Type == IndicatorType.RegionFound);
 
+            IndicatorEaseSettings easing = GetEasing(request.Type);
+
             canvasGroup.alpha = 0f;
             visualRoot.localScale = Vector3.one * hiddenScale;
 
             _fadeMotion = LMotion.Create(0f, 1f, enterDuration)
-                .WithEase(enterEase)
+                .WithEase(easing.Enter)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(StartHold)
                 .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
 
             _scaleMotion = LMotion.Create(hiddenScale, 1f, enterDuration)
-                .WithEase(enterEase)
+                .WithEase(easing.Enter)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .BindToLocalScaleXYZ(visualRoot);
         }
@@ -109,13 +127,13 @@ namespace Member.PJM.Scripts.UI
         private void PlayExit()
         {
             _fadeMotion = LMotion.Create(canvasGroup.alpha, 0f, exitDuration)
-                .WithEase(exitEase)
+                .WithEase(GetEasing(_activeType).Exit)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(HideImmediate)
                 .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
 
             _scaleMotion = LMotion.Create(visualRoot.localScale.x, exitScale, exitDuration)
-                .WithEase(exitEase)
+                .WithEase(GetEasing(_activeType).Exit)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .BindToLocalScaleXYZ(visualRoot);
         }
@@ -132,6 +150,16 @@ namespace Member.PJM.Scripts.UI
                 _ => null
             };
         }
+
+        private IndicatorEaseSettings GetEasing(IndicatorType type) => type switch
+        {
+            IndicatorType.EnemyFelled => enemyFelledEase,
+            IndicatorType.GreatEnemyFelled => greatEnemyFelledEase,
+            IndicatorType.RegionFound => regionFoundEase,
+            IndicatorType.BonfireLit => bonfireLitEase,
+            IndicatorType.YouDied => youDiedEase,
+            _ => new IndicatorEaseSettings(enterEase, exitEase)
+        };
 
         private void SetActiveText(TMP_Text targetText)
         {

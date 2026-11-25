@@ -7,7 +7,7 @@ namespace GGMLib.SoundSystem
         Sfx,Music
     }
     
-    [CreateAssetMenu(fileName = "Sound clip data", menuName = "KimLib/Sound/Clip data", order = 10)]
+    [CreateAssetMenu(fileName = "Sound clip data", menuName = "Lib/Sound/Clip data", order = 10)]
     public class SoundClipSO : ScriptableObject
     {
         public AudioTypes audioTypes;

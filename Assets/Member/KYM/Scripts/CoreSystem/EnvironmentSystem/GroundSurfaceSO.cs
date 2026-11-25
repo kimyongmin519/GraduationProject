@@ -1,6 +1,5 @@
 ﻿using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
-using GGMLib.SoundSystem;
 
 namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
 {
@@ -9,6 +8,5 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
     {
         [field: SerializeField] public GroundSurfaceType SurfaceType { get; private set; }
         [field: SerializeField] public PoolItemSO FootstepEffect { get; private set; }
-        [field: SerializeField] public SoundClipSO FootstepSound { get; private set; }
     }
 }

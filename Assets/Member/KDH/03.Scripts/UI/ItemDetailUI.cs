@@ -50,7 +50,7 @@ namespace Member.KDH._03.Scripts.UI
             RefreshButton();
         }
 
-        private string GetStatText(AbstractItemDataSO item)
+        public static string GetStatText(AbstractItemDataSO item)
         {
             if (item is WeaponDataSO weapon)
                 return "공격력 " + weapon.BaseDamage;

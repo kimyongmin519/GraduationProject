@@ -1,4 +1,6 @@
 using System;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Reflex.Core;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -10,6 +12,8 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     [DisallowMultipleComponent]
     public class TimelineManager : MonoBehaviour, IInstaller
     {
+        [SerializeField] private GameEventChannelSO uiChannel;
+
         private PlayableDirector _director;
         private bool _cancelled;
 
@@ -40,7 +44,11 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             IsPlaying = true;
             _director.time = 0;
             OnStarted?.Invoke();
-            if (IsPlaying) _director.Play();
+            if (IsPlaying)
+            {
+                _director.Play();
+                uiChannel.RaiseEvent(TimelineEvents.Started);
+            }
         }
 
         public void Pause()
@@ -92,6 +100,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             if (!IsPlaying) return;
             IsPlaying = false;
             bool cancelled = _cancelled;
+            uiChannel.RaiseEvent(TimelineEvents.Ended);
             OnEnded?.Invoke();
             if (cancelled) OnCancelled?.Invoke();
             else OnCompleted?.Invoke();

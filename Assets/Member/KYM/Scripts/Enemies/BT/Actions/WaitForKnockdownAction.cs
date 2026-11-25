@@ -10,7 +10,6 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
     public partial class WaitForKnockdownAction : WaitForAnimationAction
     {
         private IVerticalRootMotionMover _verticalMover;
-        private bool _isAnimationEnd;
 
         protected override Status OnStart()
         {

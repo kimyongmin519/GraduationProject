@@ -26,6 +26,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         [SerializeField, Min(0f)] private float minFollowSpeed = 8f;
         [FormerlySerializedAs("followSpeed")]
         [SerializeField, Min(0f)] private float maxFollowSpeed = 12f;
+        [Tooltip("추적 속도가 초당 증가하는 양입니다. 단위는 m/s²입니다.")]
+        [SerializeField, Min(0.01f)] private float followAcceleration = 20f;
         [SerializeField, Min(0f)] private float collectDistance = 0.2f;
         [SerializeField] private float targetHeight = 1f;
         
@@ -36,7 +38,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         private Vector3 _scatterEnd;
         private float _scatterElapsed;
         private float _scatterDuration;
-        private float _followSpeed;
+        private float _targetFollowSpeed;
+        private float _currentFollowSpeed;
         private CoinState _state;
         private Transform _target;
         private TrailRenderer[] _trails;
@@ -48,14 +51,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
                 trail.autodestruct = false;
             ResetTrails(false);
         }
-
-        private void OnValidate()
-        {
-            maxScatterRadius = Mathf.Max(minScatterRadius, maxScatterRadius);
-            maxScatterDuration = Mathf.Max(minScatterDuration, maxScatterDuration);
-            maxFollowSpeed = Mathf.Max(minFollowSpeed, maxFollowSpeed);
-        }
-
+        
         public void Spawn(int amount, Vector3 position, Transform target)
         {
             ResetTrails(false);
@@ -71,7 +67,8 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             _scatterEnd = position + new Vector3(offset.x, 0f, offset.y);
             _scatterElapsed = 0f;
             _scatterDuration = Random.Range(minScatterDuration, maxScatterDuration);
-            _followSpeed = Random.Range(minFollowSpeed, maxFollowSpeed);
+            _targetFollowSpeed = Random.Range(minFollowSpeed, maxFollowSpeed);
+            _currentFollowSpeed = 0f;
             _state = CoinState.Scattering;
             ResetTrails(true);
         }
@@ -122,11 +119,13 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         {
             if (_target == null) return;
 
+            _currentFollowSpeed = Mathf.MoveTowards(
+                _currentFollowSpeed, _targetFollowSpeed, followAcceleration * Time.deltaTime);
             Vector3 destination = _target.position + Vector3.up * targetHeight;
             transform.position = Vector3.MoveTowards(
                 transform.position,
                 destination,
-                _followSpeed * Time.deltaTime
+                _currentFollowSpeed * Time.deltaTime
             );
 
             float distanceSquared = (destination - transform.position).sqrMagnitude;
@@ -141,6 +140,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             ResetTrails(false);
             Amount = 0;
             _target = null;
+            _currentFollowSpeed = 0f;
             _state = CoinState.Idle;
         }
     }

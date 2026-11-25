@@ -20,11 +20,13 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         protected override void OnBegin()
         {
             _channel.AddListener<LocationReachedEvent>(HandleLocationReached);
+            _channel.RaiseEvent(TutorialGameEvents.PathGuide.InitData(_player, _data.TargetLocation, true));
         }
 
         protected override void OnEnd()
         {
             _channel.RemoveListener<LocationReachedEvent>(HandleLocationReached);
+            _channel.RaiseEvent(TutorialGameEvents.PathGuide.InitData(_player, _data.TargetLocation, false));
         }
 
         private void HandleLocationReached(LocationReachedEvent evt)

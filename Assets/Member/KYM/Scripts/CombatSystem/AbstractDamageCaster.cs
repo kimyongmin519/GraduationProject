@@ -18,6 +18,6 @@ namespace Member.KYM.Scripts.CombatSystem
             CasterOwner = owner;
         }
 
-        public abstract bool CastDamage(Vector3 position, Vector3 direction, DamageData damageData);
+        public abstract bool CastDamage(Vector3 position, Vector3 direction, DamageDataContext damageDataContext);
     }
 }

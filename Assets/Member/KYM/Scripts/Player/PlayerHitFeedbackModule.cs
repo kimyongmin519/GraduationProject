@@ -31,7 +31,7 @@ namespace Member.KYM.Scripts.Player
 
         public void AfterInit() => _stunGauge.OnHitReactionRequested += HandleHitReactionRequested;
 
-        private void HandleHitReactionRequested(HitReactionType reaction, DamageData damage)
+        private void HandleHitReactionRequested(HitReactionType reaction, DamageDataContext damage)
         {
             if (!_player.CanApplyHitReaction) return;
             CameraFeedbackSO preset = reaction switch

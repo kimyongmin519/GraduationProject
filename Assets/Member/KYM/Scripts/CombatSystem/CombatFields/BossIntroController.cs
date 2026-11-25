@@ -4,6 +4,7 @@ using Member.KYM.Scripts.Player;
 using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Player.FSM;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
@@ -122,8 +123,30 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private void SpawnBossAndComplete()
         {
             _completed = true;
-            SpawnedBoss = Instantiate(bossPrefab, bossSpawnPoint.position, bossSpawnPoint.rotation, bossSpawnPoint.parent);
-            bossZone.RegisterEnemy(SpawnedBoss);
+            int count = Mathf.Max(1, bossZone.BossSpawnCount);
+            int columns = Mathf.CeilToInt(Mathf.Sqrt(count));
+            int rows = Mathf.CeilToInt((float)count / columns);
+            float spacing = bossZone.BossSpawnSpacing;
+
+            for (int i = 0; i < count; i++)
+            {
+                Vector3 offset = new(
+                    (i % columns - (columns - 1) * 0.5f) * spacing,
+                    0f,
+                    (i / columns - (rows - 1) * 0.5f) * spacing);
+                Vector3 position = bossSpawnPoint.position + bossSpawnPoint.rotation * offset;
+                if (count > 1)
+                {
+                    if (NavMesh.SamplePosition(position, out NavMeshHit hit, spacing * 0.5f, NavMesh.AllAreas))
+                        position = hit.position;
+                    else
+                        position = bossSpawnPoint.position;
+                }
+
+                AbstractEnemy boss = Instantiate(bossPrefab, position, bossSpawnPoint.rotation, bossSpawnPoint.parent);
+                bossZone.RegisterEnemy(boss);
+                if (i == 0) SpawnedBoss = boss;
+            }
             ReleasePlayer();
             OnBossIntroCompleted?.Invoke(SpawnedBoss);
         }

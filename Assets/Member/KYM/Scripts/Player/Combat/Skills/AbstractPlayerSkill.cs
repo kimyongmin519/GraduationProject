@@ -31,6 +31,9 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _movement = _player.GetModule<IControlMovement>();
             Debug.Assert(_movement != null, "플레이어의 이동모듈이 없습니다.");
             IsUsing = false;
+            _lastUseTime = SkillData.startWithCooldownReady
+                ? Time.time - Mathf.Max(0f, SkillData.cooldown)
+                : Time.time;
         }
 
         public abstract bool CanUseSkill(GameObject target = null);

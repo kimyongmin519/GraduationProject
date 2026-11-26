@@ -15,6 +15,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         [SerializeField] private GameEventChannelSO tutorialChannel;
         [SerializeField] private AssetNameSO locationName;
         [SerializeField] private Transform guidePoint;
+        [SerializeField] private GameObject destinationMarker;
 
         public AssetNameSO LocationName => locationName;
         public Transform GuidePoint => guidePoint;
@@ -24,6 +25,15 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void Awake()
         {
             GetComponent<BoxCollider>().isTrigger = true;
+            if (destinationMarker != null) destinationMarker.SetActive(false);
+        }
+
+        private void OnEnable() => tutorialChannel.AddListener<SetTutorialPathGuideEvent>(HandlePathGuide);
+
+        private void HandlePathGuide(SetTutorialPathGuideEvent evt)
+        {
+            if (evt.Location != locationName) return;
+            if (destinationMarker != null) destinationMarker.SetActive(evt.Visible);
         }
 
         private void OnTriggerEnter(Collider other)
@@ -34,6 +44,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
 
+            if (destinationMarker != null) destinationMarker.SetActive(false);
             tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, locationName));
         }
 
@@ -44,6 +55,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private void OnDisable()
         {
+            tutorialChannel.RemoveListener<SetTutorialPathGuideEvent>(HandlePathGuide);
+            if (destinationMarker != null) destinationMarker.SetActive(false);
             _playerColliders.Clear();
         }
     }

@@ -10,7 +10,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
     {
         [SerializeField] private Transform source;
         [SerializeField] private Transform target;
-        [SerializeField] private GameObject destinationMarker;
 
         [Tooltip("0이면 매 프레임 갱신")]
         [SerializeField, Min(0f)] private float refreshInterval = 0.05f;
@@ -32,7 +31,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _lineRenderer = GetComponent<LineRenderer>();
             _lineRenderer.useWorldSpace = true;
             _lineRenderer.enabled = false;
-            if (destinationMarker != null) destinationMarker.SetActive(false);
             
             _path = new NavMeshPath();
         }
@@ -158,11 +156,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _pathCorners = Array.Empty<Vector3>();
             source = start;
             target = destination;
-            if (destinationMarker != null)
-            {
-                destinationMarker.transform.position = destination.position;
-                destinationMarker.SetActive(true);
-            }
             _nextRefreshTime = 0f;
         }
 
@@ -170,13 +163,11 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         {
             _pathCorners = Array.Empty<Vector3>();
             target = null;
-            if (destinationMarker != null) destinationMarker.SetActive(false);
             _lineRenderer.enabled = false;
         }
 
         private void OnDisable()
         {
-            if (destinationMarker != null) destinationMarker.SetActive(false);
             _lineRenderer.enabled = false;
         }
     }

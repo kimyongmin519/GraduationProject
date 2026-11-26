@@ -6,7 +6,6 @@ using UnityEngine;
 namespace Member.KYM.Scripts.Enemies
 {
     [DisallowMultipleComponent]
-    [RequireComponent(typeof(HealthModule), typeof(ActionDataModule), typeof(ActorStatModule))]
     public class Dummy : Agent
     {
         protected override void HandleHitEvent()

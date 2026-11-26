@@ -42,6 +42,11 @@ namespace GGMLib.SoundSystem
             }
             
             _audioSource.volume = clipData.volume;
+            _audioSource.spatialBlend = clipData.audioTypes == AudioTypes.Sfx && clipData.is3D ? 1f : 0f;
+            _audioSource.minDistance = Mathf.Max(0.01f, clipData.minDistance);
+            _audioSource.maxDistance = Mathf.Max(_audioSource.minDistance, clipData.maxDistance);
+            _audioSource.rolloffMode = AudioRolloffMode.Linear;
+            _audioSource.dopplerLevel = 0f;
             _audioSource.pitch = clipData.pitch;
 
             if (clipData.randomizePitch)
@@ -50,6 +55,8 @@ namespace GGMLib.SoundSystem
                     Random.Range(-clipData.randomPitchModifier,clipData.randomPitchModifier);
             }
 
+            _audioSource.pitch = Mathf.Clamp(_audioSource.pitch, 0.01f, 3f);
+
             _audioSource.clip = clipData.audioClip;
             _audioSource.loop = clipData.loop;
             _isPlaying = true;
@@ -57,7 +64,7 @@ namespace GGMLib.SoundSystem
 
             if (!_audioSource.loop)
             {
-                float time = (_audioSource.clip.length * (1 / clipData.pitch)) + 1f;
+                float time = _audioSource.clip.length / _audioSource.pitch + 1f;
                 _playbackCancellation = new CancellationTokenSource();
                 _ = DisableSoundTimer(time, _playbackCancellation.Token);
             }
@@ -111,6 +118,11 @@ namespace GGMLib.SoundSystem
             _audioSource.loop = false;
             _audioSource.volume = 1f;
             _audioSource.pitch = 1f;
+            _audioSource.spatialBlend = 0f;
+            _audioSource.minDistance = 2f;
+            _audioSource.maxDistance = 20f;
+            _audioSource.rolloffMode = AudioRolloffMode.Linear;
+            _audioSource.dopplerLevel = 0f;
             _audioSource.outputAudioMixerGroup = null;
         }
     }

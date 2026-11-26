@@ -1,4 +1,5 @@
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
@@ -16,6 +17,7 @@ namespace Member.KYM.Scripts.CombatSystem
         public float KnockbackDuration;
         public Vector3 KnockbackDirection;
         public float AttackRange;
+        public WeaponAttackType? AttackType;
 
         public DamageDataContext(float damageAmount, Vector3 hitPoint, Vector3 hitNormal, ModuleOwner attacker, bool isCritical)
         {
@@ -30,6 +32,7 @@ namespace Member.KYM.Scripts.CombatSystem
             KnockbackDuration = 0f;
             KnockbackDirection = Vector3.zero;
             AttackRange = 0f;
+            AttackType = null;
         }
     }
 }

@@ -24,7 +24,8 @@ namespace Member.PJM.Scripts.UI
         }
 
         private readonly List<SlotView> _slots = new();
-        private PlayerInventoryModule _inventory;
+        private AbstractInventory _inventory;
+        private int _capacity;
         private PlayerController _player;
         private CanvasFadeTarget _canvas;
         private GameObject _panel;
@@ -84,7 +85,9 @@ namespace Member.PJM.Scripts.UI
         private void Open()
         {
             _player = FindFirstObjectByType<PlayerController>();
-            Bind(_player != null ? _player.GetModule<PlayerInventoryModule>() : null);
+            PlayerInventoryModule inventory = _player != null ? _player.GetModule<PlayerInventoryModule>() : null;
+            _capacity = inventory != null ? inventory.MaxInventorySize : 0;
+            Bind(inventory);
             if (_inventory == null)
             {
                 Debug.LogWarning("플레이어 인벤토리를 찾을 수 없습니다.", this);
@@ -107,7 +110,7 @@ namespace Member.PJM.Scripts.UI
             _openedCanvas = false;
         }
 
-        private void Bind(PlayerInventoryModule inventory)
+        private void Bind(AbstractInventory inventory)
         {
             if (_inventory == inventory) return;
             if (_inventory != null) _inventory.OnInventoryChanged -= Refresh;
@@ -126,7 +129,7 @@ namespace Member.PJM.Scripts.UI
                 .Where(pair => _category == Category.All ||
                     (_category == Category.Weapon && pair.Value.ItemData is WeaponItemDataSO))
                 .ToList();
-            int count = _category == Category.All ? Mathf.Max(_inventory.MaxInventorySize, items.Count) : items.Count;
+            int count = _category == Category.All ? Mathf.Max(_capacity, items.Count) : items.Count;
             while (_slots.Count < count) CreateSlot();
             for (int i = 0; i < _slots.Count; i++)
             {

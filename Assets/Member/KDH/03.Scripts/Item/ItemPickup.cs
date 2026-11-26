@@ -1,8 +1,11 @@
 using System;
+using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.Interaction;
-using Member.KDH._03.Scripts.Item.DataSO;
+using Member.KYM.Scripts.CombatSystem.ItemSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace Member.KDH._03.Scripts.Item
 {
@@ -12,16 +15,22 @@ namespace Member.KDH._03.Scripts.Item
 
         public AbstractItemDataSO item;
         public int count = 1;
-        
+
+        [SerializeField] private GameEventChannelSO playerChannel;
+
+        public UnityEvent OnItemPickedUnityEvt;
+
+        public bool CanPickUp => !_isPicked && item != null && count > 0 && item.maxStack > 0;
 
         public void Interact()
         {
-            PickUp();
+            if (!CanPickUp) return;
+            playerChannel.RaiseEvent(PlayerEvents.PickUpItem.InitData(this));
         }
 
         public string GetInteractText()
         {
-            return item.itemName + " 줍기";
+            return (string.IsNullOrEmpty(item.AssetName) ? item.name : item.AssetName) + " 줍기";
         }
 
         public Transform GetTransform()
@@ -29,12 +38,14 @@ namespace Member.KDH._03.Scripts.Item
             return transform;
         }
 
-        private void PickUp()
+        public void PickUpComplete(bool success)
         {
-            InventoryManager.Instance.AddItem(item, count);
-            OnItemPicked?.Invoke(item);
+            if (!success || _isPicked) return;
+
             _isPicked = true;
             Refresh();
+            OnItemPicked?.Invoke(item);
+            OnItemPickedUnityEvt?.Invoke();
         }
 
         private void Refresh()

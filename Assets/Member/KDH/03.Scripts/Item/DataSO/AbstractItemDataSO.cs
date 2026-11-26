@@ -2,13 +2,29 @@ using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Item.DataSO
 {
-    public abstract class AbstractItemDataSO : ScriptableObject
+    public abstract class AbstractItemDataSO : Member.KYM.Scripts.CombatSystem.ItemSystem.AbstractItemDataSO
     {
-        [Header("아이템 정보")]
-        public string itemName;
-        public Sprite icon;
-        [TextArea]
-        public string description;
-        public int maxStack = 99;
+        protected AbstractItemDataSO()
+        {
+            maxStack = 99;
+        }
+
+        public string itemName
+        {
+            get => AssetName;
+            set => AssetName = value;
+        }
+
+        public Sprite icon
+        {
+            get => ItemIcon;
+            set => ItemIcon = value;
+        }
+
+        public string description
+        {
+            get => Description;
+            set => Description = value;
+        }
     }
 }

@@ -62,6 +62,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
                 _movement.RotateTo(point - _player.transform.position);
             DamageDataContext damage = _damageCalculate.CreateDamage(attack, _step, _player.transform.forward);
+            damage.AttackType = AttackType;
             _attackHandler.SetDamageData(damage);
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _attackHandler.OnHit += HandleHit;

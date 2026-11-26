@@ -23,5 +23,10 @@ namespace GGMLib.SoundSystem
         
         [Range(0.1f, 3f)]
         public float pitch = 1f;
+
+        [Header("공간 음향 설정")]
+        public bool is3D;
+        [Min(0.01f)] public float minDistance = 2f;
+        [Min(0.01f)] public float maxDistance = 20f;
     }
 }

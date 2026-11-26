@@ -1,7 +1,5 @@
 using System.Collections.Generic;
-using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Money;
-using Member.KDH._03.Scripts.UI;
 using Member.KYM.Scripts.Player;
 using TMPro;
 using UnityEngine;
@@ -13,25 +11,18 @@ namespace Member.KDH._03.Scripts.Shop
     public class ShopUI : MonoBehaviour
     {
         public PlayerInputSO playerInput;
-        public GameObject panel;
-        public TMP_Text shopNameText;
-        public TMP_Text shopDescriptionText;
-        public Transform content;
         public ShopSlot slotPrefab;
-        public Button closeButton;
 
-        [Header("Detail")]
-        public GameObject detailBody;
-        public Image detailIcon;
-        public TMP_Text nameText;
-        public TMP_Text statText;
-        public TMP_Text descriptionText;
-        public TMP_Text buyPriceText;
-        public TMP_Text messageText;
-        public HoldButton buyButton;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private TMP_Text shopNameText;
+        [SerializeField] private TMP_Text shopDescriptionText;
+        [SerializeField] private Transform content;
+        [SerializeField] private ShopDetailUI detail;
+        [SerializeField] private Button closeButton;
 
         private Merchant merchant;
         private MoneyManager moneyManager;
+        private ShopBuyer buyer = new ShopBuyer();
         private ShopSlot selected;
         private List<ShopSlot> slots = new List<ShopSlot>();
 
@@ -39,9 +30,9 @@ namespace Member.KDH._03.Scripts.Shop
 
         private void Awake()
         {
-            panel.SetActive(false);
             closeButton.onClick.AddListener(Close);
-            buyButton.OnHoldComplete += Buy;
+            panel.SetActive(false);
+            detail.OnBuy += Buy;
         }
 
         private void OnEnable()
@@ -78,7 +69,6 @@ namespace Member.KDH._03.Scripts.Shop
 
             shopNameText.text = merchant.shop.shopName;
             shopDescriptionText.text = merchant.shop.shopDescription;
-            messageText.text = "";
             MakeSlots();
             Select(slots.Count > 0 ? slots[0] : null);
         }
@@ -118,19 +108,10 @@ namespace Member.KDH._03.Scripts.Shop
                 selected.SetSelected(false);
 
             selected = slot;
-            detailBody.SetActive(slot != null);
-            if (slot == null)
-                return;
+            if (slot != null)
+                slot.SetSelected(true);
 
-            slot.SetSelected(true);
-            var item = slot.Entry.item;
-            detailIcon.sprite = item.icon;
-            detailIcon.enabled = item.icon != null;
-            nameText.text = item.itemName;
-            statText.text = ItemDetailUI.GetStatText(item);
-            descriptionText.text = item.description;
-            buyPriceText.text = slot.Entry.price.ToString();
-            messageText.text = "";
+            detail.Show(slot != null ? slot.Entry : null);
         }
 
         private void Buy()
@@ -138,14 +119,10 @@ namespace Member.KDH._03.Scripts.Shop
             if (selected == null)
                 return;
 
-            if (!moneyManager.TrySpend(selected.Entry.price))
-            {
-                messageText.text = "돈이 부족합니다";
-                return;
-            }
-
-            InventoryManager.Instance.AddItem(selected.Entry.item);
-            messageText.text = selected.Entry.item.itemName + " 구매 완료";
+            if (buyer.TryBuy(selected.Entry))
+                detail.ShowMessage(selected.Entry.item.itemName + " 구매 완료");
+            else
+                detail.ShowMessage("돈이 부족합니다");
         }
     }
 }

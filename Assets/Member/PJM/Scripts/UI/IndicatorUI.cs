@@ -50,6 +50,7 @@ namespace Member.PJM.Scripts.UI
         private MotionHandle _holdMotion;
         private float _holdProgress;
         private IndicatorType _activeType;
+        private RectTransform _activeVisualRoot;
 
         private void Reset()
         {
@@ -85,18 +86,22 @@ namespace Member.PJM.Scripts.UI
             }
 
             CancelMotions();
+            ResetVisualScales();
             _activeType = request.Type;
+            bool isRegion = request.Type == IndicatorType.RegionFound;
+            visualRoot.gameObject.SetActive(!isRegion);
+            _activeVisualRoot = isRegion ? regionText.rectTransform : visualRoot;
             SetActiveText(targetText);
 
             if (!string.IsNullOrWhiteSpace(request.OverrideText))
                 targetText.text = request.OverrideText;
 
-            UpdateRegionLine(request.Type == IndicatorType.RegionFound);
+            UpdateRegionLine(isRegion);
 
             IndicatorEaseSettings easing = GetEasing(request.Type);
 
             canvasGroup.alpha = 0f;
-            visualRoot.localScale = Vector3.one * hiddenScale;
+            _activeVisualRoot.localScale = Vector3.one * hiddenScale;
 
             _fadeMotion = LMotion.Create(0f, 1f, enterDuration)
                 .WithEase(easing.Enter)
@@ -107,7 +112,7 @@ namespace Member.PJM.Scripts.UI
             _scaleMotion = LMotion.Create(hiddenScale, 1f, enterDuration)
                 .WithEase(easing.Enter)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScaleXYZ(visualRoot);
+                .BindToLocalScaleXYZ(_activeVisualRoot);
         }
 
         public void Show(IndicatorType type, string overrideText = null)
@@ -132,10 +137,10 @@ namespace Member.PJM.Scripts.UI
                 .WithOnComplete(HideImmediate)
                 .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
 
-            _scaleMotion = LMotion.Create(visualRoot.localScale.x, exitScale, exitDuration)
+            _scaleMotion = LMotion.Create(_activeVisualRoot.localScale.x, exitScale, exitDuration)
                 .WithEase(GetEasing(_activeType).Exit)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScaleXYZ(visualRoot);
+                .BindToLocalScaleXYZ(_activeVisualRoot);
         }
 
         private TMP_Text GetText(IndicatorType type)
@@ -186,9 +191,14 @@ namespace Member.PJM.Scripts.UI
             SetTextActive(youDiedText, false);
             SetRegionLineActive(false);
 
-            if (visualRoot != null)
-                visualRoot.localScale = Vector3.one;
+            ResetVisualScales();
+            _activeVisualRoot = null;
+        }
 
+        private void ResetVisualScales()
+        {
+            if (visualRoot != null) visualRoot.localScale = Vector3.one;
+            if (regionText != null) regionText.rectTransform.localScale = Vector3.one;
         }
 
         private static void SetTextActive(TMP_Text text, bool active)
@@ -214,12 +224,12 @@ namespace Member.PJM.Scripts.UI
 
             enemyText ??= FindText("BG/EnemyText");
             greatEnemyText ??= FindText("BG/GreatEnemyText");
-            regionText ??= FindText("BG/RegionText");
+            regionText ??= FindText("RegionText");
             bonfireText ??= FindText("BG/BonfireText");
             youDiedText ??= FindText("BG/YouDiedText");
 
             if (regionLine == null)
-                regionLine = transform.Find("BG/RegionText/Line") as RectTransform;
+                regionLine = transform.Find("RegionText/Line") as RectTransform;
         }
 
         private void UpdateRegionLine(bool visible)

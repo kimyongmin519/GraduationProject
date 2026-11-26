@@ -3,6 +3,7 @@ Shader "KYM/Tutorial/PathGuide"
     Properties
     {
         [HDR] _GuideColor("안내선 색상", Color) = (1.5, 1.0, 0.08, 1)
+        _Opacity("투명도", Range(0, 1)) = 1
         _Tiling("기본 화살표 밀도", Range(0.1, 8)) = 1.5
         _ArrowGap("화살표 사이 추가 간격 (m)", Range(0, 5)) = 0
         _FlowSpeed("흐르는 속도", Range(-10, 10)) = 1.2
@@ -29,6 +30,7 @@ Shader "KYM/Tutorial/PathGuide"
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _GuideColor;
+                float _Opacity;
                 float _Tiling;
                 float _ArrowGap;
                 float _FlowSpeed;
@@ -77,7 +79,7 @@ Shader "KYM/Tutorial/PathGuide"
                 float mask = 1.0 - step(_ArrowThickness, abs(u - arrowX));
                 mask *= 1.0 - step(1.0, phase);
                 half4 color = _GuideColor * input.color;
-                color.a *= mask;
+                color.a *= mask * _Opacity;
                 return color;
             }
             ENDHLSL

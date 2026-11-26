@@ -31,7 +31,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         {
             if (evt.Damage.Attacker != _player || evt.Target == _player) return;
             if (evt.Damage.AttackType != _data.AttackType) return;
-            if (_data.TargetEnemy != null && evt.EnemyData != _data.TargetEnemy) return;
 
             AddProgress();
         }

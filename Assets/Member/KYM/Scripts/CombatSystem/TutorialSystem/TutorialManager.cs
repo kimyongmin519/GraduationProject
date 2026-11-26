@@ -20,6 +20,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         public TutorialStep CurrentStep => _currentStep;
         public event Action<TutorialStep> OnStepChanged;
+        public event Action<TutorialStep> OnStepStarted;
+        public event Action<TutorialStep> OnStepCompleted;
         public event Action<TutorialStep> OnProgressChanged;
         public UnityEvent OnTutorialCompleted;
 
@@ -38,13 +40,18 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _currentStep = new TutorialStep(steps[_currentIdx], _context);
             _currentStep.OnCompleted += HandleStepCompleted;
             _currentStep.OnProgressChanged += HandleProgressChanged;
+            TutorialStep step = _currentStep;
             OnStepChanged?.Invoke(_currentStep);
-            _currentStep.Begin();
+            step.Begin();
+            if (_currentStep == step)
+                OnStepStarted?.Invoke(step);
         }
 
         private void HandleStepCompleted()
         {
+            TutorialStep completedStep = _currentStep;
             EndCurrentStep();
+            OnStepCompleted?.Invoke(completedStep);
             _currentIdx++;
 
             if (_currentIdx >= steps.Length)

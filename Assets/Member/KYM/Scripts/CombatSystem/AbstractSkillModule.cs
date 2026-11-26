@@ -10,6 +10,7 @@ namespace Member.KYM.Scripts.CombatSystem
     {
         public ModuleOwner Owner { get; private set; }
         public event Action OnCurrentSkillEnd;
+        public event Action<ISkill> OnSkillStarted;
         protected abstract bool CanStartSkill { get; }
         protected virtual bool CanTarget(GameObject target) => true;
 
@@ -56,6 +57,8 @@ namespace Member.KYM.Scripts.CombatSystem
             _currentSkill = skill;
             skill.OnSkillEnd += InvokeCurrentSkillEnd;
             skill.UseSkill(target);
+            if (skill.IsUsing)
+                OnSkillStarted?.Invoke(skill);
         }
 
 

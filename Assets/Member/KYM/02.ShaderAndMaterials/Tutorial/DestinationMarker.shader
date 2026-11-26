@@ -3,6 +3,7 @@ Shader "KYM/Tutorial/DestinationMarker"
     Properties
     {
         _Color("표시 색상", Color) = (1,1,1,1)
+        _Opacity("투명도", Range(0, 1)) = 1
         [HDR] _EmissionColor("이미션 색상", Color) = (1,1,1,1)
         _EmissionIntensity("이미션 세기", Range(0,8)) = 0
         _PixelCount("픽셀 격자 수", Range(16,64)) = 32
@@ -28,6 +29,7 @@ Shader "KYM/Tutorial/DestinationMarker"
             CBUFFER_START(UnityPerMaterial)
                 half4 _Color;
                 half4 _EmissionColor;
+                float _Opacity;
                 float _Mode, _RingWidth, _BobHeight, _Speed, _PixelCount, _EmissionIntensity;
             CBUFFER_END
             struct Attributes
@@ -89,7 +91,7 @@ Shader "KYM/Tutorial/DestinationMarker"
                 }
                 clip(mask - 0.001);
                 color += _EmissionColor.rgb * max(_EmissionIntensity,0);
-                return half4(color,mask * opacity);
+                return half4(color,mask * opacity * _Opacity);
             }
             ENDHLSL
         }

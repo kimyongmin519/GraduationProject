@@ -26,7 +26,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void OnDisable()
         {
             tutorialChannel.RemoveListener<SetTutorialPathGuideEvent>(HandlePathGuide);
-            pathGuide.Hide();
+            pathGuide.HideImmediate();
             _currentLocation = null;
         }
 

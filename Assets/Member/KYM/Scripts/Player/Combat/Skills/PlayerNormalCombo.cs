@@ -124,12 +124,11 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (!IsCurrentStep(animationEvent)) return;
 
             bool hasBufferedAttack = Time.time - _bufferedAttackTime <= inputBufferDuration;
-            bool hasNextStep = ComboCounter + 1 < _currentAttack.AttackData.AttackSteps.Length;
             _bufferedAttackTime = float.NegativeInfinity;
 
-            if (hasBufferedAttack && hasNextStep && _player.StaminaModule.TryUseStamina(staminaAmount))
+            if (hasBufferedAttack && _player.StaminaModule.TryUseStamina(staminaAmount))
             {
-                ComboCounter++;
+                ComboCounter = (ComboCounter + 1) % _currentAttack.AttackData.AttackSteps.Length;
                 PlayCurrentStep();
                 return;
             }

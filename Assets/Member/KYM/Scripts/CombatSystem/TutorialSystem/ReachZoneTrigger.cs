@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.Events.TutorialEvents;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -21,11 +22,17 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         public Transform GuidePoint => guidePoint;
 
         private readonly HashSet<Collider> _playerColliders = new();
+        private ITransparencyFade _markerFade;
 
         private void Awake()
         {
             GetComponent<BoxCollider>().isTrigger = true;
-            if (destinationMarker != null) destinationMarker.SetActive(false);
+            if (destinationMarker != null)
+            {
+                _markerFade = destinationMarker.GetComponent<ITransparencyFade>();
+                _markerFade.SetOpacityImmediate(0f);
+                destinationMarker.SetActive(false);
+            }
         }
 
         private void OnEnable() => tutorialChannel.AddListener<SetTutorialPathGuideEvent>(HandlePathGuide);
@@ -33,7 +40,17 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void HandlePathGuide(SetTutorialPathGuideEvent evt)
         {
             if (evt.Location != locationName) return;
-            if (destinationMarker != null) destinationMarker.SetActive(evt.Visible);
+            if (destinationMarker == null) return;
+
+            if (evt.Visible)
+            {
+                destinationMarker.SetActive(true);
+                _markerFade.FadeTo(1f);
+            }
+            else if (destinationMarker.activeSelf)
+            {
+                _markerFade.FadeTo(0f, () => destinationMarker.SetActive(false));
+            }
         }
 
         private void OnTriggerEnter(Collider other)
@@ -44,7 +61,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
 
-            if (destinationMarker != null) destinationMarker.SetActive(false);
             tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, locationName));
         }
 
@@ -56,7 +72,11 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void OnDisable()
         {
             tutorialChannel.RemoveListener<SetTutorialPathGuideEvent>(HandlePathGuide);
-            if (destinationMarker != null) destinationMarker.SetActive(false);
+            if (destinationMarker != null)
+            {
+                if (_markerFade != null) _markerFade.SetOpacityImmediate(0f);
+                destinationMarker.SetActive(false);
+            }
             _playerColliders.Clear();
         }
     }

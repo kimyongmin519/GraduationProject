@@ -67,6 +67,12 @@ namespace Member.KYM.Scripts.Enemies
 
             SetRagdollActive(true); //래그돌 키고
 
+            foreach (Rigidbody rb in _ragdollRigidbodies)
+            {
+                rb.linearVelocity = Vector3.zero;
+                rb.angularVelocity = Vector3.zero;
+            }
+
             Rigidbody targetRb = GetClosestRigidbody(hitPoint);
             if (targetRb != null)
             {

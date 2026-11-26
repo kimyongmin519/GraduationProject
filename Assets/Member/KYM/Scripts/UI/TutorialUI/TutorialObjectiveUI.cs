@@ -12,9 +12,15 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         [SerializeField] private RectTransform lineRoot;
         [SerializeField] private Color completedColor = Color.gray;
         [SerializeField, Min(0.01f)] private float completeDuration = 0.3f;
+        [Header("카운트 증가 연출")]
+        [SerializeField, Min(1f)] private float countScaleMultiplier = 1.04f;
+        [SerializeField, Min(0.01f)] private float countScaleDuration = 0.2f;
 
         private Color _contentColor;
         private Coroutine _completeRoutine;
+        private Coroutine _countScaleRoutine;
+        private Vector3 _initialScale;
+        private int _previousCount;
 
         private TutorialObjective _objective;
         private bool _isCompleted;
@@ -22,6 +28,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         private void Awake()
         {
             _contentColor = contentText.color;
+            _initialScale = transform.localScale;
         }
 
         public void Bind(TutorialObjective objective)
@@ -30,6 +37,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
 
             _objective = objective;
             _objective.OnProgressChanged += HandleProgressChanged;
+            _previousCount = objective.CurrentCount;
             
             RefreshProgress();
 
@@ -40,6 +48,12 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         private void HandleProgressChanged(TutorialObjective objective)
         {
             RefreshProgress();
+            if (objective.CurrentCount > _previousCount)
+            {
+                StopCountScale();
+                _countScaleRoutine = StartCoroutine(AnimateCountScale());
+            }
+            _previousCount = objective.CurrentCount;
 
             if (!_isCompleted && objective.IsCompleted)
             {
@@ -97,8 +111,35 @@ namespace Member.KYM.Scripts.UI.TutorialUI
             _completeRoutine = null;
         }
 
+        private IEnumerator AnimateCountScale()
+        {
+            float elapsed = 0f;
+            while (elapsed < countScaleDuration)
+            {
+                elapsed += Time.unscaledDeltaTime;
+                float progress = Mathf.Clamp01(elapsed / countScaleDuration);
+                float scale = 1f + (countScaleMultiplier - 1f) * Mathf.Sin(progress * Mathf.PI);
+                transform.localScale = _initialScale * scale;
+                yield return null;
+            }
+
+            transform.localScale = _initialScale;
+            _countScaleRoutine = null;
+        }
+
+        private void StopCountScale()
+        {
+            if (_countScaleRoutine != null)
+            {
+                StopCoroutine(_countScaleRoutine);
+                _countScaleRoutine = null;
+            }
+            transform.localScale = _initialScale;
+        }
+
         public void Unbind()
         {
+            StopCountScale();
             if (_completeRoutine != null)
             {
                 StopCoroutine(_completeRoutine);
@@ -114,6 +155,11 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         private void OnDestroy()
         {
             Unbind();
+        }
+
+        private void OnDisable()
+        {
+            StopCountScale();
         }
     }
 }

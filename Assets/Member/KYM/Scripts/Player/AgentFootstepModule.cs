@@ -96,8 +96,6 @@ namespace Member.KYM.Scripts.Player
             SoundClipSO sound = soundProfile != null
                 ? soundProfile.GetSound(surface.SurfaceData.SurfaceType)
                 : null;
-            if (sound == null)
-                sound = surface.SurfaceData.FootstepSound;
             if (sound != null)
                 soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(hit.point, sound));
         }

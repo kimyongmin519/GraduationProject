@@ -95,6 +95,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
             DamageDataContext damage = _damageCalculate.CreateDamage(
                 _currentAttack, _step, _player.transform.forward);
+            damage.AttackType = WeaponAttackType.Normal;
             _attackHandler.SetDamageData(damage);
 
             _renderer.PlayWeaponClip(_step.animationParam.ParamHash,

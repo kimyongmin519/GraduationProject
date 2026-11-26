@@ -15,6 +15,7 @@ namespace Member.KDH._03.Scripts.Interaction
         private IInteractable current;
         private PlayerController _player;
         private PlayerInteractionModule _interactionModule;
+        public PlayerController Player => _player;
 
         private void Awake()
         {

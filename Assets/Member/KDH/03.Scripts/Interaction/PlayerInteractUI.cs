@@ -1,4 +1,5 @@
 using Member.KDH._03.Scripts.NpcTalk;
+using Member.KDH._03.Scripts.Shop;
 using TMPro;
 using UnityEngine;
 
@@ -35,7 +36,7 @@ namespace Member.KDH._03.Scripts.Interaction
 
         private void LateUpdate()
         {
-            if (target != null && !TalkManager.IsTalking)
+            if (target != null && !TalkManager.IsTalking && !ShopUI.IsOpen)
                 Show();
             else
                 Hide();

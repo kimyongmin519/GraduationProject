@@ -45,6 +45,8 @@ namespace Member.KYM.Scripts.Agents
         private void HandleHit()
         {
             if (hitFeedbacks != null) hitFeedbacks.PlayAllFeedbacks();
+            if (_stunGauge == null && addtiveHitFeedbacks != null)
+                addtiveHitFeedbacks.PlayAllFeedbacks();
         }
 
         private void HandleDeath()

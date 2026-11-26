@@ -1,6 +1,5 @@
 using System.Collections.Generic;
-using DG.Tweening;
-using EasyTextEffects.Editor.MyBoxCopy.Extensions;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.Events;
@@ -24,8 +23,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         [SerializeField, Min(0f)] private float fadeDuration = 0.5f;
 
         public UnityEvent OnStartCombat;
-        private static readonly int OpacityHash = Shader.PropertyToID("_Opacity");
-        private readonly Dictionary<GameObject, BarrierState> _barriers = new();
+        private readonly Dictionary<GameObject, (ITransparencyFade Fade, bool InitialActive)> _barriers = new();
         private BossZone _zone;
         private bool _hasEntered;
 
@@ -52,8 +50,11 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         {
             foreach (GameObject barrier in barriers)
             {
-                if (barrier != null && !_barriers.ContainsKey(barrier))
-                    _barriers.Add(barrier, new BarrierState(barrier));
+                if (barrier == null || _barriers.ContainsKey(barrier)) continue;
+
+                ITransparencyFade fade = barrier.GetComponent<ITransparencyFade>();
+                if (fade == null) fade = barrier.AddComponent<CombatBarrier>();
+                _barriers.Add(barrier, (fade, barrier.activeSelf));
             }
         }
 
@@ -77,12 +78,12 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             foreach (GameObject barrier in activateOnEnter)
             {
-                if (barrier != null) _barriers[barrier].Fade(true, fadeDuration);
+                if (barrier != null) FadeBarrier(barrier, true);
             }
 
             foreach (GameObject barrier in deactivateOnEnter)
             {
-                if (barrier != null) _barriers[barrier].Fade(false, fadeDuration);
+                if (barrier != null) FadeBarrier(barrier, false);
             }
             
             OnStartCombat?.Invoke();
@@ -94,70 +95,22 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             foreach (var pair in _barriers)
             {
                 bool hideOnClear = System.Array.IndexOf(deactivateOnClear, pair.Key) >= 0;
-                pair.Value.Fade(pair.Value.InitialActive && !hideOnClear, fadeDuration);
+                FadeBarrier(pair.Key, pair.Value.InitialActive && !hideOnClear);
             }
         }
 
-        private void OnDestroy()
+        private void FadeBarrier(GameObject barrier, bool visible)
         {
-            foreach (BarrierState barrier in _barriers.Values)
-                barrier.KillTween();
-        }
+            ITransparencyFade fade = _barriers[barrier].Fade;
+            if (!barrier.activeSelf)
+                fade.SetOpacityImmediate(0f);
+            if (visible)
+                barrier.SetActive(true);
 
-        private class BarrierState
-        {
-            private readonly GameObject _root;
-            private readonly Renderer[] _renderers;
-            private readonly MaterialPropertyBlock _propertyBlock = new();
-            private Tween _fadeTween;
-            private float _opacity;
-
-            public bool InitialActive { get; }
-
-            public BarrierState(GameObject root)
+            fade.FadeTo(visible ? 1f : 0f, fadeDuration, () =>
             {
-                _root = root;
-                _renderers = root.GetComponentsInChildren<Renderer>(true);
-                InitialActive = root.activeSelf;
-                _opacity = InitialActive ? 1f : 0f;
-            }
-
-            public void Fade(bool visible, float duration)
-            {
-                KillTween();
-
-                // 비활성 배리어는 투명한 상태에서 켜야 첫 프레임에 번쩍이지 않는다.
-                if (!_root.activeSelf)
-                    SetOpacity(0f);
-
-                if (visible)
-                    _root.SetActive(true);
-
-                _fadeTween = DOTween.To(() => _opacity, SetOpacity, visible ? 1f : 0f, duration)
-                    .SetEase(Ease.InOutSine)
-                    .OnComplete(() =>
-                    {
-                        _fadeTween = null;
-                        if (!visible) _root.SetActive(false);
-                    });
-            }
-
-            private void SetOpacity(float value)
-            {
-                _opacity = value;
-                foreach (Renderer renderer in _renderers)
-                {
-                    renderer.GetPropertyBlock(_propertyBlock);
-                    _propertyBlock.SetFloat(OpacityHash, value);
-                    renderer.SetPropertyBlock(_propertyBlock);
-                }
-            }
-
-            public void KillTween()
-            {
-                _fadeTween?.Kill();
-                _fadeTween = null;
-            }
+                if (!visible) barrier.SetActive(false);
+            });
         }
     }
 }

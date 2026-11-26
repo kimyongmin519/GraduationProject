@@ -1,11 +1,13 @@
 ﻿using System;
 using UnityEngine;
+using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using System.Collections.Generic;
 using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 {
     [RequireComponent(typeof(LineRenderer))]
+    [RequireComponent(typeof(RendererOpacityFade))]
     public class TutorialPathGuide : MonoBehaviour
     {
         [SerializeField] private Transform source;
@@ -25,18 +27,24 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private NavMeshPath _path; //길 찾는데 쓸 패쓰 객체
         private float _nextRefreshTime;
         private Vector3[] _pathCorners = Array.Empty<Vector3>();
+        private ITransparencyFade _fade;
+        private bool _isHiding;
 
         private void Awake()
         {
             _lineRenderer = GetComponent<LineRenderer>();
             _lineRenderer.useWorldSpace = true;
             _lineRenderer.enabled = false;
+            _fade = GetComponent<ITransparencyFade>();
+            _fade.SetOpacityImmediate(0f);
             
             _path = new NavMeshPath();
         }
 
         private void Update()
         {
+            if (_isHiding) return;
+
             if (source == null || target == null)
             {
                 _lineRenderer.enabled = false;
@@ -153,14 +161,43 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         
         public void Show(Transform start, Transform destination)
         {
+            if (target != null)
+            {
+                _isHiding = true;
+                _fade.FadeTo(0f, () => BeginShow(start, destination));
+                return;
+            }
+
+            BeginShow(start, destination);
+        }
+
+        private void BeginShow(Transform start, Transform destination)
+        {
+            _isHiding = false;
             _pathCorners = Array.Empty<Vector3>();
             source = start;
             target = destination;
-            _nextRefreshTime = 0f;
+            _fade.SetOpacityImmediate(0f);
+            RefreshPath();
+            _nextRefreshTime = Time.time + refreshInterval;
+            _fade.FadeTo(1f);
         }
 
         public void Hide()
         {
+            _isHiding = true;
+            _fade.FadeTo(0f, FinishHide);
+        }
+
+        public void HideImmediate()
+        {
+            _fade.SetOpacityImmediate(0f);
+            FinishHide();
+        }
+
+        private void FinishHide()
+        {
+            _isHiding = false;
             _pathCorners = Array.Empty<Vector3>();
             target = null;
             _lineRenderer.enabled = false;
@@ -168,7 +205,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private void OnDisable()
         {
-            _lineRenderer.enabled = false;
+            if (_lineRenderer != null) HideImmediate();
         }
     }
 }

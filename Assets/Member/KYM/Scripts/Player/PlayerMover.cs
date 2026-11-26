@@ -27,6 +27,8 @@ namespace Member.KYM.Scripts.Player
         private Vector3 _movementDirection;
         private Transform _movementCamera;
         private CharacterController _characterController;
+        private float _originalColliderHeight;
+        private Vector3 _originalColliderCenter;
         private ModuleOwner _owner;
         private VfxModule _vfxModule;
         private IActorStatModule _statModule; //스탯 모듈
@@ -142,10 +144,28 @@ namespace Member.KYM.Scripts.Player
             _combat = owner.GetModule<PlayerCombatModule>();
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();
+            _originalColliderHeight = _characterController.height;
+            _originalColliderCenter = _characterController.center;
             _vfxModule = owner.GetModule<VfxModule>();
             _statModule = owner.GetModule<IActorStatModule>();
             _climbModule = owner.GetModule<PlayerClimbModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
+        }
+
+        public void SetColliderHeightRatio(float ratio)
+        {
+            float height = Mathf.Max(_characterController.radius * 2f,
+                _originalColliderHeight * Mathf.Clamp01(ratio));
+            Vector3 center = _originalColliderCenter;
+            center.y -= (_originalColliderHeight - height) * 0.5f;
+            _characterController.height = height;
+            _characterController.center = center;
+        }
+
+        public void RestoreColliderSize()
+        {
+            _characterController.height = _originalColliderHeight;
+            _characterController.center = _originalColliderCenter;
         }
 
         public void AfterInit()

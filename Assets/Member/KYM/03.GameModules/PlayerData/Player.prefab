@@ -1658,7 +1658,6 @@ GameObject:
   - component: {fileID: 6099871158807048896}
   - component: {fileID: 7943789657488292865}
   - component: {fileID: 3589080004584752142}
-  - component: {fileID: 5423142248458803519}
   - component: {fileID: 8020847404492499544}
   m_Layer: 7
   m_Name: Player
@@ -1853,29 +1852,6 @@ MonoBehaviour:
   - m_Rig: {fileID: 8385703591648268780}
     m_Active: 1
   m_Effectors: []
---- !u!136 &5423142248458803519
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3675789712654335990}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.3
-  m_Height: 1.8
-  m_Direction: 1
-  m_Center: {x: 0, y: 1, z: 0}
 --- !u!114 &8020847404492499544
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5788,8 +5764,29 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 456955369920982467, guid: 57777505cf900604dbb356002f9e5639, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5148491028355117094}
   m_SourcePrefab: {fileID: 100100000, guid: 57777505cf900604dbb356002f9e5639, type: 3}
+--- !u!1 &4121549352949004521 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 456955369920982467, guid: 57777505cf900604dbb356002f9e5639, type: 3}
+  m_PrefabInstance: {fileID: 4568269810359391530}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &5148491028355117094
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4121549352949004521}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30c64b29c67d42c43b143dd3ec3bfb63, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Actor.PlayerInventoryDataModule
+  initialInventory: {fileID: 11400000, guid: ab6401c7d480a6b4cba195e9aee3d146, type: 2}
 --- !u!4 &4301942687940899855 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 348557438109262117, guid: 57777505cf900604dbb356002f9e5639, type: 3}
@@ -6217,7 +6214,7 @@ PrefabInstance:
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: initWeapon
       value: 
-      objectReference: {fileID: 11400000, guid: 41ff629dc7b0b3e499e4d25efe15db40, type: 2}
+      objectReference: {fileID: 11400000, guid: 4178ed78eaa2fc744aef703e97cd93aa, type: 2}
     - target: {fileID: 6979839554322835080, guid: 99d167a1faf25e04aab05d8758b367d8, type: 3}
       propertyPath: weaponRoot
       value: 

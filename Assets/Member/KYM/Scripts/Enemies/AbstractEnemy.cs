@@ -59,6 +59,7 @@ namespace Member.KYM.Scripts.Enemies
 
         protected override void HandleDeath()
         {
+            SkillModule.StopSkillIfNotFinished();
             base.HandleDeath();
 
             Collider[] bodyColliders = GetComponents<Collider>();

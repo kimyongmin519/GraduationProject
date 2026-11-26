@@ -8,6 +8,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         [field: SerializeField, Min(1)] public int TargetCount { get; private set; } = 1;
 
+        public virtual bool ShowInUI => true;
+
         public abstract TutorialObjective CreateRuntime(TutorialContext context);
     }
 }

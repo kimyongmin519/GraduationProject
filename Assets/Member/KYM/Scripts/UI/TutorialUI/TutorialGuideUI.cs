@@ -141,6 +141,8 @@ namespace Member.KYM.Scripts.UI.TutorialUI
 
             foreach (TutorialObjective objective in step.Objectives)
             {
+                if (!objective.ObjectiveData.ShowInUI) continue;
+
                 TutorialObjectiveUI objectiveUI =
                     Instantiate(objectivePrefab, objectiveRoot);
 

@@ -77,6 +77,7 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleSlideKeyPressed()
         {
+            if (!Player.PlayerInput.IsInputAllowed(PlayerInputMask.Roll)) return;
             if (CanUseSkill(1))
             {
                 // 이동 상태의 방향을 사용한 뒤 스킬 상태로 전환한다.
@@ -90,6 +91,9 @@ namespace Member.KYM.Scripts.Player
             bool runningAttack = Player.IsRunning && _attackProvider != null
                 && _attackProvider.TryGetAttack(WeaponAttackType.Running, out _);
             bool heavyAttack = !runningAttack && Player.PlayerInput.IsHeavyAttackPressed;
+            PlayerInputMask input = runningAttack ? PlayerInputMask.RunningAttack
+                : heavyAttack ? PlayerInputMask.HeavyAttack : PlayerInputMask.Attack;
+            if (!Player.PlayerInput.IsInputAllowed(input)) return;
 
             if (!heavyAttack && CurrentSkill is PlayerNormalCombo { IsUsing: true } combo)
             {

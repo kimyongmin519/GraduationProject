@@ -3,6 +3,7 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Reflex.Core;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
@@ -13,9 +14,16 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     public class TimelineManager : MonoBehaviour, IInstaller
     {
         [SerializeField] private GameEventChannelSO uiChannel;
+        [Header("길게 눌러 스킵")]
+        [SerializeField, Min(0.1f)] private float skipHoldDuration = 1f;
 
         private PlayableDirector _director;
         private bool _cancelled;
+        private float _skipHoldTime;
+        private bool _skipHoldStarted;
+        private bool _skipCompleted;
+        private bool _skipUIVisible;
+        private int _skipFramesBeforeEnd;
 
         public bool IsPlaying { get; private set; }
         public bool IsPaused => IsPlaying && _director.state == PlayState.Paused;
@@ -33,7 +41,9 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         private void OnEnable() => _director.stopped += HandleStopped;
 
-        public void Play(TimelineAsset timelineAsset)
+        public void Play(TimelineAsset timelineAsset) => Play(timelineAsset, 10);
+
+        public void Play(TimelineAsset timelineAsset, int skipFramesBeforeEnd)
         {
             if (IsPlaying) return;
             Debug.Assert(timelineAsset != null, "재생할 Timeline 에셋을 전달해야 합니다.", this);
@@ -41,6 +51,9 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
             _director.playableAsset = timelineAsset;
             _cancelled = false;
+            _skipCompleted = false;
+            _skipFramesBeforeEnd = Mathf.Max(1, skipFramesBeforeEnd);
+            ResetSkipInput();
             IsPlaying = true;
             _director.time = 0;
             OnStarted?.Invoke();
@@ -54,6 +67,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         public void Pause()
         {
             if (!IsPlaying) return;
+            ResetSkipInput();
             _director.Pause();
             // 재생 직후 멈춰도 현재 시간의 자세와 카메라를 적용한다.
             _director.Evaluate();
@@ -62,6 +76,61 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         public void Resume()
         {
             if (IsPaused) _director.Resume();
+        }
+
+        private void Update()
+        {
+            if (!IsPlaying || IsPaused || _skipCompleted || !Application.isFocused)
+            {
+                ResetSkipInput();
+                return;
+            }
+
+            Keyboard keyboard = Keyboard.current;
+            UpdateSkipInput(Time.unscaledDeltaTime, keyboard != null && keyboard.spaceKey.isPressed,
+                keyboard != null && keyboard.spaceKey.wasPressedThisFrame);
+        }
+
+        private void UpdateSkipInput(float deltaTime, bool pressed, bool pressedThisFrame)
+        {
+            if (!pressed)
+            {
+                _skipHoldStarted = false;
+                _skipHoldTime = 0f;
+            }
+            else
+            {
+                if (pressedThisFrame) _skipHoldStarted = true;
+                if (_skipHoldStarted) _skipHoldTime += deltaTime;
+            }
+
+            float progress = Mathf.Clamp01(_skipHoldTime / skipHoldDuration);
+            _skipUIVisible = true;
+            uiChannel.RaiseEvent(TimelineEvents.SkipProgress.InitData(this, true, progress));
+
+            if (progress >= 1f)
+                SkipToEnding(_skipFramesBeforeEnd);
+        }
+
+        private void ResetSkipInput()
+        {
+            _skipHoldTime = 0f;
+            _skipHoldStarted = false;
+            if (!_skipUIVisible) return;
+
+            _skipUIVisible = false;
+            uiChannel.RaiseEvent(TimelineEvents.SkipProgress.InitData(this, false, 0f));
+        }
+
+        public void SkipToEnding(int framesBeforeEnd)
+        {
+            if (!IsPlaying || _skipCompleted) return;
+
+            _skipCompleted = true;
+            ResetSkipInput();
+            TimelineAsset asset = (TimelineAsset)_director.playableAsset;
+            double timeBeforeEnd = Mathf.Max(1, framesBeforeEnd) / asset.editorSettings.frameRate;
+            SkipTo(asset.duration - timeBeforeEnd);
         }
 
         public void SkipTo(double time)
@@ -99,6 +168,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
         {
             if (!IsPlaying) return;
             IsPlaying = false;
+            ResetSkipInput();
             bool cancelled = _cancelled;
             uiChannel.RaiseEvent(TimelineEvents.Ended);
             OnEnded?.Invoke();

@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Interactions;
 
@@ -15,13 +16,18 @@ namespace Member.KYM.Scripts.Player
         public event Action<bool> OnSprintKeyPressed;
         public event Action OnInteractKeyPressed;
         public bool IsSprintPressed { get; private set; }
-        public bool IsHeavyAttackPressed => _controls.Player.Sprint.IsPressed();
+        public bool IsHeavyAttackPressed => _controls != null && _controls.Player.Sprint.IsPressed();
+        public PlayerInputMask AllowedInputs { get; private set; } = PlayerInputMask.All;
         
         public delegate void SkillKeyPress(int keyCode, bool isPressed);
         public event SkillKeyPress OnSkillKeyPressed;
 
         [SerializeField] private LayerMask whatIsGround;
         private Controls _controls;
+        private readonly Dictionary<object, PlayerInputMask> _inputRestrictions = new();
+        private readonly HashSet<int> _pressedSkillKeys = new();
+        private Vector2 _rawMovement;
+        private bool _rawSprintPressed;
 
         private Vector3 _worldMousePosition;
         private Vector2 _screenMousePosition;
@@ -40,6 +46,10 @@ namespace Member.KYM.Scripts.Player
 
         private void OnEnable()
         {
+            _inputRestrictions.Clear();
+            AllowedInputs = PlayerInputMask.All;
+            _rawMovement = Vector2.zero;
+            Movement = Vector2.zero;
             SetSprintPressed(false);
             if (_controls == null)
             {
@@ -54,12 +64,65 @@ namespace Member.KYM.Scripts.Player
         {
             _controls.Player.Disable();
             SetSprintPressed(false);
+            _rawMovement = Vector2.zero;
+            PublishMovement();
+            ReleaseSkillKeys();
+            _inputRestrictions.Clear();
+            AllowedInputs = PlayerInputMask.All;
+        }
+
+        public bool IsInputAllowed(PlayerInputMask input) => (AllowedInputs & input) == input;
+
+        public void SetInputRestriction(object source, PlayerInputMask allowedInputs)
+        {
+            _inputRestrictions[source] = allowedInputs;
+            RefreshInputRestrictions();
+        }
+
+        public void ClearInputRestriction(object source)
+        {
+            if (_inputRestrictions.Remove(source)) RefreshInputRestrictions();
+        }
+
+        private void RefreshInputRestrictions()
+        {
+            AllowedInputs = PlayerInputMask.All;
+            foreach (PlayerInputMask restriction in _inputRestrictions.Values)
+                AllowedInputs &= restriction;
+            PublishMovement();
+            PublishSprint();
+            if (!IsInputAllowed(PlayerInputMask.Skill)) ReleaseSkillKeys();
+        }
+
+        private void PublishMovement()
+        {
+            Vector2 movement = IsInputAllowed(PlayerInputMask.Move) ? _rawMovement : Vector2.zero;
+            if (Movement == movement) return;
+            Movement = movement;
+            OnMovementChange?.Invoke(Movement);
+        }
+
+        private void PublishSprint()
+        {
+            bool pressed = _rawSprintPressed && IsInputAllowed(PlayerInputMask.Sprint);
+            if (IsSprintPressed == pressed) return;
+            IsSprintPressed = pressed;
+            OnSprintKeyPressed?.Invoke(pressed);
+        }
+
+        private void ReleaseSkillKeys()
+        {
+            if (_pressedSkillKeys.Count == 0) return;
+            int[] keys = new int[_pressedSkillKeys.Count];
+            _pressedSkillKeys.CopyTo(keys);
+            _pressedSkillKeys.Clear();
+            foreach (int key in keys) OnSkillKeyPressed?.Invoke(key, false);
         }
 
         public void OnMove(InputAction.CallbackContext context)
         {
-            Movement = context.ReadValue<Vector2>();
-            OnMovementChange?.Invoke(Movement);
+            _rawMovement = context.ReadValue<Vector2>();
+            PublishMovement();
         }
 
         public void OnSprint(InputAction.CallbackContext context)
@@ -69,7 +132,8 @@ namespace Member.KYM.Scripts.Player
 
         public void OnAttack(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if(context.performed && (IsInputAllowed(PlayerInputMask.Attack)
+                || IsInputAllowed(PlayerInputMask.HeavyAttack) || IsInputAllowed(PlayerInputMask.RunningAttack)))
                 OnAttackKeyPressed?.Invoke();
         }
 
@@ -78,7 +142,7 @@ namespace Member.KYM.Scripts.Player
             if (context.performed && context.interaction is TapInteraction)
             {
                 SetSprintPressed(false);
-                OnSlideKeyPressed?.Invoke();
+                if (IsInputAllowed(PlayerInputMask.Roll)) OnSlideKeyPressed?.Invoke();
             }
             else if (context.performed && context.interaction is HoldInteraction)
             {
@@ -91,24 +155,26 @@ namespace Member.KYM.Scripts.Player
 
         public void SetSprintPressed(bool isPressed)
         {
-            if (IsSprintPressed == isPressed) return;
-            IsSprintPressed = isPressed;
-            OnSprintKeyPressed?.Invoke(isPressed);
+            _rawSprintPressed = isPressed;
+            PublishSprint();
         }
 
         public void OnSkill(InputAction.CallbackContext context)
         {
             int keyCode = context.action.GetBindingIndexForControl(context.control);
             
-            if(context.performed)
+            if(context.performed && IsInputAllowed(PlayerInputMask.Skill))
+            {
+                _pressedSkillKeys.Add(keyCode);
                 OnSkillKeyPressed?.Invoke(keyCode, true);
-            else if(context.canceled)
+            }
+            else if(context.canceled && _pressedSkillKeys.Remove(keyCode))
                 OnSkillKeyPressed?.Invoke(keyCode, false);
         }
 
         public void OnInteract(InputAction.CallbackContext context)
         {
-            if(context.performed)
+            if(context.performed && IsInputAllowed(PlayerInputMask.Interact))
                 OnInteractKeyPressed?.Invoke();
         }
 

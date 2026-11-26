@@ -59,7 +59,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             }
 
             _ownsPlayback = true;
-            timeline.Play(introTimeline);
+            PlayTimeline();
         }
 
         private void HandleCompleted()

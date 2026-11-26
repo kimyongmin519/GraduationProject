@@ -36,6 +36,8 @@ namespace Member.KYM.Scripts.CombatSystem
             return _skillDict.TryGetValue(skillIndex, out ISkill skill)
                    && CanStartSkill && !IsUsingSkill && CanTarget(target) && skill.CanUseSkill(target);
         }
+
+        public T GetSkill<T>() where T : class, ISkill => _skillDict.Values.OfType<T>().FirstOrDefault();
         
         protected abstract void InitializeOwner(ModuleOwner owner);
         public bool CanUseAnySkill(GameObject target = null)

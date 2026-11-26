@@ -38,6 +38,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private void BeginCurrentStep()
         {
             _currentStep = new TutorialStep(steps[_currentIdx], _context);
+            player.PlayerInput.SetInputRestriction(this, _currentStep.StepData.AllowedInputs);
             _currentStep.OnCompleted += HandleStepCompleted;
             _currentStep.OnProgressChanged += HandleProgressChanged;
             TutorialStep step = _currentStep;
@@ -56,6 +57,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
             if (_currentIdx >= steps.Length)
             {
+                player.PlayerInput.ClearInputRestriction(this);
                 OnStepChanged?.Invoke(null);
                 OnTutorialCompleted?.Invoke();
                 Debug.Log("튜토리얼 완료");
@@ -81,9 +83,13 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private void OnDisable()
         {
-            if (_currentStep == null) return;
-            EndCurrentStep();
-            OnStepChanged?.Invoke(null);
+            if (_currentStep != null)
+            {
+                EndCurrentStep();
+                OnStepChanged?.Invoke(null);
+            }
+            if (player != null && player.PlayerInput != null)
+                player.PlayerInput.ClearInputRestriction(this);
         }
     }
 }

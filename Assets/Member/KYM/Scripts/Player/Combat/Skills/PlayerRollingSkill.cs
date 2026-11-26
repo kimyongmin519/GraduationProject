@@ -27,6 +27,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         
         [Header("임시")]
         [SerializeField] private float staminaAmount;
+        public float StaminaCost => staminaAmount;
 
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;

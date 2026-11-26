@@ -1184,7 +1184,7 @@
     "m_FunctionName": "ScreenSpaceGhostStripes",
     "m_FunctionSource": "",
     "m_FunctionSourceUsePragmas": false,
-    "m_FunctionBody": "float2 uv = ScreenPosition.xy; uv.x *= _ScreenParams.x / max(_ScreenParams.y, 1.0); float phase = (uv.x - uv.y) * 0.70710678 * max(Frequency, 0.0) * 10.0 + Offset; float distanceToLine = abs(frac(phase + 0.5) - 0.5); float aa = max(fwidth(phase), 0.0001); Out = saturate((saturate(Thickness) * 0.5 - distanceToLine) / aa + 0.5);"
+    "m_FunctionBody": "// 배리어 중심의 투영 크기를 보정해 거리와 줌에 따른 선 간격 변화를 없앤다.\nfloat3 pivotWS = TransformObjectToWorld(float3(0, 0, 0));\nfloat3 pivotVS = TransformWorldToView(pivotWS);\nfloat4 pivotScreen = ComputeScreenPos(TransformWorldToHClip(pivotWS));\nfloat2 uv = ScreenPosition.xy - pivotScreen.xy / pivotScreen.w;\nuv.x *= _ScreenParams.x / max(_ScreenParams.y, 1.0);\nfloat viewHeight = 2.0 / max(abs(UNITY_MATRIX_P._m11), 0.0001);\nviewHeight *= lerp(max(-pivotVS.z, 0.0001), 1.0, unity_OrthoParams.w);\nuv *= viewHeight;\nfloat phase = (uv.x - uv.y) * 0.70710678 * max(Frequency, 0.0) + Offset;\nfloat distanceToLine = abs(frac(phase + 0.5) - 0.5);\nfloat aa = max(fwidth(phase), 0.0001);\nOut = saturate((saturate(Thickness) * 0.5 - distanceToLine) / aa + 0.5);"
 }
 
 {

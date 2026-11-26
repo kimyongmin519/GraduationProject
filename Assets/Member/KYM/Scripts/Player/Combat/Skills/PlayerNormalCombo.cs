@@ -126,7 +126,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             bool hasBufferedAttack = Time.time - _bufferedAttackTime <= inputBufferDuration;
             _bufferedAttackTime = float.NegativeInfinity;
 
-            if (hasBufferedAttack && _player.StaminaModule.TryUseStamina(staminaAmount))
+            if (hasBufferedAttack && _player.PlayerInput.IsInputAllowed(PlayerInputMask.Attack)
+                && _player.StaminaModule.TryUseStamina(staminaAmount))
             {
                 ComboCounter = (ComboCounter + 1) % _currentAttack.AttackData.AttackSteps.Length;
                 PlayCurrentStep();

@@ -35,6 +35,7 @@ namespace Member.PJM.Scripts.UI
         private Category _category;
         private bool _openedCanvas;
         private bool _isOpen;
+        private InventorySlotView _hoveredSlot;
 
         public bool IsOpen => _isOpen;
 
@@ -130,6 +131,8 @@ namespace Member.PJM.Scripts.UI
 
         private void HidePanel()
         {
+            _hoveredSlot = null;
+            if (_preview != null) _preview.SetVisible(false);
             if (_quantity != null) _quantity.Close();
             if (_interactionMenu != null) _interactionMenu.SetAvailable(false);
             _isOpen = false;
@@ -143,6 +146,8 @@ namespace Member.PJM.Scripts.UI
         private void ShowArmor() => SetCategory(Category.Armor);
         private void SetCategory(Category category)
         {
+            _hoveredSlot = null;
+            _preview.SetVisible(false);
             _category = category;
             _quantity.Close();
             Send(InventoryAction.Select);
@@ -158,16 +163,32 @@ namespace Member.PJM.Scripts.UI
             while (_slots.Count < count)
             {
                 var instance = Instantiate(_template, _content);
-                instance.Initialize(Select);
+                instance.Initialize(Select, HandleSlotHover);
                 _slots.Add(instance);
             }
             for (int i = 0; i < _slots.Count; i++)
                 _slots[i].Display(i < count, i < items.Count ? items[i] : (InventorySlotData?)null);
             _preview.Display(_state);
+            _preview.SetVisible(_hoveredSlot != null && _state.SelectedItem.HasValue &&
+                _state.SelectedSlot == _hoveredSlot.Slot);
             _interactionMenu.SetAvailable(_state.SelectedItem.HasValue);
         }
 
         private void Select(int slot) { _quantity.Close(); Send(InventoryAction.Select, slot); }
+        private void HandleSlotHover(InventorySlotView slot, bool over)
+        {
+            if (over)
+            {
+                _hoveredSlot = slot;
+                Select(slot.Slot);
+                _preview.SetVisible(_state?.SelectedSlot == slot.Slot);
+            }
+            else if (_hoveredSlot == slot)
+            {
+                _hoveredSlot = null;
+                _preview.SetVisible(false);
+            }
+        }
         private void Equip() => Send(InventoryAction.Equip);
         private void HandleRemoveRequested(InventorySlotData item, bool isEquipped)
         {

@@ -2,22 +2,27 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Member.PJM.Scripts.UI
 {
-    public sealed class InventorySlotView : AbstractUI, IDisposable
+    public sealed class InventorySlotView : AbstractUI, IDisposable, IPointerEnterHandler, IPointerExitHandler
     {
         [SerializeField] private Image icon;
         [SerializeField] private TMP_Text amount;
         [SerializeField] private Button button;
         private UnityAction _clicked;
         private int _slot = -1;
+        private Action<InventorySlotView, bool> _hover;
+        private bool _isHovered;
 
         public bool IsConfigured => icon != null && amount != null && button != null;
+        public int Slot => _slot;
 
-        public void Initialize(Action<int> select)
+        public void Initialize(Action<int> select, Action<InventorySlotView, bool> hover)
         {
+            _hover = hover;
             _clicked = () => { if (_slot >= 0) select(_slot); };
             button.onClick.AddListener(_clicked);
         }
@@ -37,6 +42,24 @@ namespace Member.PJM.Scripts.UI
         {
             if (button != null && _clicked != null) button.onClick.RemoveListener(_clicked);
             _clicked = null;
+            _hover = null;
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            if (_slot < 0 || _isHovered) return;
+            _isHovered = true;
+            _hover?.Invoke(this, true);
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => ClearHover();
+        private void OnDisable() => ClearHover();
+
+        private void ClearHover()
+        {
+            if (!_isHovered) return;
+            _isHovered = false;
+            _hover?.Invoke(this, false);
         }
     }
 }

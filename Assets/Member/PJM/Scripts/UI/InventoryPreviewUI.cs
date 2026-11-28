@@ -12,6 +12,7 @@ namespace Member.PJM.Scripts.UI
     public sealed class InventoryPreviewUI : AbstractUI
     {
         [SerializeField] private Image previewIcon;
+        [SerializeField] private GameObject previewPanel;
         [SerializeField] private TMP_Text previewName, previewDescription;
         [SerializeField] private GameObject interactHint, actions;
         [SerializeField] private Button equip, remove, consume;
@@ -21,7 +22,7 @@ namespace Member.PJM.Scripts.UI
         public event Action OnEquipRequested;
         public event Action<InventorySlotData, bool> OnRemoveRequested;
 
-        public bool IsConfigured => previewIcon != null && previewName != null && previewDescription != null &&
+        public bool IsConfigured => previewPanel != null && previewIcon != null && previewName != null && previewDescription != null &&
             interactHint != null && actions != null && equip != null && remove != null && consume != null && equipLabel != null;
 
         private void Awake()
@@ -30,6 +31,7 @@ namespace Member.PJM.Scripts.UI
             equip.onClick.AddListener(HandleEquip);
             remove.onClick.AddListener(HandleRemove);
             SetTargetActive(interactHint, false);
+            SetVisible(false);
         }
 
         private void OnDestroy()
@@ -64,6 +66,8 @@ namespace Member.PJM.Scripts.UI
             consume.interactable = false;
             remove.interactable = selected.HasValue && (!state.IsEquipped || selected.Value.Count > 1);
         }
+
+        public void SetVisible(bool visible) => SetTargetActive(previewPanel, visible);
 
         private void HandleEquip() => OnEquipRequested?.Invoke();
         private void HandleRemove()

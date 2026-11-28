@@ -21,6 +21,7 @@ namespace Member.KDH._03.Scripts.Item
         public UnityEvent OnItemPickedUnityEvt;
 
         public bool CanPickUp => !_isPicked && item != null && count > 0 && item.maxStack > 0;
+        public bool IsPicked => _isPicked;
 
         public void Interact()
         {

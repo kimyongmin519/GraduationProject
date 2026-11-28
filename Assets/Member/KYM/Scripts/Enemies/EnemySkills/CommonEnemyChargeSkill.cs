@@ -35,6 +35,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private NavAgentRenderer _navRenderer;
         private OverlapDamageCaster _damageCaster;
         private DamageCalculateModule _damageCalculate;
+        private AttackSoundModule _attackSoundModule;
         
         private bool _previousStopped;
         private bool _previousNavigationPaused;
@@ -47,6 +48,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _movement = _ownerEnemy.GetModule<INavMovement>();
             _navRenderer = _renderer as NavAgentRenderer;
             _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
+            _attackSoundModule = _ownerEnemy.GetModule<AttackSoundModule>();
             
             Debug.Assert(_trigger != null, "CommonEnemyChargeSkill은 AgentTrigger가 필요합니다.");
             Debug.Assert(_smoothRotate != null, "CommonEnemyChargeSkill은 ISmoothRotateMover가 필요합니다.");
@@ -81,6 +83,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _movement.Velocity = Vector3.zero;
             _navRenderer.NavigationAnimationPaused = true;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
+            _damageCaster.OnHit += HandleHit;
             
             if (!_smoothRotate.BeginSmoothRotate(_target, rotateSpeed, float.PositiveInfinity))
             {
@@ -108,6 +111,11 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
                     BeginAttack();
             }
 
+        }
+        
+        private void HandleHit(DamageDataContext damage)
+        {
+            _attackSoundModule.PlayHitSound(SkillData.hitSound, damage.HitPoint);
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)
@@ -176,6 +184,8 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
+            _damageCaster.OnHit -= HandleHit;
+            
             _damageCaster.EndDamageCast();
             _smoothRotate.CancelSmoothRotate();
             _movement.IsStopped = _previousStopped;

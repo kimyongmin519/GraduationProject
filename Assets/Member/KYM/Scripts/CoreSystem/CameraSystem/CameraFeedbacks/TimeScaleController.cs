@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using GGMLib.EventSystem;
+using GGMLib.SoundSystem;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using UnityEngine;
 
@@ -10,6 +11,7 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks
     public class TimeScaleController : MonoBehaviour
     {
         [SerializeField] private GameEventChannelSO cameraChannel;
+        [SerializeField] private GameEventChannelSO soundChannel;
 
         private readonly Dictionary<
             (Guid playbackId, int stepIndex),
@@ -38,6 +40,7 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks
 
             Time.timeScale = _baseTimeScale;
             Time.fixedDeltaTime = _baseFixedDeltaTime;
+            PublishSoundScale(1f);
         }
 
         private void HandleStepStarted(CameraFeedbackStepStartedEvent evt)
@@ -46,12 +49,14 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks
 
             var key = (evt.Request.PlaybackId, evt.StepIndex);
             _activeSteps[key] = (step, evt.StartedAt);
+            ApplyTimeScale();
         }
 
         private void HandleStepStopped(CameraFeedbackStepStoppedEvent evt)
         {
             var key = (evt.PlaybackId, evt.StepIndex);
             _activeSteps.Remove(key);
+            ApplyTimeScale();
         }
 
         private void LateUpdate() => ApplyTimeScale();
@@ -80,6 +85,13 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks
             Time.timeScale = scale;
             // 프리즈 중에도 물리 시간 간격 자체는 0으로 만들지 않는다.
             Time.fixedDeltaTime = _baseFixedDeltaTime * (scale > 0f ? scale : 1f);
+            PublishSoundScale(scale);
+        }
+
+        private void PublishSoundScale(float scale)
+        {
+            if (soundChannel != null)
+                soundChannel.RaiseEvent(SoundEvent.SetSlow.InitData(scale));
         }
     }
 }

@@ -1,12 +1,17 @@
 using System;
 using System.Collections.Generic;
 using GGMLib.Helpers;
+using GGMLib.EventSystem;
+using GGMLib.SoundSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Enemies;
+using Member.KYM.Scripts.Enemies.Boss;
 using Member.KYM.Scripts.Player;
 using Member.PJM.Scripts.UI;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.CombatSystem.CombatFields
 {
@@ -15,6 +20,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
     public class BossZone : MonoBehaviour, ISaveable
     {
         private PlayerCombatModule _playerCombat; //감지된 플레이어의 전투 태세를 바꾸기 위함
+        private PlayerController _player;
         private Collider _playerCollider;
         private BoxCollider _bounds;
 
@@ -31,6 +37,21 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         [Header("인디게이터 관련")]
         [SerializeField] private float showIndicatorDelay;
+
+        [Header("보스전 BGM")]
+        [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private SoundClipSO battleMusic;
+        [Tooltip("0번은 2페이즈, 1번은 3페이즈 음악입니다. 비워둔 페이즈는 현재 음악을 유지합니다.")]
+        [SerializeField] private SoundClipSO[] additionalPhaseMusic = Array.Empty<SoundClipSO>();
+        [Tooltip("보스전 BGM을 처음 재생할 때의 블렌딩 시간입니다.")]
+        [SerializeField, Min(0f)] private float initialMusicFadeDuration = 2f;
+        [Tooltip("페이즈가 바뀌어 다음 BGM으로 전환할 때의 블렌딩 시간입니다.")]
+        [FormerlySerializedAs("musicFadeDuration")]
+        [SerializeField, Min(0f)] private float phaseMusicFadeDuration = 2f;
+        [Tooltip("클리어, 플레이어 사망, 구역 이탈로 보스전이 종료될 때 BGM이 사라지는 시간입니다.")]
+        [SerializeField, Min(0f)] private float musicFadeOutDuration = 2f;
+        private BossPhaseModule _musicPhases;
+        private bool _battleActive;
 
         private readonly HashSet<AbstractEnemy> _enemies = new();
         public bool IsCleared { get; private set; }
@@ -88,8 +109,66 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 enemy.OnDeath.AddListener(HandleEnemyDeath);
         }
 
+        public void PlayBattleMusic()
+        {
+            if (IsCleared) return;
+            _battleActive = true;
+            UnsubscribeMusicPhases();
+            SubscribeMusicPhases();
+            PlayPhaseMusic(_musicPhases != null ? _musicPhases.CurrentPhaseIndex : 0, initialMusicFadeDuration);
+        }
+
+        public void PlayBattleMusic(AbstractEnemy boss)
+        {
+            UnsubscribeMusicPhases();
+            _musicPhases = boss.GetModule<BossPhaseModule>();
+            PlayBattleMusic();
+        }
+
+        public void EndBattle()
+        {
+            UnsubscribeMusicPhases();
+            _playerCombat?.ExitZone(this);
+            if (!_battleActive) return;
+            _battleActive = false;
+            if (soundChannel != null)
+                soundChannel.RaiseEvent(BgmEvents.Stop.InitData(musicFadeOutDuration));
+        }
+
+        private void HandleMusicPhaseChanged(int index, BossPhaseDataSO phase) => PlayPhaseMusic(index, phaseMusicFadeDuration);
+
+        private void PlayPhaseMusic(int index, float fadeDuration)
+        {
+            if (!_battleActive || IsCleared || soundChannel == null) return;
+            SoundClipSO music = index <= 0 ? battleMusic
+                : index <= additionalPhaseMusic.Length ? additionalPhaseMusic[index - 1] : null;
+            if (music != null)
+                soundChannel.RaiseEvent(BgmEvents.Play.InitData(music, fadeDuration));
+        }
+
+        private void OnEnable() => SubscribeMusicPhases();
+
+        private void SubscribeMusicPhases()
+        {
+            if (_musicPhases != null && _battleActive && !IsCleared)
+            {
+                _musicPhases.OnPhaseChanged += HandleMusicPhaseChanged;
+                _musicPhases.OnTransitionAnimationStarted += HandleMusicPhaseChanged;
+            }
+        }
+
+        private void UnsubscribeMusicPhases()
+        {
+            if (_musicPhases != null)
+            {
+                _musicPhases.OnPhaseChanged -= HandleMusicPhaseChanged;
+                _musicPhases.OnTransitionAnimationStarted -= HandleMusicPhaseChanged;
+            }
+        }
+
         private void OnDestroy()
         {
+            UnsubscribeMusicPhases();
             foreach (AbstractEnemy enemy in _enemies)
             {
                 if (enemy != null)
@@ -108,8 +187,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             }
 
             IsCleared = true;
-            // 전투 상태와 무기 교체 잠금만 해제.
-            _playerCombat?.ExitZone(this);
+            EndBattle();
             OnCombatCleared?.Invoke();
             Refresh();
             
@@ -136,15 +214,18 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private void Register(Collider other)
         {
             if (!isActiveAndEnabled) return; //구역이 바활성화되면 좆깜
+            if (_player != null && _player.IsDead) return;
 
             if (_playerCollider == null)
             {
                 PlayerController player = other.GetComponentInParent<PlayerController>();
-                if (player == null) return;
+                if (player == null || player.IsDead) return;
                 PlayerCombatModule combat = player.GetModule<PlayerCombatModule>(); //걍 가져와도 상관은 없는데 모듈 오너로부터 컴포넌트를 참조하는 방식을 따르기 위함
                 if (combat == null) return;
                 _playerCombat = combat;
+                _player = player;
                 _playerCollider = other;
+                _player.OnDeath.AddListener(HandlePlayerDeath);
                 
                 OnPlayerEnter?.Invoke(player);
             }
@@ -160,16 +241,20 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void Unregister()
         {
+            EndBattle();
+            if (_player != null) _player.OnDeath.RemoveListener(HandlePlayerDeath);
             if (_playerCombat != null)
             {
-                _playerCombat.ExitZone(this);
                 OnPlayerExit?.Invoke();
             }
             _playerCombat = null;
+            _player = null;
             _playerCollider = null;
             
             //컴뱃과 콜라이더를 재활용할 수도 있겠지만 사망했을 시에는 문제가 되기에 구독해제에서 비워준다.
         }
+
+        private void HandlePlayerDeath() => Unregister();
 
         private void FixedUpdate()
         {

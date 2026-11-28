@@ -106,13 +106,26 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private void BeginGuide()
         {
             if (_state != GuideState.Armed || _player.IsDead || _boss.IsDead) return;
+            if (!IsPlayerInGuideAttackRange()) return;
 
             _state = GuideState.Showing;
             ApplyRollRestriction();
             _endTime = Time.unscaledTime + guideDuration;
             _player.StaminaModule.EnsureMinimum(_rollingSkill.StaminaCost);
+            StopFeedback(ref _recoveryPlaybackId);
             _guidePlaybackId = PlayFeedback(guideFeedback);
             uiChannel.RaiseEvent(BossDodgeGuideEvents.SetUI.InitData(true, message));
+        }
+
+        private bool IsPlayerInGuideAttackRange()
+        {
+            SkillDataSO skillData = _boss.SkillModule.CurrentSkillData;
+            if (skillData == null) return false;
+
+            Vector3 offset = _player.transform.position - _boss.SkillModule.CurrentSkillStartPosition;
+            offset.y = 0f;
+            float range = Mathf.Max(0f, skillData.skillRange);
+            return offset.sqrMagnitude <= range * range;
         }
 
         private void HandleSkillStarted(ISkill skill)
@@ -129,8 +142,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void FinishGuide(bool succeeded)
         {
-            _guideCompleted = true;
-            _state = GuideState.Finished;
+            _guideCompleted = succeeded;
+            _state = succeeded ? GuideState.Finished : GuideState.Armed;
             ApplyRollRestriction();
             StopFeedback(ref _guidePlaybackId);
             HideGuideText();
@@ -167,13 +180,11 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
         private void HandlePlayerDeath()
         {
-            if (_state == GuideState.Showing) _guideCompleted = true;
             CancelGuide();
         }
 
         private void HandleBossDeath()
         {
-            if (_state == GuideState.Showing) _guideCompleted = true;
             CancelGuide();
         }
 

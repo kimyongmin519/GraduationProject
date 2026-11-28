@@ -60,6 +60,7 @@ namespace Member.KYM.Scripts.Enemies
         protected override void HandleDeath()
         {
             SkillModule.StopSkillIfNotFinished();
+            RotateOnDeath();
             base.HandleDeath();
 
             Collider[] bodyColliders = GetComponents<Collider>();
@@ -67,6 +68,16 @@ namespace Member.KYM.Scripts.Enemies
                 c.enabled = false;
 
             StateChannel.SendEventMessage(EnemyState.DEATH);
+        }
+
+        private void RotateOnDeath()
+        {
+            if (!EnemyData.FaceAttackerOnDeath || ActionData?.Attacker == null) return;
+
+            Vector3 direction = ActionData.Attacker.transform.position - transform.position;
+            direction.y = 0f;
+            if (direction.sqrMagnitude > 0.0001f)
+                transform.rotation = Quaternion.LookRotation(direction);
         }
 
         protected virtual void Start()

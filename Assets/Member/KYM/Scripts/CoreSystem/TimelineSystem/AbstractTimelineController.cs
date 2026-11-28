@@ -11,6 +11,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     public abstract class AbstractTimelineController : MonoBehaviour, ISaveable
     {
         private bool _playbackCompleted;
+        public bool PlaybackCompleted => _playbackCompleted;
 
         [SerializeField] protected TimelineManager timeline;
         [SerializeField] protected TimelineAsset introTimeline;

@@ -145,6 +145,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 bossZone.RegisterEnemy(boss);
                 if (i == 0) SpawnedBoss = boss;
             }
+            bossZone.PlayBattleMusic(SpawnedBoss);
             ReleasePlayer();
             OnBossIntroCompleted?.Invoke(SpawnedBoss);
         }

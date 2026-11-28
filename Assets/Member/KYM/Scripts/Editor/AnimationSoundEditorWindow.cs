@@ -81,6 +81,7 @@ namespace Member.KYM.Scripts.Editor
 
         private void OnGUI()
         {
+            HandleKeyboard();
             using var disabled = new EditorGUI.DisabledScope(EditorApplication.isPlayingOrWillChangePlaymode);
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             DrawSelection();
@@ -95,7 +96,6 @@ namespace Member.KYM.Scripts.Editor
             }
             if (!string.IsNullOrEmpty(_error)) EditorGUILayout.HelpBox(_error, MessageType.Warning);
             EditorGUILayout.EndScrollView();
-            HandleKeyboard();
         }
 
         private void DrawSelection()
@@ -144,7 +144,11 @@ namespace Member.KYM.Scripts.Editor
                     evt.Use(); Repaint();
                 }
             }
-            if (GUILayout.Button("모델 화면 맞춤", GUILayout.Width(130f))) { _preview?.Frame(); _zoom = 1.2f; Repaint(); }
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                if (GUILayout.Button("모델 화면 맞춤", GUILayout.Width(130f))) { _preview?.Frame(); _zoom = 1.2f; Repaint(); }
+                if (GUILayout.Button("미리보기 새로고침", GUILayout.Width(140f))) RebuildPreview();
+            }
         }
 
         private void DrawPlayback()
@@ -165,7 +169,7 @@ namespace Member.KYM.Scripts.Editor
             float next = EditorGUILayout.Slider("재생 위치", time, 0f, Mathf.Max(0f, clip.length));
             if (EditorGUI.EndChangeCheck()) { StopPlayback(); Seek(Snap(next)); }
             EditorGUILayout.LabelField($"{time:0.000}초 / {clip.length:0.000}초 · {Mathf.RoundToInt(time * clip.frameRate)} 프레임 / {clip.frameRate:0.##} fps");
-            EditorGUILayout.LabelField("미리듣기는 Unity의 원본 클립 미리듣기입니다. 피치·음량·3D 설정은 인게임에서 확인해 주세요.", EditorStyles.miniLabel);
+            EditorGUILayout.LabelField("미리듣기는 SO의 볼륨·피치·랜덤 피치를 반영합니다. 3D 사운드는 거리 감쇠 없이 재생하며 믹서는 인게임에서 확인해 주세요.", EditorStyles.miniLabel);
             if (!AnimationSoundPreviewAudio.Supported)
                 EditorGUILayout.HelpBox("현재 Unity 버전의 오디오 미리듣기 API를 찾지 못했습니다. 마커 편집과 저장은 가능합니다.", MessageType.Warning);
         }
@@ -271,7 +275,7 @@ namespace Member.KYM.Scripts.Editor
                 if (frames != Mathf.RoundToInt(marker.time * clip.frameRate)) seconds = frames / Mathf.Max(1f, clip.frameRate);
                 marker.sound = sound; marker.time = Snap(seconds); MarkDirty(); Seek(marker.time);
             }
-            if (marker.sound != null && (marker.sound.loop || marker.sound.audioClip == null))
+            if (marker.sound != null && (marker.sound.IsLooping || !marker.sound.HasClip))
                 EditorGUILayout.HelpBox("AudioClip이 있고 Loop가 꺼진 사운드가 필요합니다.", MessageType.Warning);
         }
 
@@ -314,6 +318,7 @@ namespace Member.KYM.Scripts.Editor
         {
             if (_playing) { StopPlayback(); return; }
             if (clip == null || clip.length <= 0f) return;
+            if (previewAudio) AnimationSoundPreviewAudio.Prepare(markers.Select(marker => marker.sound));
             if (time >= clip.length) Seek(0f);
             _playing = true; _lastUpdate = EditorApplication.timeSinceStartup;
             PlayMarkers(time, time, true);
@@ -335,6 +340,11 @@ namespace Member.KYM.Scripts.Editor
                 PlayMarkers(time, end, false); time = end; remaining -= consumed;
                 if (time < clip.length) break;
                 if (!loop) { _playing = false; break; }
+                if (previewAudio)
+                {
+                    AnimationSoundPreviewAudio.Prepare(markers.Select(marker => marker.sound));
+                    _lastUpdate = EditorApplication.timeSinceStartup;
+                }
                 time = 0f; PlayMarkers(0f, 0f, true);
             }
             _preview?.Sample(time); Repaint();
@@ -410,6 +420,6 @@ namespace Member.KYM.Scripts.Editor
             Repaint();
         }
 
-        private void ReleasePreview() { _preview?.Dispose(); _preview = null; AnimationSoundPreviewAudio.Stop(); }
+        private void ReleasePreview() { _preview?.Dispose(); _preview = null; AnimationSoundPreviewAudio.Dispose(); }
     }
 }

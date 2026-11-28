@@ -194,6 +194,17 @@ namespace Member.KYM.Scripts.Player
             _autoVelocity = velocity;
         }
 
+        public void MoveFastDownLadder(float deltaTime)
+        {
+            if (!_climbModule.IsFastDescending || !_characterController.enabled) return;
+
+            Vector3 movement = -_climbModule.CurrentLadder.ClimbDirection
+                * (_climbModule.FastDescendSpeed * deltaTime);
+            Vector3 delta = _climbModule.CalculateRootMotionDelta(movement);
+            Physics.SyncTransforms();
+            _characterController.Move(delta);
+        }
+
         public void ApplyRootMotion(Vector3 deltaPosition, Quaternion deltaRotation)
         {
             if (IsKnockbackActive || !isActiveAndEnabled || !UseRootMotion || _characterController == null
@@ -201,6 +212,7 @@ namespace Member.KYM.Scripts.Player
 
             if (_player.IsClimbing)
             {
+                if (_climbModule.IsFastDescending) return;
                 Vector3 climbDelta = _climbModule.IsExitingAtTop
                     ? deltaPosition
                     : _climbModule.CalculateRootMotionDelta(deltaPosition);

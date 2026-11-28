@@ -21,6 +21,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private Transform _facingTarget;
         private OverlapDamageCaster _damageCaster;
         private DamageCalculateModule _damageCalculate;
+        private AttackSoundModule _attackSoundModule;
         protected virtual SkillDataSO CurrentAttackData => SkillData;
 
         public override void InitializeSkill(AbstractSkillModule skillModule)
@@ -32,6 +33,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             Debug.Assert(_damageCaster != null, "CommonEnemyMeleeSkill은 데미지 캐스터를 필요로 합니다!");
             _damageCalculate = _ownerEnemy.GetModule<DamageCalculateModule>();
             Debug.Assert(_damageCalculate != null, "근접 공격은 데미지 계산 모듈이 필요합니다.");
+            _attackSoundModule = _ownerEnemy.GetModule<AttackSoundModule>();
                 
             if (isRotationAttack)
             {
@@ -70,6 +72,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnFacingOn += ResumeFacing;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
+            _damageCaster.OnHit += HandleHit;
             
             ResumeFacing();
             
@@ -93,6 +96,11 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             
             Debug.Log(damageDataContext.DamageAmount);
             _damageCaster.BeginDamageCast(damageDataContext);
+        }
+        
+        private void HandleHit(DamageDataContext damage)
+        {
+            _attackSoundModule.PlayHitSound(CurrentAttackData.hitSound, damage.HitPoint);
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
@@ -130,6 +138,8 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnFacingOn -= ResumeFacing;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
+            _damageCaster.OnHit -= HandleHit;
+            
             if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
             _facingTarget = null;
             base.StopSkill();

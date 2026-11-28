@@ -12,6 +12,8 @@ namespace Member.KYM.Scripts.Player
     {
         [SerializeField] private GameEventChannelSO playerChannel;
 
+        public GameEventChannelSO PlayerChannel => playerChannel;
+
         public PlayerInventoryModule Inventory { get; private set; }
 
         public void Initialize(ModuleOwner owner)

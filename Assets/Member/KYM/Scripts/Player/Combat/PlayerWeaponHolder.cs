@@ -1,10 +1,12 @@
 ﻿using System;
 using GGMLib.Helpers;
+using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using Member.KDH._03.Scripts.Item;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
@@ -16,11 +18,15 @@ namespace Member.KYM.Scripts.Player.Combat
         [Tooltip("에디터 플레이 중 값을 변경하면 무기 교체를 시도합니다. 전투 중 교체 제한은 유지됩니다.")]
         [SerializeField] private WeaponDataSO initWeapon;
         [SerializeField] private Transform weaponRoot;
+        [Tooltip("맨손 판정 순서입니다. 0번은 왼손, 1번은 오른손입니다.")]
+        [SerializeField] private Collider[] handColliders = new Collider[2];
         public WeaponDataSO CurrentWeaponData { get; private set; }
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }
         private AnimationTrailTrigger _trailTrigger;
         private PlayerEquipment _equipment; //후에 수정, 만약에 없다면 아래에서 예외처리함.
-        private SparkTest _sparkTest;
+        private WeaponSweepHitDetector _hitDetector;
+        private PlayerAttackHandler _attackHandler;
+        private GameEventChannelSO _playerChannel;
             
 #if UNITY_EDITOR
         private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
@@ -34,15 +40,30 @@ namespace Member.KYM.Scripts.Player.Combat
             base.Initialize(owner);
             _equipment = owner.GetModule<PlayerEquipment>(); //없어도 상관없음 (후에 구조 수정)
             _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
-            _sparkTest = _owner.GetModule<SparkTest>();
+            _hitDetector = owner.GetModule<WeaponSweepHitDetector>();
+            _attackHandler = owner.GetModule<PlayerAttackHandler>();
+            _playerChannel = owner.GetModule<PlayerData>()?.PlayerChannel;
         }
         
         public void AfterInit()
         {
+            _playerChannel.AddListener<PlayerEquipItemEvent>(HandleEquipItem);
             /*if (_equipment != null)
             {
                 _equipment.
             }*/
+        }
+
+        private void HandleEquipItem(PlayerEquipItemEvent evt)
+        {
+            if (evt.ItemData is WeaponDataSO weaponData)
+                TryChangeWeapon(weaponData);
+        }
+
+        private void OnDestroy()
+        {
+            if (_playerChannel != null)
+                _playerChannel.RemoveListener<PlayerEquipItemEvent>(HandleEquipItem);
         }
 
         // 전투 판정 시스템에서 전투 시작/종료 시 호출한다. 스킬 종료로 해제하지 않는다.
@@ -65,7 +86,7 @@ namespace Member.KYM.Scripts.Player.Combat
             if (IsCombatLocked) return false;
             data ??= handWeapon;
 
-            // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않는다.
+            // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않음.
             AbstractPlayerWeapon weapon = null;
             if (data.WeaponType != WeaponType.Hand)
             {
@@ -74,6 +95,7 @@ namespace Member.KYM.Scripts.Player.Combat
                 weapon.Initialize(data);
             }
 
+            _attackHandler?.ClearAttack();
             if (CurrentEquipWeapon != null)
             {
                 CurrentEquipWeapon.gameObject.SetActive(false);
@@ -83,7 +105,6 @@ namespace Member.KYM.Scripts.Player.Combat
             CurrentWeaponData = data;
             CurrentEquipWeapon = weapon;
             if (weapon != null) weapon.gameObject.SetActive(true);
-            OnWeaponChanged?.Invoke(data.WeaponType);
             
             if (_trailTrigger != null) //트레일 트리거가 있을 때만
             {
@@ -93,11 +114,14 @@ namespace Member.KYM.Scripts.Player.Combat
                 _trailTrigger.SetWeaponTrail(trail);
             }
 
-            if (_sparkTest != null && weapon != null) //스파크 테스트가 있을 때만
+            if (_hitDetector != null)
             {
-                _sparkTest.SetSourceCollider(weapon.transform.GetComponentInChildren<Collider>());
+                if (data.WeaponType == WeaponType.Hand)
+                    _hitDetector.SetSourceColliders(handColliders);
+                else
+                    _hitDetector.SetSourceCollider(weapon.GetComponentInChildren<Collider>(true));
             }
-            
+            OnWeaponChanged?.Invoke(data.WeaponType);
             return true;
         }
 

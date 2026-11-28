@@ -18,6 +18,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private AgentTrigger _trigger;
         private PlayerAttackHandler _attackHandler;
         private DamageCalculateModule _damageCalculate;
+        private AttackSoundModule _attackSoundModule;
         private bool _previousManualMove;
         private bool _previousRootMotion;
         
@@ -34,6 +35,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _trigger = _player.GetModule<AgentTrigger>();
             _attackHandler = _player.GetModule<PlayerAttackHandler>();
             _damageCalculate = _player.GetModule<DamageCalculateModule>();
+            _attackSoundModule = _player.GetModule<AttackSoundModule>();
             Debug.Assert(_trigger != null, "강공격은 AgentTrigger가 필요합니다.");
         }
 
@@ -79,11 +81,15 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleHit(DamageDataContext damage)
         {
-            if (impactVfxItem == null) return;
+            _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
+            
+            if (impactVfxItem == null)
+            {
+                Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
+                _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
+                    impactVfxItem, damage.HitPoint, rotation));
+            }
 
-            Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
-            _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
-                impactVfxItem, damage.HitPoint, rotation));
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)

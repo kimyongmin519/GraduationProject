@@ -1,10 +1,12 @@
 ﻿using System;
 using GGMLib.Helpers;
+using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using Member.KDH._03.Scripts.Item;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
@@ -24,6 +26,7 @@ namespace Member.KYM.Scripts.Player.Combat
         private PlayerEquipment _equipment; //후에 수정, 만약에 없다면 아래에서 예외처리함.
         private WeaponSweepHitDetector _hitDetector;
         private PlayerAttackHandler _attackHandler;
+        private GameEventChannelSO _playerChannel;
             
 #if UNITY_EDITOR
         private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
@@ -39,14 +42,28 @@ namespace Member.KYM.Scripts.Player.Combat
             _trailTrigger = _owner.GetModule<AnimationTrailTrigger>();
             _hitDetector = owner.GetModule<WeaponSweepHitDetector>();
             _attackHandler = owner.GetModule<PlayerAttackHandler>();
+            _playerChannel = owner.GetModule<PlayerData>()?.PlayerChannel;
         }
         
         public void AfterInit()
         {
+            _playerChannel.AddListener<PlayerEquipItemEvent>(HandleEquipItem);
             /*if (_equipment != null)
             {
                 _equipment.
             }*/
+        }
+
+        private void HandleEquipItem(PlayerEquipItemEvent evt)
+        {
+            if (evt.ItemData is WeaponDataSO weaponData)
+                TryChangeWeapon(weaponData);
+        }
+
+        private void OnDestroy()
+        {
+            if (_playerChannel != null)
+                _playerChannel.RemoveListener<PlayerEquipItemEvent>(HandleEquipItem);
         }
 
         // 전투 판정 시스템에서 전투 시작/종료 시 호출한다. 스킬 종료로 해제하지 않는다.
@@ -69,7 +86,7 @@ namespace Member.KYM.Scripts.Player.Combat
             if (IsCombatLocked) return false;
             data ??= handWeapon;
 
-            // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않는다.
+            // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않음.
             AbstractPlayerWeapon weapon = null;
             if (data.WeaponType != WeaponType.Hand)
             {

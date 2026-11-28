@@ -1,5 +1,6 @@
 using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.Item;
+using EquipmentItemDataSO = Member.KDH._03.Scripts.Item.DataSO.EquipmentItemDataSO;
 using Member.KYM.Scripts.CombatSystem.ItemSystem;
 
 namespace Member.KYM.Scripts.CoreSystem.Events
@@ -8,6 +9,18 @@ namespace Member.KYM.Scripts.CoreSystem.Events
     {
         public static readonly PickUpItemEvent PickUpItem = new();
         public static readonly PlayerItemAcquiredEvent ItemAcquired = new();
+        public static readonly PlayerEquipItemEvent EquipItem = new();
+    }
+
+    public sealed class PlayerEquipItemEvent : GameEvent
+    {
+        public EquipmentItemDataSO ItemData { get; private set; }
+
+        public PlayerEquipItemEvent InitData(EquipmentItemDataSO itemData)
+        {
+            ItemData = itemData;
+            return this;
+        }
     }
 
     public sealed class PickUpItemEvent : GameEvent

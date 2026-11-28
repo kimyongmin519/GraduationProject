@@ -1,3 +1,4 @@
+using GGMLib.SoundSystem;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CombatSystem
@@ -23,5 +24,7 @@ namespace Member.KYM.Scripts.CombatSystem
         [Min(0f)] public float attackStrength;
         [Tooltip("공격자 기준 공격 방향입니다. Y가 양수면 올려치기, 음수면 내려치기입니다.")]
         public Vector3 impactDirection = Vector3.forward;
+        
+        public SoundClipSO hitSound;
     }
 }

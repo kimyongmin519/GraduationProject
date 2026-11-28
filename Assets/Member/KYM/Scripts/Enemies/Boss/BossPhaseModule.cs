@@ -36,6 +36,7 @@ namespace Member.KYM.Scripts.Enemies.Boss
         public BossPhaseDataSO CurrentPhase => CurrentPhaseIndex >= 0 ? phases[CurrentPhaseIndex] : null;
         public EnemyCombatProfileSO CurrentCombatProfile => CurrentPhase?.CombatProfile;
         public event Action<int, BossPhaseDataSO> OnPhaseChanged;
+        public event Action<int, BossPhaseDataSO> OnTransitionAnimationStarted;
 
         private bool IsAlive => _owner != null && !_owner.IsDead && _owner.Health != null
             && _owner.Health.MaxHealth > 0f && _owner.Health.CurrentHealth > 0f;
@@ -165,6 +166,12 @@ namespace Member.KYM.Scripts.Enemies.Boss
             // BT 전환 분기가 없거나 실행되지 않은 경우에도 잠금이 남지 않도록 복구한다.
             Debug.LogWarning("페이즈 전환 제한 시간을 초과하여 전환을 완료하고 전투 잠금을 해제합니다.", this);
             CompleteTransition(_transitionId);
+        }
+
+        public void NotifyTransitionAnimationStarted()
+        {
+            if (IsTransitioning)
+                OnTransitionAnimationStarted?.Invoke(_targetTransitionIndex, TransitionPhase);
         }
 
         public bool CompleteTransition(int transitionId)

@@ -10,8 +10,12 @@ namespace Member.KYM.Scripts.Player
     public class PlayerClimbModule : AgentClimbModule
     {
         [SerializeField] private AnimParamSO climbExitUpParam;
+        [Header("빠른 하강")]
+        [SerializeField, Min(0.1f)] private float fastDescendSpeed = 5f;
 
         public bool IsExitingAtTop { get; private set; }
+        public bool IsFastDescending { get; private set; }
+        public float FastDescendSpeed => fastDescendSpeed;
         public int ClimbExitUpHash => climbExitUpParam!.ParamHash;
 
         private PlayerController _player;
@@ -34,6 +38,7 @@ namespace Member.KYM.Scripts.Player
         
         public void BeginTopExit()
         {
+            EndFastDescent();
             IsExitingAtTop = true;
             SetClimbMotion(0f);
         }
@@ -45,8 +50,29 @@ namespace Member.KYM.Scripts.Player
 
         public void SetClimbInput(Vector2 input)
         {
+            if (IsFastDescending || IsExitingAtTop) return;
             float motion = Mathf.Abs(input.y) > 0.1f ? input.y : 0f;
             SetClimbMotion(motion);
+        }
+
+        public void BeginFastDescent()
+        {
+            if (IsFastDescending || IsExitingAtTop || CurrentLadder == null) return;
+            IsFastDescending = true;
+            SetClimbMotion(-1f);
+        }
+
+        public void EndFastDescent()
+        {
+            if (!IsFastDescending) return;
+            IsFastDescending = false;
+            SetClimbMotion(0f);
+        }
+
+        protected override void OnDisable()
+        {
+            IsFastDescending = false;
+            base.OnDisable();
         }
     }
 }

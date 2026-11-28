@@ -18,6 +18,8 @@ namespace Member.KYM.Scripts.CombatSystem
         private ISkill _currentSkill;
         protected ISkill CurrentSkill => _currentSkill;
         public bool IsUsingSkill => _currentSkill is { IsUsing: true };
+        public SkillDataSO CurrentSkillData => IsUsingSkill ? _currentSkill.SkillData : null;
+        public Vector3 CurrentSkillStartPosition { get; private set; }
         
         public virtual void Initialize(ModuleOwner owner)
         {
@@ -57,6 +59,7 @@ namespace Member.KYM.Scripts.CombatSystem
             ClearCurrentSkill();
             ISkill skill = _skillDict[skillIndex];
             _currentSkill = skill;
+            CurrentSkillStartPosition = Owner.transform.position;
             skill.OnSkillEnd += InvokeCurrentSkillEnd;
             skill.UseSkill(target);
             if (skill.IsUsing)

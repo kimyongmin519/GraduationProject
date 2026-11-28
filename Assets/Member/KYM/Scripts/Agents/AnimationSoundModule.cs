@@ -35,7 +35,7 @@ namespace Member.KYM.Scripts.Agents
         {
             if (!Application.isPlaying || _owner == null || soundChannel == null) return;
             if (animationEvent.objectReferenceParameter is not SoundClipSO sound
-                || sound.audioClip == null || sound.loop) return;
+                || !sound.HasClip || sound.IsLooping) return;
 
             AnimationClip clip = null;
             if (animationEvent.isFiredByAnimator)

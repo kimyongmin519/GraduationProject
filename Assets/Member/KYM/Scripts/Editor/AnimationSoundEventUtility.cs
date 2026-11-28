@@ -38,9 +38,9 @@ namespace Member.KYM.Scripts.Editor
             if (!CanEdit(clip)) throw new InvalidOperationException("편집 가능한 .anim 에셋을 선택해 주세요.");
             foreach (AnimationSoundMarker marker in markers)
             {
-                if (marker.sound == null || marker.sound.audioClip == null)
+                if (marker.sound == null || !marker.sound.HasClip)
                     throw new InvalidOperationException("모든 마커에 AudioClip이 연결된 SoundClipSO를 넣어 주세요.");
-                if (marker.sound.loop)
+                if (marker.sound.IsLooping)
                     throw new InvalidOperationException("이 편집기는 단발 효과음용입니다. Loop가 꺼진 SoundClipSO를 사용해 주세요.");
                 if (float.IsNaN(marker.time) || float.IsInfinity(marker.time)
                     || marker.time < 0f || marker.time > clip.length)

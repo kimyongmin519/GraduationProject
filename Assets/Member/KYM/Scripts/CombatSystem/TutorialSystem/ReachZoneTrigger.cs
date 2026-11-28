@@ -23,6 +23,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private readonly HashSet<Collider> _playerColliders = new();
         private ITransparencyFade _markerFade;
+        private PlayerController _insidePlayer;
+        public bool ContainsPlayer(PlayerController player) => _insidePlayer == player && _playerColliders.Count > 0;
 
         private void Awake()
         {
@@ -60,13 +62,14 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
             bool firstCollider = _playerColliders.Count == 0;
             if (!_playerColliders.Add(other) || !firstCollider) return;
-
+            _insidePlayer = player;
             tutorialChannel.RaiseEvent(TutorialGameEvents.LocationReached.InitData(player, locationName));
         }
 
         private void OnTriggerExit(Collider other)
         {
             _playerColliders.Remove(other);
+            if (_playerColliders.Count == 0) _insidePlayer = null;
         }
 
         private void OnDisable()
@@ -78,6 +81,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
                 destinationMarker.SetActive(false);
             }
             _playerColliders.Clear();
+            _insidePlayer = null;
         }
     }
 }

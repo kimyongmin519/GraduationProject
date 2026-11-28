@@ -1,5 +1,6 @@
 using System;
 using LitMotion;
+using TMPro;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.EffectSystem
@@ -12,9 +13,10 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
 
         private static readonly int OpacityHash = Shader.PropertyToID("_Opacity");
         private Renderer[] _renderers;
+        private TMP_Text[] _texts;
         private MaterialPropertyBlock _propertyBlock;
         private MotionHandle _fadeMotion;
-
+        
         public float Opacity { get; private set; }
         public bool InitialActive { get; private set; }
         protected virtual float InitialOpacity => 0f;
@@ -26,6 +28,7 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
             if (_propertyBlock != null) return;
 
             _renderers = GetComponentsInChildren<Renderer>(true);
+            _texts = GetComponentsInChildren<TMP_Text>(true); //텍스트는 머티리얼 대신 텍스트 자체의 오퍼시티를 줄여야하기 때문에.
             _propertyBlock = new MaterialPropertyBlock();
             InitialActive = gameObject.activeSelf;
             SetOpacity(InitialOpacity);
@@ -70,6 +73,9 @@ namespace Member.KYM.Scripts.CoreSystem.EffectSystem
         private void SetOpacity(float opacity)
         {
             Opacity = Mathf.Clamp01(opacity);
+            foreach (TMP_Text text in _texts)
+                text.alpha = Opacity;
+
             foreach (Renderer target in _renderers)
             {
                 target.GetPropertyBlock(_propertyBlock);

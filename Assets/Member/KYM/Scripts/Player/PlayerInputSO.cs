@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.Player
         public event Action<bool> OnSprintKeyPressed;
         public event Action OnInteractKeyPressed;
         public bool IsSprintPressed { get; private set; }
+        public bool IsSlidePressed => _controls != null && _controls.Player.Slide.IsPressed();
         public bool IsHeavyAttackPressed => _controls != null && _controls.Player.Sprint.IsPressed();
         public PlayerInputMask AllowedInputs { get; private set; } = PlayerInputMask.All;
         

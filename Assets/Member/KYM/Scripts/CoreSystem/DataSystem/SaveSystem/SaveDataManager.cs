@@ -124,13 +124,19 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
                     }
                 }
             }
+            DataChannel.RaiseEvent(SaveEvents.RestoreCompleted);
         }
 
         #endregion
 
         private void HandleResetProgress(ResetProgressEvent evt) => ResetProgress(evt.Category);
 
-        public void ResetProgress(SaveCategoryEnum category)
+        public void ResetProgress(SaveCategoryEnum category) => ResetProgress(category, false);
+
+        [ContextMenu("튜토리얼 제외 진행 데이터 초기화")]
+        public void ResetProgressExceptTutorial() => ResetProgress(SaveCategoryEnum.Tutorial, true);
+
+        private void ResetProgress(SaveCategoryEnum category, bool preserveCategory)
         {
             if (Application.isPlaying && SceneLoadManager.Instance?.IsLoading == true)
                 return;
@@ -151,7 +157,7 @@ namespace Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem
                         ? currentCategory
                         : data.category;
 
-                return saveCategory == category; //이 비교에서 true면 삭제.
+                return preserveCategory ? saveCategory != category : saveCategory == category;
             });
             
             PlayerPrefs.SetString(prefKey, JsonUtility.ToJson(collection));

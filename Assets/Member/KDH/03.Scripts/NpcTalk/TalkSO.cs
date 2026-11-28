@@ -14,5 +14,6 @@ namespace Member.KDH._03.Scripts.NpcTalk
     public class TalkSO : ScriptableObject
     {
         public TalkLine[] lines;
+        public string[] choices;
     }
 }

@@ -1,5 +1,7 @@
+using System.Collections;
 using System.Collections.Generic;
 using Member.KDH._03.Scripts.Money;
+using Member.KDH._03.Scripts.NpcTalk;
 using Member.KYM.Scripts.Player;
 using TMPro;
 using UnityEngine;
@@ -19,12 +21,15 @@ namespace Member.KDH._03.Scripts.Shop
         [SerializeField] private Transform content;
         [SerializeField] private ShopDetailUI detail;
         [SerializeField] private Button closeButton;
+        [SerializeField] private ScreenFader fader;
+        [SerializeField] private float fadeTime = 0.3f;
 
         private Merchant merchant;
         private MoneyManager moneyManager;
         private ShopBuyer buyer = new ShopBuyer();
         private ShopSlot selected;
         private List<ShopSlot> slots = new List<ShopSlot>();
+        private bool isFading;
 
         public static bool IsOpen { get; private set; }
 
@@ -53,9 +58,46 @@ namespace Member.KDH._03.Scripts.Shop
 
         private void Open(Merchant target)
         {
-            if (IsOpen)
+            if (IsOpen || isFading)
                 return;
 
+            StartCoroutine(OpenRoutine(target));
+        }
+
+        private void Close()
+        {
+            if (!IsOpen || isFading)
+                return;
+
+            StartCoroutine(CloseRoutine());
+        }
+
+        private IEnumerator OpenRoutine(Merchant target)
+        {
+            isFading = true;
+            playerInput.SetPlayerControl(false, false);
+            yield return StartCoroutine(fader.Fade(1f, fadeTime));
+
+            ShowShop(target);
+
+            yield return StartCoroutine(fader.Fade(0f, fadeTime));
+            isFading = false;
+        }
+
+        private IEnumerator CloseRoutine()
+        {
+            isFading = true;
+            yield return StartCoroutine(fader.Fade(1f, fadeTime));
+
+            HideShop();
+
+            yield return StartCoroutine(fader.Fade(0f, fadeTime));
+            playerInput.SetPlayerControl(true);
+            isFading = false;
+        }
+
+        private void ShowShop(Merchant target)
+        {
             merchant = target;
             if (moneyManager == null)
                 moneyManager = FindFirstObjectByType<MoneyManager>();
@@ -63,7 +105,6 @@ namespace Member.KDH._03.Scripts.Shop
             IsOpen = true;
             panel.SetActive(true);
             moneyManager.Add(0);
-            playerInput.SetPlayerControl(false, false);
             if (merchant.stage != null)
                 merchant.stage.Show();
 
@@ -73,14 +114,10 @@ namespace Member.KDH._03.Scripts.Shop
             Select(slots.Count > 0 ? slots[0] : null);
         }
 
-        private void Close()
+        private void HideShop()
         {
-            if (!IsOpen)
-                return;
-
             IsOpen = false;
             panel.SetActive(false);
-            playerInput.SetPlayerControl(true);
             if (merchant != null && merchant.stage != null)
                 merchant.stage.Hide();
         }

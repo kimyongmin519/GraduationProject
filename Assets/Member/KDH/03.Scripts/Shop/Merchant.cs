@@ -1,29 +1,31 @@
 using System;
-using Member.KDH._03.Scripts.Interaction;
+using Member.KDH._03.Scripts.NpcTalk;
 using UnityEngine;
 
 namespace Member.KDH._03.Scripts.Shop
 {
-    public class Merchant : MonoBehaviour, IInteractable
+    public class Merchant : MonoBehaviour
     {
         public static event Action<Merchant> OnShopOpened;
 
         public ShopDataSO shop;
         public ShopStage stage;
+        public TalkNpc talkNpc;
 
-        public void Interact()
+        private void OnEnable()
         {
-            OnShopOpened?.Invoke(this);
+            talkNpc.OnChoice += Choose;
         }
 
-        public string GetInteractText()
+        private void OnDisable()
         {
-            return "상점 열기";
+            talkNpc.OnChoice -= Choose;
         }
 
-        public Transform GetTransform()
+        private void Choose(int index)
         {
-            return transform;
+            if (index == 0)
+                OnShopOpened?.Invoke(this);
         }
     }
 }

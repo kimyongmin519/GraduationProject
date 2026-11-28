@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace Member.PJM.Scripts.UI
 {
-    public class StatBarUI : MonoBehaviour
+    public class StatBarUI : AbstractUI
     {
         [SerializeField] private ActorSubStatSO stat;
         [SerializeField] private ActorStatModule statModule;

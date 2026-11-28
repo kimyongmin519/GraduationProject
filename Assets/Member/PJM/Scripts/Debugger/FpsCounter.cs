@@ -1,12 +1,13 @@
 ﻿using System.Collections;
 using EasyTextEffects;
+using Member.PJM.Scripts.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 namespace Member.PJM.Scripts.Debugger
 {
-    public class FpsCounter : MonoBehaviour
+    public class FpsCounter : AbstractUI
     {
         public int size = 25;
         public Color color = Color.red;

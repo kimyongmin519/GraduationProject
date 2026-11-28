@@ -49,5 +49,14 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             if (IsCompleted)
                 OnCompleted?.Invoke(this);
         }
+
+        #region 저장 관련
+
+        public void RestoreProgress(int count) //AddProgress와 다르게 수행했던 기록을 되돌리는 용도로만 쓸거다.
+        {
+            CurrentCount = Mathf.Clamp(count, 0, ObjectiveData.TargetCount);
+        }
+
+        #endregion
     }
 }

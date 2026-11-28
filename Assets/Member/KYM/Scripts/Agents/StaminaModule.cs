@@ -62,6 +62,13 @@ namespace Member.KYM.Scripts.Agents
             return true;
         }
 
+        public void EnsureMinimum(float amount)
+        {
+            float minimum = Mathf.Clamp(amount, 0f, MaxStamina);
+            if (CurrentStamina < minimum)
+                Stat.ChangeCurrentValue(minimum - CurrentStamina);
+        }
+
         private void Update()
         {
             if (CurrentStamina >= MaxStamina || _skillModule.IsUsingSkill) return;

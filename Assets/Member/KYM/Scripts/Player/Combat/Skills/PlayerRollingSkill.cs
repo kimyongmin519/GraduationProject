@@ -1,9 +1,11 @@
+using System.Collections;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace Member.KYM.Scripts.Player.Combat.Skills
 {
@@ -18,13 +20,21 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         [Header("무적 판정")]
         [SerializeField] private bool useInvincible = true;
         [SerializeField] private float invincibilityDuration;
+        [Header("구르기 콜라이더")]
+        [FormerlySerializedAs("invincibleColliderHeightRatio")]
+        [SerializeField, Range(0.1f, 1f)] private float colliderHeightRatio = 0.5f;
+        [SerializeField, Min(0f)] private float colliderShrinkDuration = 0.3f;
         
         [Header("임시")]
         [SerializeField] private float staminaAmount;
+        public float StaminaCost => staminaAmount;
 
         private AgentTrigger _trigger;
         private VfxModule _vfxModule;
         private HealthModule _healthModule;
+        private PlayerMover _mover;
+        private Coroutine _invincibilityRoutine;
+        private Coroutine _colliderRoutine;
         
         public override void InitializeSkill(AbstractSkillModule skillModule)
         {
@@ -34,6 +44,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _vfxModule = _player.GetModule<VfxModule>();
             Debug.Assert(_renderer is PlayerRenderer, "플레이어 구르기는 PlayerRenderer가 필요합니다.");
             _healthModule = _player.GetModule<HealthModule>();
+            _mover = _player.GetModule<PlayerMover>();
             Debug.Assert( _healthModule != null, "플레이어 구르기는 healthModule를 필요로 합니다!");
         }
 
@@ -50,6 +61,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             base.UseSkill(target);
             
             ActiveInvincible();
+            ShrinkCollider();
             Vector3 direction = _movement.WorldMovementDirection;
             _movement.RotateTo(direction);
             ShowRollingVfx();
@@ -74,12 +86,38 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _vfxModule.StopVfx(rollingVfx.AssetHash);
         }
 
-        private async void ActiveInvincible()
+        private void ActiveInvincible()
         {
             if (!useInvincible) return;
             
             _healthModule.IsInvincible = true;
-            await Awaitable.WaitForSecondsAsync(invincibilityDuration);
+            _invincibilityRoutine = StartCoroutine(WaitForInvincibilityEnd());
+        }
+
+        private void ShrinkCollider()
+        {
+            if (colliderShrinkDuration <= 0f) return;
+
+            _mover.SetColliderHeightRatio(colliderHeightRatio);
+            _colliderRoutine = StartCoroutine(WaitForColliderRestore());
+        }
+
+        private IEnumerator WaitForColliderRestore()
+        {
+            yield return new WaitForSeconds(colliderShrinkDuration);
+            _colliderRoutine = null;
+            _mover.RestoreColliderSize();
+        }
+
+        private IEnumerator WaitForInvincibilityEnd()
+        {
+            yield return new WaitForSeconds(invincibilityDuration);
+            _invincibilityRoutine = null;
+            RestoreInvincibility();
+        }
+
+        private void RestoreInvincibility()
+        {
             _healthModule.IsInvincible = false;
             if (rollingVfx != null)
                 _vfxModule.StopVfx(rollingVfx.AssetHash);
@@ -93,6 +131,18 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         public override void StopSkill()
         {
             if (!IsUsing) return;
+            if (_invincibilityRoutine != null)
+            {
+                StopCoroutine(_invincibilityRoutine);
+                _invincibilityRoutine = null;
+                RestoreInvincibility();
+            }
+            if (_colliderRoutine != null)
+            {
+                StopCoroutine(_colliderRoutine);
+                _colliderRoutine = null;
+                _mover.RestoreColliderSize();
+            }
             _movement.CanManualMove = true;
             _trigger.OnAnimationEnd -= HandleAnimationEnd;
             _movement.SetMovementVelocity(Vector3.zero);

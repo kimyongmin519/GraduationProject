@@ -22,6 +22,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
 
             Transform attacker = enemy.ActionData.Attacker.transform;
             TargetGameObject.Value = attacker.gameObject;
+            if (enemy.IsDead) return Status.Success;
 
             Vector3 direction = attacker.position - enemy.transform.position;
             direction.y = 0f;

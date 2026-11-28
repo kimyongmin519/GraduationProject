@@ -65,10 +65,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 bossActor.SetActive(false);
         }
 
-        protected override void Update()
+        private void Update()
         {
-            base.Update();
-
             if (_player == null || _player.IsDead || _control != null
                 || !timeline.isActiveAndEnabled || timeline.IsPlaying) return;
 
@@ -97,7 +95,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _playerRootAnimator.enabled = true;
             _playerPlaced = false;
 
-            timeline.Play(introTimeline);
+            PlayTimeline();
         }
 
         public void PlacePlayerAtIntroPoint()
@@ -147,6 +145,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 bossZone.RegisterEnemy(boss);
                 if (i == 0) SpawnedBoss = boss;
             }
+            bossZone.PlayBattleMusic(SpawnedBoss);
             ReleasePlayer();
             OnBossIntroCompleted?.Invoke(SpawnedBoss);
         }

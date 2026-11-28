@@ -7,14 +7,26 @@ namespace Member.PJM.Scripts.UI
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CanvasGroup))]
-    public sealed class IndicatorUI : MonoBehaviour
+    public sealed class IndicatorUI : AbstractUI
     {
         [System.Serializable]
-        private struct IndicatorEaseSettings
+        private struct IndicatorMotionSettings
         {
             public Ease Enter;
             public Ease Exit;
-            public IndicatorEaseSettings(Ease enter, Ease exit) { Enter = enter; Exit = exit; }
+            [Min(0.01f)] public float EnterDuration;
+            [Min(0f)] public float VisibleDuration;
+            [Min(0.01f)] public float ExitDuration;
+
+            public IndicatorMotionSettings(Ease enter, Ease exit, float enterDuration = 0.35f,
+                float visibleDuration = 1.6f, float exitDuration = 0.45f)
+            {
+                Enter = enter;
+                Exit = exit;
+                EnterDuration = enterDuration;
+                VisibleDuration = visibleDuration;
+                ExitDuration = exitDuration;
+            }
         }
         [Header("Targets")]
         [SerializeField] private CanvasGroup canvasGroup;
@@ -29,50 +41,45 @@ namespace Member.PJM.Scripts.UI
         [Header("Region Line")]
         [Min(0f)] [SerializeField] private float regionLineHorizontalPadding = 40f;
 
-        [Header("Motion")]
-        [Min(0.01f)] [SerializeField] private float enterDuration = 0.35f;
-        [Min(0f)] [SerializeField] private float visibleDuration = 1.6f;
-        [Min(0.01f)] [SerializeField] private float exitDuration = 0.45f;
+        [Header("Per Indicator Motion")]
+        [SerializeField] private IndicatorMotionSettings enemyFelledEase = new(Ease.OutCubic, Ease.InCubic);
+        [SerializeField] private IndicatorMotionSettings greatEnemyFelledEase = new(Ease.OutBack, Ease.InCubic);
+        [SerializeField] private IndicatorMotionSettings regionFoundEase = new(Ease.OutCubic, Ease.InCubic, 1.2f, 1.6f, 1.2f);
+        [SerializeField] private IndicatorMotionSettings bonfireLitEase = new(Ease.OutBack, Ease.InCubic);
+        [SerializeField] private IndicatorMotionSettings youDiedEase = new(Ease.OutCubic, Ease.InCubic);
+
+        [Header("Scale")]
         [Range(0.5f, 1f)] [SerializeField] private float hiddenScale = 0.94f;
         [Range(1f, 1.2f)] [SerializeField] private float exitScale = 1.03f;
-        [SerializeField] private Ease enterEase = Ease.OutCubic;
-        [SerializeField] private Ease exitEase = Ease.InCubic;
-
-        [Header("Per Indicator Easing")]
-        [SerializeField] private IndicatorEaseSettings enemyFelledEase = new(Ease.OutCubic, Ease.InCubic);
-        [SerializeField] private IndicatorEaseSettings greatEnemyFelledEase = new(Ease.OutBack, Ease.InCubic);
-        [SerializeField] private IndicatorEaseSettings regionFoundEase = new(Ease.OutCubic, Ease.InCubic);
-        [SerializeField] private IndicatorEaseSettings bonfireLitEase = new(Ease.OutBack, Ease.InCubic);
-        [SerializeField] private IndicatorEaseSettings youDiedEase = new(Ease.OutCubic, Ease.InCubic);
 
         private MotionHandle _fadeMotion;
         private MotionHandle _scaleMotion;
         private MotionHandle _holdMotion;
         private float _holdProgress;
-        private IndicatorType _activeType;
+        private IndicatorMotionSettings _activeMotion;
+        private RectTransform _activeVisualRoot;
 
         private void Reset()
         {
             CacheReferences();
-            HideImmediate();
+            HideImmediately();
         }
 
         private void Awake()
         {
-            CacheReferences();
-            HideImmediate();
+            Reset();
         }
 
         private void OnEnable()
         {
-            IndicatorEvents.Requested += Show;
+            IndicatorEvents.OnRequest += Show;
         }
 
         private void OnDisable()
         {
-            IndicatorEvents.Requested -= Show;
+            IndicatorEvents.OnRequest -= Show;
             CancelMotions();
-            HideImmediate();
+            HideImmediately();
         }
 
         public void Show(IndicatorRequest request)
@@ -85,29 +92,32 @@ namespace Member.PJM.Scripts.UI
             }
 
             CancelMotions();
-            _activeType = request.Type;
+            ResetVisualScales();
+            _activeMotion = GetMotionSettings(request.Type);
+            bool isRegion = request.Type == IndicatorType.RegionFound;
+            SetTargetActive(visualRoot.gameObject, !isRegion);
+            _activeVisualRoot = isRegion ? regionText.rectTransform : visualRoot;
             SetActiveText(targetText);
 
             if (!string.IsNullOrWhiteSpace(request.OverrideText))
                 targetText.text = request.OverrideText;
 
-            UpdateRegionLine(request.Type == IndicatorType.RegionFound);
-
-            IndicatorEaseSettings easing = GetEasing(request.Type);
+            UpdateRegionLine(isRegion);
 
             canvasGroup.alpha = 0f;
-            visualRoot.localScale = Vector3.one * hiddenScale;
+            _activeVisualRoot.localScale = Vector3.one * hiddenScale;
 
-            _fadeMotion = LMotion.Create(0f, 1f, enterDuration)
-                .WithEase(easing.Enter)
+            float duration = Mathf.Max(0.01f, _activeMotion.EnterDuration);
+            _fadeMotion = LMotion.Create(0f, 1f, duration)
+                .WithEase(_activeMotion.Enter)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(StartHold)
                 .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
 
-            _scaleMotion = LMotion.Create(hiddenScale, 1f, enterDuration)
-                .WithEase(easing.Enter)
+            _scaleMotion = LMotion.Create(hiddenScale, 1f, duration)
+                .WithEase(_activeMotion.Enter)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScaleXYZ(visualRoot);
+                .BindToLocalScaleXYZ(_activeVisualRoot);
         }
 
         public void Show(IndicatorType type, string overrideText = null)
@@ -118,7 +128,7 @@ namespace Member.PJM.Scripts.UI
         private void StartHold()
         {
             _holdProgress = 0f;
-            _holdMotion = LMotion.Create(0f, 1f, Mathf.Max(visibleDuration, 0.001f))
+            _holdMotion = LMotion.Create(0f, 1f, Mathf.Max(_activeMotion.VisibleDuration, 0.001f))
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
                 .WithOnComplete(PlayExit)
                 .Bind(this, static (value, indicator) => indicator._holdProgress = value);
@@ -126,18 +136,92 @@ namespace Member.PJM.Scripts.UI
 
         private void PlayExit()
         {
-            _fadeMotion = LMotion.Create(canvasGroup.alpha, 0f, exitDuration)
-                .WithEase(GetEasing(_activeType).Exit)
+            float duration = Mathf.Max(0.01f, _activeMotion.ExitDuration);
+            _fadeMotion = LMotion.Create(canvasGroup.alpha, 0f, duration)
+                .WithEase(_activeMotion.Exit)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .WithOnComplete(HideImmediate)
+                .WithOnComplete(HideImmediately)
                 .Bind(canvasGroup, static (alpha, group) => group.alpha = alpha);
 
-            _scaleMotion = LMotion.Create(visualRoot.localScale.x, exitScale, exitDuration)
-                .WithEase(GetEasing(_activeType).Exit)
+            _scaleMotion = LMotion.Create(_activeVisualRoot.localScale.x, exitScale, duration)
+                .WithEase(_activeMotion.Exit)
                 .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .BindToLocalScaleXYZ(visualRoot);
+                .BindToLocalScaleXYZ(_activeVisualRoot);
         }
 
+        private void CancelMotions()
+        {
+            _fadeMotion.TryCancel();
+            _scaleMotion.TryCancel();
+            _holdMotion.TryCancel();
+        }
+
+        protected override void HideImmediately()
+        {
+            base.HideImmediately();
+            SetActiveText(null);
+            SetRegionLineActive(false);
+            ResetVisualScales();
+            _activeVisualRoot = null;
+        }
+
+        private void SetActiveText(TMP_Text target)
+        {
+            SetTextActive(enemyText, target);
+            SetTextActive(greatEnemyText, target);
+            SetTextActive(regionText, target);
+            SetTextActive(bonfireText, target);
+            SetTextActive(youDiedText, target);
+        }
+
+        private static void SetTextActive(TMP_Text text, TMP_Text target)
+        {
+            if (text != null) SetTargetActive(text.gameObject, text == target);
+        }
+
+        private void ResetVisualScales()
+        {
+            if (visualRoot != null) visualRoot.localScale = Vector3.one;
+            if (regionText != null) regionText.rectTransform.localScale = Vector3.one;
+        }
+
+        private void CacheReferences()
+        {
+            if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
+            CanvasGroup = canvasGroup;
+            if (visualRoot == null) visualRoot = transform.Find("BG") as RectTransform;
+            enemyText ??= FindText("BG/EnemyText");
+            greatEnemyText ??= FindText("BG/GreatEnemyText");
+            regionText ??= FindText("RegionText");
+            bonfireText ??= FindText("BG/BonfireText");
+            youDiedText ??= FindText("BG/YouDiedText");
+            if (regionLine == null) regionLine = transform.Find("RegionText/Line") as RectTransform;
+        }
+
+        private TMP_Text FindText(string path)
+        {
+            Transform target = transform.Find(path);
+            return target != null ? target.GetComponent<TMP_Text>() : null;
+        }
+
+        private void UpdateRegionLine(bool visible)
+        {
+            SetRegionLineActive(visible);
+            if (!visible || regionLine == null || regionText == null)
+                return;
+            
+            float width = regionText.preferredWidth + regionLineHorizontalPadding;
+            regionLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+        }
+
+        private void SetRegionLineActive(bool active)
+        {
+            if (regionLine != null)
+                SetTargetActive(regionLine.gameObject, active);
+        }
+        
+        #region Gets
+        
         private TMP_Text GetText(IndicatorType type)
         {
             return type switch
@@ -151,99 +235,17 @@ namespace Member.PJM.Scripts.UI
             };
         }
 
-        private IndicatorEaseSettings GetEasing(IndicatorType type) => type switch
+        private IndicatorMotionSettings GetMotionSettings(IndicatorType type) => type switch
         {
             IndicatorType.EnemyFelled => enemyFelledEase,
             IndicatorType.GreatEnemyFelled => greatEnemyFelledEase,
             IndicatorType.RegionFound => regionFoundEase,
             IndicatorType.BonfireLit => bonfireLitEase,
             IndicatorType.YouDied => youDiedEase,
-            _ => new IndicatorEaseSettings(enterEase, exitEase)
+            _ => new IndicatorMotionSettings(Ease.OutCubic, Ease.InCubic)
         };
-
-        private void SetActiveText(TMP_Text targetText)
-        {
-            SetTextActive(enemyText, enemyText == targetText);
-            SetTextActive(greatEnemyText, greatEnemyText == targetText);
-            SetTextActive(regionText, regionText == targetText);
-            SetTextActive(bonfireText, bonfireText == targetText);
-            SetTextActive(youDiedText, youDiedText == targetText);
-        }
-
-        private void HideImmediate()
-        {
-            if (canvasGroup != null)
-            {
-                canvasGroup.alpha = 0f;
-                canvasGroup.interactable = false;
-                canvasGroup.blocksRaycasts = false;
-            }
-
-            SetTextActive(enemyText, false);
-            SetTextActive(greatEnemyText, false);
-            SetTextActive(regionText, false);
-            SetTextActive(bonfireText, false);
-            SetTextActive(youDiedText, false);
-            SetRegionLineActive(false);
-
-            if (visualRoot != null)
-                visualRoot.localScale = Vector3.one;
-
-        }
-
-        private static void SetTextActive(TMP_Text text, bool active)
-        {
-            if (text != null)
-                text.gameObject.SetActive(active);
-        }
-
-        private void CancelMotions()
-        {
-            _fadeMotion.TryCancel();
-            _scaleMotion.TryCancel();
-            _holdMotion.TryCancel();
-        }
-
-        private void CacheReferences()
-        {
-            if (canvasGroup == null)
-                canvasGroup = GetComponent<CanvasGroup>();
-
-            if (visualRoot == null)
-                visualRoot = transform.Find("BG") as RectTransform;
-
-            enemyText ??= FindText("BG/EnemyText");
-            greatEnemyText ??= FindText("BG/GreatEnemyText");
-            regionText ??= FindText("BG/RegionText");
-            bonfireText ??= FindText("BG/BonfireText");
-            youDiedText ??= FindText("BG/YouDiedText");
-
-            if (regionLine == null)
-                regionLine = transform.Find("BG/RegionText/Line") as RectTransform;
-        }
-
-        private void UpdateRegionLine(bool visible)
-        {
-            SetRegionLineActive(visible);
-            if (!visible || regionLine == null || regionText == null)
-                return;
-
-            regionText.ForceMeshUpdate();
-            float width = regionText.preferredWidth + regionLineHorizontalPadding;
-            regionLine.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-        }
-
-        private void SetRegionLineActive(bool active)
-        {
-            if (regionLine != null)
-                regionLine.gameObject.SetActive(active);
-        }
-
-        private TMP_Text FindText(string path)
-        {
-            Transform target = transform.Find(path);
-            return target != null ? target.GetComponent<TMP_Text>() : null;
-        }
+        #endregion
+        
 
 #if UNITY_EDITOR
         [ContextMenu("Test/Enemy Felled")]

@@ -25,6 +25,9 @@ namespace Member.KYM.Scripts.Editor
                 if (GUILayout.Button("선택 카테고리 초기화"))
                     manager.ResetProgress(_selectedCategory);
 
+                if (GUILayout.Button("튜토리얼 제외 진행 데이터 초기화"))
+                    manager.ResetProgressExceptTutorial();
+
                 if (GUILayout.Button("진행 데이터 전체 초기화"))
                     manager.ClearPrefData();
             }

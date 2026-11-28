@@ -4,7 +4,6 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine.Events;
-using UnityEngine.InputSystem;
 using UnityEngine.Timeline;
 
 namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
@@ -12,6 +11,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     public abstract class AbstractTimelineController : MonoBehaviour, ISaveable
     {
         private bool _playbackCompleted;
+        public bool PlaybackCompleted => _playbackCompleted;
 
         [SerializeField] protected TimelineManager timeline;
         [SerializeField] protected TimelineAsset introTimeline;
@@ -76,17 +76,12 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         protected void RequestReturnFade() => uiChannel.RaiseEvent(SceneLoadEvents.TimelineReturnFade);
 
-        protected virtual void Update()
-        {
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
-                SkipIntro();
-        }
+        protected void PlayTimeline() => timeline.Play(introTimeline, skipFramesBeforeEnd);
 
         public void SkipIntro()
         {
             if (!OwnsPlayback || !timeline.IsPlaying) return;
-            double timeBeforeEnd = skipFramesBeforeEnd / introTimeline.editorSettings.frameRate;
-            timeline.SkipTo(introTimeline.duration - timeBeforeEnd);
+            timeline.SkipToEnding(skipFramesBeforeEnd);
         }
     }
 }

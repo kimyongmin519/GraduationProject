@@ -57,9 +57,8 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             MarkPlaybackCompleted();
         }
 
-        protected override void Update()
+        private void Update()
         {
-            base.Update();
             if (!_pending || timeline.IsPlaying) return;
 
             if (_player == null || _player.IsDead)
@@ -88,7 +87,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             _player.ChangeState(PlayerState.IDLE, 0f);
             _ownsPlayback = true;
-            timeline.Play(introTimeline);
+            PlayTimeline();
         }
 
         private void HandleCompleted()

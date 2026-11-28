@@ -33,6 +33,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private bool _previousManualMove;
         private float _bufferedAttackTime = float.NegativeInfinity; //이건 음의 무한대이고 저장된 입력 타입이 아직 없다를 의미
         private StaminaModule _staminaModule;
+        private AttackSoundModule _attackSoundModule;
         
         public int ComboCounter { get; set; } = 0; //현재 카운터
 
@@ -44,6 +45,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             Debug.Assert(_trigger != null, "소드콤보 공격은 AgentTrigger 모듈이 필요합니다.");
             _damageCalculate = _player.GetModule<DamageCalculateModule>();
             _attackHandler = _player.GetModule<PlayerAttackHandler>();
+            _attackSoundModule = _player.GetModule<AttackSoundModule>();
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -111,11 +113,14 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleHit(DamageDataContext damage)
         {
-            if (impactVfxItem == null) return;
-
-            Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
-            _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
-                impactVfxItem, damage.HitPoint, rotation));
+            _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
+            
+            if (impactVfxItem != null)
+            {
+                Quaternion rotation = Quaternion.LookRotation(damage.HitNormal);
+                _skillModule.CreateChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
+                    impactVfxItem, damage.HitPoint, rotation));
+            }
         }
         
         private void HandleAnimationEnd(AnimationEvent animationEvent)
@@ -124,12 +129,12 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             if (!IsCurrentStep(animationEvent)) return;
 
             bool hasBufferedAttack = Time.time - _bufferedAttackTime <= inputBufferDuration;
-            bool hasNextStep = ComboCounter + 1 < _currentAttack.AttackData.AttackSteps.Length;
             _bufferedAttackTime = float.NegativeInfinity;
 
-            if (hasBufferedAttack && hasNextStep && _player.StaminaModule.TryUseStamina(staminaAmount))
+            if (hasBufferedAttack && _player.PlayerInput.IsInputAllowed(PlayerInputMask.Attack)
+                && _player.StaminaModule.TryUseStamina(staminaAmount))
             {
-                ComboCounter++;
+                ComboCounter = (ComboCounter + 1) % _currentAttack.AttackData.AttackSteps.Length;
                 PlayCurrentStep();
                 return;
             }

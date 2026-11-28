@@ -32,6 +32,8 @@ namespace GGMLib.SoundSystem
         public void PlaySound(SoundClipSO clipData)
         {
             StopPlayback();
+            clipData = clipData?.GetPlaybackData();
+            if (clipData == null || clipData.audioClip == null) return;
             if (clipData.audioTypes == AudioTypes.Sfx)
             {
                 _audioSource.outputAudioMixerGroup = sfxGroup; 
@@ -64,17 +66,20 @@ namespace GGMLib.SoundSystem
 
             if (!_audioSource.loop)
             {
-                float time = _audioSource.clip.length / _audioSource.pitch + 1f;
                 _playbackCancellation = new CancellationTokenSource();
-                _ = DisableSoundTimer(time, _playbackCancellation.Token);
+                _ = WaitForSoundEnd(_playbackCancellation.Token);
             }
         }
 
-        private async Task DisableSoundTimer(float time, CancellationToken cancellationToken)
+        private async Task WaitForSoundEnd(CancellationToken cancellationToken)
         {
             try
             {
-                await Awaitable.WaitForSecondsAsync(time, cancellationToken);
+                do
+                {
+                    await Awaitable.NextFrameAsync(cancellationToken);
+                }
+                while (_isPlaying && (_audioSource.isPlaying || AudioListener.pause && !_audioSource.ignoreListenerPause));
                 if (cancellationToken.IsCancellationRequested || !_isPlaying) return;
 
                 _isPlaying = false;

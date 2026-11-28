@@ -15,6 +15,10 @@ namespace Member.KYM.Scripts.Player.FSM
         
         private bool _topExitAnimationEnded;
         
+        //꾹 누르면 아래로 시원하게 내려가는 그런 기능 섹션
+        private float _spaceBarPressTime = 0;
+        private readonly float _fastDownTime = 0.5f;
+        
         public PlayerClimbState(Agent agent, int stateClipHash) : base(agent, stateClipHash)
         {
             _climbModule = _player.GetModule<PlayerClimbModule>();
@@ -28,6 +32,8 @@ namespace Member.KYM.Scripts.Player.FSM
             _topExitAnimationEnded = false;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
             _previousManualMove = _controlMovement.CanManualMove;
+            _spaceBarPressTime = 0;
+            
             if (_weaponSockets != null)
             {
                 _wasWeaponOnBack = _weaponSockets.IsOnBack;
@@ -60,6 +66,8 @@ namespace Member.KYM.Scripts.Player.FSM
                 return;
             }
 
+            UpdateFastDescent();
+
             if (!_climbModule.TryGetExitPoint(out Transform exitPoint))
                 return;
 
@@ -76,6 +84,25 @@ namespace Member.KYM.Scripts.Player.FSM
             _playerMover.Teleport(exitPoint.position);
             _player.ChangeState(PlayerState.IDLE, 0.2f);
         }
+
+        private void UpdateFastDescent()
+        {
+            bool isPressed = _player.PlayerInput.IsSlidePressed
+                && _player.PlayerInput.IsInputAllowed(PlayerInputMask.Move);
+            if (!isPressed)
+            {
+                _spaceBarPressTime = 0f;
+                _climbModule.EndFastDescent();
+                return;
+            }
+
+            _spaceBarPressTime += Time.deltaTime;
+            if (_spaceBarPressTime >= _fastDownTime)
+                _climbModule.BeginFastDescent();
+
+            if (_climbModule.IsFastDescending)
+                _playerMover.MoveFastDownLadder(Time.deltaTime);
+        }
         
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
@@ -88,6 +115,8 @@ namespace Member.KYM.Scripts.Player.FSM
 
         public override void Exit()
         {
+            _spaceBarPressTime = 0f;
+            _climbModule.EndFastDescent();
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _climbModule.EndTopExit();
             _player.PlayerInput.OnMovementChange -= _climbModule.SetClimbInput;

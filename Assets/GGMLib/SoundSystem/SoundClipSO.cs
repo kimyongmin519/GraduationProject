@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GGMLib.SoundSystem
@@ -28,5 +29,13 @@ namespace GGMLib.SoundSystem
         public bool is3D;
         [Min(0.01f)] public float minDistance = 2f;
         [Min(0.01f)] public float maxDistance = 20f;
+
+        public virtual bool HasClip => audioClip != null;
+        public virtual bool IsLooping => loop;
+        public virtual SoundClipSO GetPlaybackData() => this;
+        public virtual IEnumerable<SoundClipSO> GetPlaybackOptions()
+        {
+            yield return this;
+        }
     }
 }

@@ -74,6 +74,10 @@ AudioMixerController:
     name: SfxVolume
   - guid: db3a7c8d5202b2a4c9833e9b6188ef96
     name: BgmVolume
+  - guid: cf64e3575f1d6184cb2eee7afcecffae
+    name: MuffleCutoff
+  - guid: 7f22270ecdf954f4a8b0cb4972f86e89
+    name: SlowPitch
   m_AudioMixerGroupViews:
   - guids:
     - 5743a13e8e084694696a82c4b15c8e96
@@ -99,6 +103,7 @@ AudioMixerGroupController:
   m_Send: 00000000000000000000000000000000
   m_Effects:
   - {fileID: 24400004}
+  - {fileID: 739419303719603527}
   m_UserColorIndex: 0
   m_Mute: 0
   m_Solo: 0
@@ -128,9 +133,29 @@ AudioMixerSnapshotController:
   m_SnapshotID: f5d1f4ae6be5db54888ce5eaa02f4989
   m_FloatValues:
     d2cafdd08bf88cd42ba947bac999d148: 0
-    4ac259dd854554340aa4270ffe9a20d6: 0
+    cf64e3575f1d6184cb2eee7afcecffae: 22000
     db3a7c8d5202b2a4c9833e9b6188ef96: 0
+    4ac259dd854554340aa4270ffe9a20d6: 0
+    7860474f6c79d514ab71c6b84888ab0b: 1
   m_TransitionOverrides: {}
+--- !u!244 &739419303719603527
+AudioMixerEffectController:
+  m_ObjectHideFlags: 3
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: 
+  m_EffectID: 777668b8d18c1c043a69560aa9fcdf00
+  m_EffectName: Lowpass
+  m_MixLevel: 4ab49acf1eaff2c4abe0d719e59ee00e
+  m_Parameters:
+  - m_ParameterName: Cutoff freq
+    m_GUID: cf64e3575f1d6184cb2eee7afcecffae
+  - m_ParameterName: Resonance
+    m_GUID: 7860474f6c79d514ab71c6b84888ab0b
+  m_SendTarget: {fileID: 0}
+  m_EnableWetMix: 0
+  m_Bypass: 0
 --- !u!244 &3101930990759441592
 AudioMixerEffectController:
   m_ObjectHideFlags: 3

@@ -16,6 +16,7 @@ MonoBehaviour:
   cooldown: 0
   steps:
   - rid: 1183294963423903858
+  - rid: 1183295006465065852
   references:
     version: 2
     RefIds:
@@ -23,7 +24,7 @@ MonoBehaviour:
       type: {class: ScreenDistortionStep, ns: Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks, asm: Assembly-CSharp}
       data:
         startTime: 0
-        duration: 6
+        duration: 5.5
         strength: 0.02
         radius: 1
         frequency: 20
@@ -44,6 +45,38 @@ MonoBehaviour:
           - serializedVersion: 3
             time: 1
             value: 0
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+    - rid: 1183295006465065852
+      type: {class: CameraShakeStep, ns: Member.KYM.Scripts.CoreSystem.CameraSystem.CameraFeedbacks, asm: Assembly-CSharp}
+      data:
+        startTime: 0
+        duration: 5.5
+        strength: 0.25
+        frequency: 40
+        axisWeight: {x: 1, y: 1, z: 0}
+        intensityCurve:
+          serializedVersion: 2
+          m_Curve:
+          - serializedVersion: 3
+            time: 0
+            value: 1
+            inSlope: 0
+            outSlope: 0
+            tangentMode: 0
+            weightedMode: 0
+            inWeight: 0
+            outWeight: 0
+          - serializedVersion: 3
+            time: 1
+            value: 0.5
             inSlope: 0
             outSlope: 0
             tangentMode: 0

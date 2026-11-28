@@ -52,7 +52,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _renderer.Animator.enabled = false;
             _rootAnimator.enabled = true;
 
-            timeline.Play(introTimeline);
+            PlayTimeline();
             timeline.Pause();
 
             if (startToPlay)

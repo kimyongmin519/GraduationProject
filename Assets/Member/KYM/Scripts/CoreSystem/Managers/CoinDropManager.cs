@@ -1,5 +1,6 @@
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
+using GGMLib.SoundSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.Player;
@@ -12,6 +13,10 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         [SerializeField] private GameEventChannelSO systemChannel;
         [SerializeField] private PoolManagerSO poolManager;
         [SerializeField] private PoolItemSO coinPoolItem;
+        [Header("코인 사운드")]
+        [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private SoundClipSO dropSound;
+        [SerializeField] private SoundClipSO collectSound;
 
         [Tooltip("이 금액마다 연출용 코인을 하나씩 생성.")]
         [SerializeField, Min(1)] private int amountPerCoin = 10;
@@ -57,6 +62,9 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
                 coin.OnCollectedCoin += HandleCoinCollected;
                 coin.Spawn(coinAmount, position, _player);
             }
+
+            if (soundChannel != null && dropSound != null)
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(position, dropSound));
         }
 
         private void HandleCoinCollected(CoinPickup coin)

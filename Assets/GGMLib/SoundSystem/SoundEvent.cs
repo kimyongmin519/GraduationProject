@@ -17,12 +17,14 @@ namespace GGMLib.SoundSystem
         public Vector3 Position;
         public SoundClipSO ClipData;
         public int ChannelNumber;
+        public Transform FollowTarget;
 
-        public PlaySoundEvent InitData(Vector3 position, SoundClipSO clipData, int channelNumber = 0)
+        public PlaySoundEvent InitData(Vector3 position, SoundClipSO clipData, int channelNumber = 0, Transform followTarget = null)
         {
             Position = position;
             ClipData = clipData;
             ChannelNumber = channelNumber;
+            FollowTarget = followTarget;
             return this;
         }
     }

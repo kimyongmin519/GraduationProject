@@ -17,13 +17,14 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             timeline.OnCancelled += HandleCancelled;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             CancelTimeline();
             if (timeline == null) return;
 
             timeline.OnCompleted -= HandleCompleted;
             timeline.OnCancelled -= HandleCancelled;
+            base.OnDisable();
         }
 
         public void PlayTimeline()

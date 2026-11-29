@@ -19,6 +19,8 @@ namespace GGMLib.SoundSystem
         private AudioSource _audioSource;
         private CancellationTokenSource _playbackCancellation;
         private bool _isPlaying;
+        private Transform _followTarget;
+        private Vector3 _followOffset;
         public GameObject GameObject => this == null ? null : gameObject;
 
         public event Action<SoundPlayer> OnSoundFinished;
@@ -29,11 +31,16 @@ namespace GGMLib.SoundSystem
             _audioSource.playOnAwake = false;
         }
 
-        public void PlaySound(SoundClipSO clipData)
+        public void PlaySound(SoundClipSO clipData, Transform followTarget = null)
         {
             StopPlayback();
             clipData = clipData?.GetPlaybackData();
             if (clipData == null || clipData.audioClip == null) return;
+            if (clipData.followSource && followTarget != null)
+            {
+                _followTarget = followTarget;
+                _followOffset = transform.position - followTarget.position;
+            }
             if (clipData.audioTypes == AudioTypes.Sfx)
             {
                 _audioSource.outputAudioMixerGroup = sfxGroup; 
@@ -71,6 +78,12 @@ namespace GGMLib.SoundSystem
             }
         }
 
+        private void LateUpdate()
+        {
+            if (_isPlaying && _followTarget != null)
+                transform.position = _followTarget.position + _followOffset;
+        }
+
         private async Task WaitForSoundEnd(CancellationToken cancellationToken)
         {
             try
@@ -101,6 +114,8 @@ namespace GGMLib.SoundSystem
         private void StopPlayback()
         {
             _isPlaying = false;
+            _followTarget = null;
+            _followOffset = Vector3.zero;
             if (_playbackCancellation != null)
             {
                 CancellationTokenSource cancellation = _playbackCancellation;

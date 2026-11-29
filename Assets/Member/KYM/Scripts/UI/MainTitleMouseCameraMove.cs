@@ -2,30 +2,32 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-namespace Member.KYM.Scripts.CoreSystems.CameraSystems
+namespace Member.KYM.Scripts.UI
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(CinemachineCamera))]
-    public sealed class MainTitleMouseCameraMove : MonoBehaviour
+    public sealed class MainTitleMouseCameraMove : CinemachineExtension
     {
         [Header("마우스에 따른 카메라 최대 이동량")]
         [SerializeField] private Vector2 maxOffset = new(0.22f, 0.12f);
         [SerializeField, Min(0f)] private float smoothTime = 0.35f;
 
-        private Vector3 _baseLocalPosition;
+        private Vector2 _offset;
         private Vector2 _velocity;
 
-        private void Awake()
+        protected override void OnEnable()
         {
-            _baseLocalPosition = transform.localPosition;
+            base.OnEnable();
+            _offset = Vector2.zero;
+            _velocity = Vector2.zero;
         }
 
         private void Update()
         {
-            if (Screen.width <= 0 || Screen.height <= 0)
+            if (!Application.isPlaying || Screen.width <= 0 || Screen.height <= 0)
                 return;
 
-            Vector2 mousePosition = Mouse.current != null
+            Vector2 mousePosition = Application.isFocused && Mouse.current != null
                 ? Mouse.current.position.ReadValue()
                 : new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
 
@@ -34,19 +36,26 @@ namespace Member.KYM.Scripts.CoreSystems.CameraSystems
                 Mathf.Clamp(mousePosition.y / Screen.height * 2f - 1f, -1f, 1f));
 
             Vector2 targetOffset = Vector2.Scale(normalizedPosition, maxOffset);
-            Vector2 currentOffset = (Vector2)(transform.localPosition - _baseLocalPosition);
-            Vector2 nextOffset = smoothTime <= 0f
+            _offset = smoothTime <= 0f
                 ? targetOffset
                 : Vector2.SmoothDamp(
-                    currentOffset, targetOffset, ref _velocity,
+                    _offset, targetOffset, ref _velocity,
                     smoothTime, Mathf.Infinity, Time.unscaledDeltaTime);
 
-            transform.localPosition = _baseLocalPosition + (Vector3)nextOffset;
+        }
+
+        protected override void PostPipelineStageCallback(
+            CinemachineVirtualCameraBase vcam, CinemachineCore.Stage stage, ref CameraState state, float deltaTime)
+        {
+            if (stage != CinemachineCore.Stage.Finalize) return;
+
+            // 현재 카메라가 바라보는 방향을 기준으로 화면의 좌우·상하로 이동한다.
+            state.PositionCorrection += state.GetFinalOrientation() * new Vector3(_offset.x, _offset.y, 0f);
         }
 
         private void OnDisable()
         {
-            transform.localPosition = _baseLocalPosition;
+            _offset = Vector2.zero;
             _velocity = Vector2.zero;
         }
 

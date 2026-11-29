@@ -100,6 +100,7 @@ namespace Member.KYM.Scripts.Player
             : VerticalMovementMode.Normal;
         public Vector3 Velocity => _velocity;
         public bool IsGround => _characterController.isGrounded;
+        public event System.Action OnTeleported;
 
         public void SetVerticalRootMotion(bool active)
         {
@@ -268,6 +269,7 @@ namespace Member.KYM.Scripts.Player
             _velocity = Vector3.zero;
             _autoVelocity = Vector3.zero;
             _verticalVelocity = 0f;
+            OnTeleported?.Invoke();
         }
 
         public void RotateTo(Vector3 direction)

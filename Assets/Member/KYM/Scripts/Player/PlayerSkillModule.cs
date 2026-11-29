@@ -33,7 +33,8 @@ namespace Member.KYM.Scripts.Player
         
         protected override bool CanStartSkill =>
             !Player.IsDead && !Player.IsHit && !Player.IsClimbing && !Player.IsResting
-            && !Player.IsKnockedDown && !Player.IsGettingUp && !_controlModule.IsLocked;
+            && !Player.IsKnockedDown && !Player.IsGettingUp && !Player.IsFalling && !Player.IsLanding
+            && !_controlModule.IsLocked;
 
         protected override void InitializeOwner(ModuleOwner owner)
         {

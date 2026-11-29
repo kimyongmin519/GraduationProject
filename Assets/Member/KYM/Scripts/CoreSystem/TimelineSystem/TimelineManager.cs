@@ -43,7 +43,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
 
         public void Play(TimelineAsset timelineAsset) => Play(timelineAsset, 10);
 
-        public void Play(TimelineAsset timelineAsset, int skipFramesBeforeEnd)
+        public void Play(TimelineAsset timelineAsset, int skipFramesBeforeEnd, bool stopBgm = true)
         {
             if (IsPlaying) return;
             Debug.Assert(timelineAsset != null, "재생할 Timeline 에셋을 전달해야 합니다.", this);
@@ -60,7 +60,7 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             if (IsPlaying)
             {
                 _director.Play();
-                uiChannel.RaiseEvent(TimelineEvents.Started);
+                uiChannel.RaiseEvent(TimelineEvents.Started.InitData(stopBgm));
             }
         }
 

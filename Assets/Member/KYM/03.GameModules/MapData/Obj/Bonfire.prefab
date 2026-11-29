@@ -1397,6 +1397,7 @@ GameObject:
   - component: {fileID: 1088139792013921594}
   - component: {fileID: 6051928045258060271}
   - component: {fileID: 6829631509907628947}
+  - component: {fileID: 8068128957741477854}
   m_Layer: 0
   m_Name: Bonfire
   m_TagString: Collidable
@@ -1483,11 +1484,40 @@ MonoBehaviour:
   createChannel: {fileID: 11400000, guid: d8c3103cfdd0b754b9d2f0f648abd887, type: 2}
   ignitionEffect: {fileID: 11400000, guid: e199e5728fce4715aa751bf196e301c0, type: 2}
   fieldEnemyChannel: {fileID: 11400000, guid: 49a35e3c57c14ecb96039d67ee8ca793, type: 2}
+  soundChannel: {fileID: 11400000, guid: 552f4a50cca05c647bcd8edff6728d82, type: 2}
+  ignitionSound: {fileID: 11400000, guid: 7f15dc7288f935140a725168f4e921fe, type: 2}
   litUIDelay: 0
   interactPosRadius: 1
   OnBonfireLit:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 8068128957741477854}
+        m_TargetAssemblyTypeName: Member.KYM.Scripts.CombatSystem.TutorialSystem.TutorialSignalTrigger,
+          Assembly-CSharp
+        m_MethodName: SendSignal
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &8068128957741477854
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4475060296714981277}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 96b59ec3ea51457a94b50834877d5e97, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CombatSystem.TutorialSystem.TutorialSignalTrigger
+  tutorialChannel: {fileID: 11400000, guid: 94d4895fd49b770479104215fd657db3, type: 2}
+  signal: {fileID: 11400000, guid: e7f9f31e7768b31439d8b663224adffa, type: 2}
 --- !u!1 &4870179192271885328
 GameObject:
   m_ObjectHideFlags: 0
@@ -3194,7 +3224,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8926061499389117744, guid: 370de75c3fd76a041855e1d761548200, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8926061499389117744, guid: 370de75c3fd76a041855e1d761548200, type: 3}
       propertyPath: m_TagString

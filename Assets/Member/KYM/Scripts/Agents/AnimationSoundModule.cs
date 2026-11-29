@@ -66,7 +66,7 @@ namespace Member.KYM.Scripts.Agents
             }
             if (!_frameEvents.Add((clip, sound, animationEvent.time))) return;
 
-            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(_owner.transform.position, sound));
+            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(_owner.transform.position, sound, followTarget: _owner.transform));
         }
 
         private void OnDisable() => _frameEvents.Clear();

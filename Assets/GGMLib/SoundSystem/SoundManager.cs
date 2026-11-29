@@ -23,7 +23,6 @@ namespace GGMLib.SoundSystem
 
         [field: SerializeField] public GameEventChannelSO SoundChannel { get; private set; }
 
-        private readonly Dictionary<int, SoundPlayer> _soundPlayerDict = new();
         private readonly Dictionary<SoundPlayer, int> _activePlayers = new();
 
         private void OnEnable()
@@ -60,6 +59,7 @@ namespace GGMLib.SoundSystem
             Vector3 position = evt.Position;
             SoundClipSO clipData = evt.ClipData?.GetPlaybackData();
             int channelNumber = evt.ChannelNumber;
+            Transform followTarget = evt.FollowTarget;
             if (clipData == null || clipData.audioClip == null)
             {
                 Debug.LogWarning("재생할 사운드 클립을 연결해야 합니다.", this);
@@ -72,15 +72,11 @@ namespace GGMLib.SoundSystem
                 return;
             }
 
-            if (clipData.loop && _soundPlayerDict.TryGetValue(channelNumber, out SoundPlayer previous))
-                ReleasePlayer(previous);
-
             SoundPlayer player = poolManager.Pop<SoundPlayer>(soundItem);
             player.transform.position = position;
             _activePlayers.Add(player, clipData.loop ? channelNumber : 0);
-            if (clipData.loop) _soundPlayerDict.Add(channelNumber, player);
             player.OnSoundFinished += HandleSoundFinish;
-            player.PlaySound(clipData);
+            player.PlaySound(clipData, followTarget);
         }
 
         private void HandleSoundFinish(SoundPlayer player)
@@ -90,8 +86,7 @@ namespace GGMLib.SoundSystem
 
         private void ReleasePlayer(SoundPlayer player)
         {
-            if (!_activePlayers.Remove(player, out int channelNumber)) return;
-            if (channelNumber > 0) _soundPlayerDict.Remove(channelNumber);
+            if (!_activePlayers.Remove(player)) return;
             player.OnSoundFinished -= HandleSoundFinish;
             player.ForceStopSound();
             poolManager.Push(player);
@@ -99,7 +94,13 @@ namespace GGMLib.SoundSystem
 
         private void HandleStopSoundEvent(StopSoundEvent evt)
         {
-            if (_soundPlayerDict.TryGetValue(evt.ChannelNumber, out SoundPlayer player))
+            if (evt.ChannelNumber <= 0) return;
+
+            List<SoundPlayer> players = new();
+            foreach (KeyValuePair<SoundPlayer, int> playback in _activePlayers)
+                if (playback.Value == evt.ChannelNumber) players.Add(playback.Key);
+
+            foreach (SoundPlayer player in players)
                 ReleasePlayer(player);
         }
 
@@ -118,7 +119,7 @@ namespace GGMLib.SoundSystem
         private void HandleSetSlow(SetSoundSlowEvent evt)
         {
             float scale = Mathf.Clamp01(evt.TimeScale);
-            _slowMuffleStrength = 1f - scale;
+            _slowMuffleStrength = (1f - scale) * 0.5f;
             float pitch = Mathf.Lerp(1f, scale, 0.25f);
             if (!Mathf.Approximately(_slowPitch, pitch) && masterMixer != null
                 && masterMixer.SetFloat(slowPitchParameter, pitch))

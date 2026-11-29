@@ -19,7 +19,7 @@ namespace GGMLib.SoundSystem
         [Range(0, 1f)] 
         public float randomPitchModifier;
 
-        [Range(0.01f, 2f)]
+        [Range(0f, 1f)]
         public float volume = 1f;
         
         [Range(0.1f, 3f)]
@@ -27,6 +27,8 @@ namespace GGMLib.SoundSystem
 
         [Header("공간 음향 설정")]
         public bool is3D;
+        [Tooltip("재생 요청에서 전달한 주체를 따라갑니다. 주체가 없으면 최초 위치에서 재생합니다.")]
+        public bool followSource;
         [Min(0.01f)] public float minDistance = 2f;
         [Min(0.01f)] public float maxDistance = 20f;
 

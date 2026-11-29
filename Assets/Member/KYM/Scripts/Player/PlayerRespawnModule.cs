@@ -1,5 +1,7 @@
 ﻿using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.Player.Interaction;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 using System;
 using System.Collections.Generic;
@@ -11,6 +13,7 @@ namespace Member.KYM.Scripts.Player
 {
     public class PlayerRespawnModule : MonoBehaviour, IModule, ISaveable
     {
+        [SerializeField] private GameEventChannelSO playerChannel;
         [field:SerializeField] public Pose LastRespawnPose { get;private set; }
         public int? LastCheckpointId { get; private set; }
         public string LastCheckpointScenePath { get; private set; }
@@ -32,7 +35,6 @@ namespace Member.KYM.Scripts.Player
 
         private ModuleOwner _owner;
         private PlayerMover _mover;
-        private PlayerControlModule _control;
         private PlayerInteractionModule _interaction;
         private Pose _initialSpawnPose;
 
@@ -40,7 +42,6 @@ namespace Member.KYM.Scripts.Player
         {
             _owner = owner;
             _mover = owner.GetModule<PlayerMover>();
-            _control = owner.GetModule<PlayerControlModule>();
             _interaction = owner.GetModule<PlayerInteractionModule>();
             Transform playerRoot = owner.transform;
             _initialSpawnPose = new Pose(playerRoot.position, playerRoot.rotation);
@@ -130,13 +131,13 @@ namespace Member.KYM.Scripts.Player
 
         private IEnumerator StandUpAfterRespawn(Bonfire bonfire)
         {
-            _control.LockControl();
+            playerChannel.RaiseEvent(PlayerEvents.SetControlLock.InitData((PlayerController)_owner, true));
             // 씬의 Start와 로딩 화면 전환이 끝난 뒤 일어서기를 시작한다.
             yield return null;
             while (SceneLoadManager.Instance?.IsLoading == true)
                 yield return null;
 
-            _control.UnlockControl();
+            playerChannel.RaiseEvent(PlayerEvents.SetControlLock.InitData((PlayerController)_owner, false));
             _interaction.BeginRespawnStand(bonfire);
         }
     }

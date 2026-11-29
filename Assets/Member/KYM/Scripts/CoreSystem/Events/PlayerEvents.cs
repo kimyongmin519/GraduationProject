@@ -2,6 +2,7 @@ using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.Item;
 using EquipmentItemDataSO = Member.KDH._03.Scripts.Item.DataSO.EquipmentItemDataSO;
 using Member.KYM.Scripts.CombatSystem.ItemSystem;
+using Member.KYM.Scripts.Player;
 
 namespace Member.KYM.Scripts.CoreSystem.Events
 {
@@ -10,6 +11,20 @@ namespace Member.KYM.Scripts.CoreSystem.Events
         public static readonly PickUpItemEvent PickUpItem = new();
         public static readonly PlayerItemAcquiredEvent ItemAcquired = new();
         public static readonly PlayerEquipItemEvent EquipItem = new();
+        public static readonly PlayerControlLockEvent SetControlLock = new();
+    }
+
+    public sealed class PlayerControlLockEvent : GameEvent
+    {
+        public PlayerController Player { get; private set; }
+        public bool Locked { get; private set; }
+
+        public PlayerControlLockEvent InitData(PlayerController player, bool locked)
+        {
+            Player = player;
+            Locked = locked;
+            return this;
+        }
     }
 
     public sealed class PlayerEquipItemEvent : GameEvent

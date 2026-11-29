@@ -3,6 +3,7 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Managers;
 using Member.PJM.Scripts.UI;
+using Member.PJM.Scripts.UI.Indicators;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 

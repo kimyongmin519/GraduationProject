@@ -9,6 +9,7 @@ using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.PJM.Scripts.Combat;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 

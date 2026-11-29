@@ -4,6 +4,7 @@ using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
+using Member.PJM.Scripts.Combat;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 

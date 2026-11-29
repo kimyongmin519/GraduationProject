@@ -9,6 +9,7 @@ using Member.KYM.Scripts.Enemies;
 using Member.KYM.Scripts.Enemies.Boss;
 using Member.KYM.Scripts.Player;
 using Member.PJM.Scripts.UI;
+using Member.PJM.Scripts.UI.Indicators;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.Serialization;

@@ -6,6 +6,7 @@ using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using Member.PJM.Scripts.UI;
+using Member.PJM.Scripts.UI.Indicators;
 using UnityEngine;
 using UnityEngine.Events;
 

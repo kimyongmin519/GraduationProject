@@ -4,6 +4,7 @@ using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Managers;
 using Member.KYM.Scripts.CoreSystem.TimelineSystem;
 using Member.PJM.Scripts.UI;
+using Member.PJM.Scripts.UI.Indicators;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem

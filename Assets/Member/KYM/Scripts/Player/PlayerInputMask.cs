@@ -15,6 +15,7 @@ namespace Member.KYM.Scripts.Player
         [InspectorName("달리기")] Sprint = 1 << 5,
         [InspectorName("상호작용")] Interact = 1 << 6,
         [InspectorName("스킬 키")] Skill = 1 << 7,
-        [InspectorName("전체")] All = Move | Attack | HeavyAttack | RunningAttack | Roll | Sprint | Interact | Skill
+        [InspectorName("인벤토리")] Inventory = 1 << 8,
+        [InspectorName("전체")] All = Move | Attack | HeavyAttack | RunningAttack | Roll | Sprint | Interact | Skill | Inventory
     }
 }

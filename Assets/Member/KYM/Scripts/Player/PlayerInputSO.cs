@@ -15,6 +15,10 @@ namespace Member.KYM.Scripts.Player
         public event Action OnSlideKeyPressed;
         public event Action<bool> OnSprintKeyPressed;
         public event Action OnInteractKeyPressed;
+        public event Action OnInventoryKeyPressed;
+        public event Action<bool> OnInventoryAvailabilityChanged;
+        public bool CanUseInventory => _controls != null && _controls.UI.Inventory.enabled
+            && IsInputAllowed(PlayerInputMask.Inventory);
         public bool IsSprintPressed { get; private set; }
         public bool IsSlidePressed => _controls != null && _controls.Player.Slide.IsPressed();
         public bool IsHeavyAttackPressed => _controls != null && _controls.Player.Sprint.IsPressed();
@@ -29,6 +33,7 @@ namespace Member.KYM.Scripts.Player
         private readonly HashSet<int> _pressedSkillKeys = new();
         private Vector2 _rawMovement;
         private bool _rawSprintPressed;
+        private bool _inventoryAvailable;
 
         private Vector3 _worldMousePosition;
         private Vector2 _screenMousePosition;
@@ -57,19 +62,24 @@ namespace Member.KYM.Scripts.Player
                 _controls = new Controls();
                 _controls.Player.SetCallbacks(this);
                 _controls.Player.Sprint.wantsInitialStateCheck = true;
+                _controls.UI.Inventory.performed += HandleInventoryInput;
             }
             _controls.Player.Enable();
+            _controls.UI.Inventory.Enable();
+            PublishInventoryAvailability();
         }
 
         private void OnDisable()
         {
             _controls.Player.Disable();
+            _controls.UI.Inventory.Disable();
             SetSprintPressed(false);
             _rawMovement = Vector2.zero;
             PublishMovement();
             ReleaseSkillKeys();
             _inputRestrictions.Clear();
             AllowedInputs = PlayerInputMask.All;
+            PublishInventoryAvailability();
         }
 
         public bool IsInputAllowed(PlayerInputMask input) => (AllowedInputs & input) == input;
@@ -93,6 +103,21 @@ namespace Member.KYM.Scripts.Player
             PublishMovement();
             PublishSprint();
             if (!IsInputAllowed(PlayerInputMask.Skill)) ReleaseSkillKeys();
+            PublishInventoryAvailability();
+        }
+
+        private void HandleInventoryInput(InputAction.CallbackContext context)
+        {
+            if (context.performed && CanUseInventory)
+                OnInventoryKeyPressed?.Invoke();
+        }
+
+        private void PublishInventoryAvailability()
+        {
+            bool available = CanUseInventory;
+            if (_inventoryAvailable == available) return;
+            _inventoryAvailable = available;
+            OnInventoryAvailabilityChanged?.Invoke(available);
         }
 
         private void PublishMovement()
@@ -187,14 +212,17 @@ namespace Member.KYM.Scripts.Player
             if (isOn)
             {
                 _controls.Player.Enable();
+                _controls.UI.Inventory.Enable();
             }
             else
             {
                 _controls.Player.Disable();
+                _controls.UI.Inventory.Disable();
                 SetSprintPressed(false);
                 if (allowInteraction)
                     _controls.Player.Interact.Enable();
             }
+            PublishInventoryAvailability();
         }
 
         public void OnPointer(InputAction.CallbackContext context)

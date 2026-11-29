@@ -25,11 +25,11 @@ namespace Member.PJM.Scripts.UI
 
     public static class IndicatorEvents
     {
-        public static event Action<IndicatorRequest> Requested;
+        public static event Action<IndicatorRequest> OnRequest;
 
         public static void Show(IndicatorType type, string overrideText = null)
         {
-            Requested?.Invoke(new IndicatorRequest(type, overrideText));
+            OnRequest?.Invoke(new IndicatorRequest(type, overrideText));
         }
 
         public static void EnemyFelled() => Show(IndicatorType.EnemyFelled);

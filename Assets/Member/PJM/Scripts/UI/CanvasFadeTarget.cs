@@ -7,7 +7,7 @@ namespace Member.PJM.Scripts.UI
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Canvas))]
-    public sealed class CanvasFadeTarget : MonoBehaviour
+    public sealed class CanvasFadeTarget : AbstractUI
     {
         [Header("Identity")]
         [SerializeField] private CanvasType canvasType;
@@ -144,8 +144,7 @@ namespace Member.PJM.Scripts.UI
             if (visible)
                 SetContentGroupsVisible(true);
 
-            mainContainerGroup.interactable = visible;
-            mainContainerGroup.blocksRaycasts = visible;
+            SetCanvasGroupInteraction(mainContainerGroup, visible);
 
             float duration = visible ? fadeInDuration : fadeOutDuration;
             if (immediate || duration <= 0f)
@@ -180,9 +179,7 @@ namespace Member.PJM.Scripts.UI
             if (mainContainerGroup == null)
                 return;
 
-            mainContainerGroup.alpha = visible ? 1f : 0f;
-            mainContainerGroup.interactable = visible;
-            mainContainerGroup.blocksRaycasts = visible;
+            SetCanvasGroupVisible(mainContainerGroup, visible);
             SetContentGroupsVisible(visible);
         }
 

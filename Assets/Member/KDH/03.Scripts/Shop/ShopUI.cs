@@ -1,7 +1,7 @@
+using System.Collections;
 using System.Collections.Generic;
-using Member.KDH._03.Scripts.Item;
 using Member.KDH._03.Scripts.Money;
-using Member.KDH._03.Scripts.UI;
+using Member.KDH._03.Scripts.NpcTalk;
 using Member.KYM.Scripts.Player;
 using TMPro;
 using UnityEngine;
@@ -13,35 +13,31 @@ namespace Member.KDH._03.Scripts.Shop
     public class ShopUI : MonoBehaviour
     {
         public PlayerInputSO playerInput;
-        public GameObject panel;
-        public TMP_Text shopNameText;
-        public TMP_Text shopDescriptionText;
-        public Transform content;
         public ShopSlot slotPrefab;
-        public Button closeButton;
 
-        [Header("Detail")]
-        public GameObject detailBody;
-        public Image detailIcon;
-        public TMP_Text nameText;
-        public TMP_Text statText;
-        public TMP_Text descriptionText;
-        public TMP_Text buyPriceText;
-        public TMP_Text messageText;
-        public HoldButton buyButton;
+        [SerializeField] private GameObject panel;
+        [SerializeField] private TMP_Text shopNameText;
+        [SerializeField] private TMP_Text shopDescriptionText;
+        [SerializeField] private Transform content;
+        [SerializeField] private ShopDetailUI detail;
+        [SerializeField] private Button closeButton;
+        [SerializeField] private ScreenFader fader;
+        [SerializeField] private float fadeTime = 0.3f;
 
         private Merchant merchant;
         private MoneyManager moneyManager;
+        private ShopBuyer buyer = new ShopBuyer();
         private ShopSlot selected;
         private List<ShopSlot> slots = new List<ShopSlot>();
+        private bool isFading;
 
         public static bool IsOpen { get; private set; }
 
         private void Awake()
         {
-            panel.SetActive(false);
             closeButton.onClick.AddListener(Close);
-            buyButton.OnHoldComplete += Buy;
+            panel.SetActive(false);
+            detail.OnBuy += Buy;
         }
 
         private void OnEnable()
@@ -62,9 +58,46 @@ namespace Member.KDH._03.Scripts.Shop
 
         private void Open(Merchant target)
         {
-            if (IsOpen)
+            if (IsOpen || isFading)
                 return;
 
+            StartCoroutine(OpenRoutine(target));
+        }
+
+        private void Close()
+        {
+            if (!IsOpen || isFading)
+                return;
+
+            StartCoroutine(CloseRoutine());
+        }
+
+        private IEnumerator OpenRoutine(Merchant target)
+        {
+            isFading = true;
+            playerInput.SetPlayerControl(false, false);
+            yield return StartCoroutine(fader.Fade(1f, fadeTime));
+
+            ShowShop(target);
+
+            yield return StartCoroutine(fader.Fade(0f, fadeTime));
+            isFading = false;
+        }
+
+        private IEnumerator CloseRoutine()
+        {
+            isFading = true;
+            yield return StartCoroutine(fader.Fade(1f, fadeTime));
+
+            HideShop();
+
+            yield return StartCoroutine(fader.Fade(0f, fadeTime));
+            playerInput.SetPlayerControl(true);
+            isFading = false;
+        }
+
+        private void ShowShop(Merchant target)
+        {
             merchant = target;
             if (moneyManager == null)
                 moneyManager = FindFirstObjectByType<MoneyManager>();
@@ -72,25 +105,19 @@ namespace Member.KDH._03.Scripts.Shop
             IsOpen = true;
             panel.SetActive(true);
             moneyManager.Add(0);
-            playerInput.SetPlayerControl(false, false);
             if (merchant.stage != null)
                 merchant.stage.Show();
 
             shopNameText.text = merchant.shop.shopName;
             shopDescriptionText.text = merchant.shop.shopDescription;
-            messageText.text = "";
             MakeSlots();
             Select(slots.Count > 0 ? slots[0] : null);
         }
 
-        private void Close()
+        private void HideShop()
         {
-            if (!IsOpen)
-                return;
-
             IsOpen = false;
             panel.SetActive(false);
-            playerInput.SetPlayerControl(true);
             if (merchant != null && merchant.stage != null)
                 merchant.stage.Hide();
         }
@@ -118,19 +145,10 @@ namespace Member.KDH._03.Scripts.Shop
                 selected.SetSelected(false);
 
             selected = slot;
-            detailBody.SetActive(slot != null);
-            if (slot == null)
-                return;
+            if (slot != null)
+                slot.SetSelected(true);
 
-            slot.SetSelected(true);
-            var item = slot.Entry.item;
-            detailIcon.sprite = item.icon;
-            detailIcon.enabled = item.icon != null;
-            nameText.text = item.itemName;
-            statText.text = ItemDetailUI.GetStatText(item);
-            descriptionText.text = item.description;
-            buyPriceText.text = slot.Entry.price.ToString();
-            messageText.text = "";
+            detail.Show(slot != null ? slot.Entry : null);
         }
 
         private void Buy()
@@ -138,14 +156,10 @@ namespace Member.KDH._03.Scripts.Shop
             if (selected == null)
                 return;
 
-            if (!moneyManager.TrySpend(selected.Entry.price))
-            {
-                messageText.text = "돈이 부족합니다";
-                return;
-            }
-
-            InventoryManager.Instance.AddItem(selected.Entry.item);
-            messageText.text = selected.Entry.item.itemName + " 구매 완료";
+            if (buyer.TryBuy(selected.Entry))
+                detail.ShowMessage(selected.Entry.item.itemName + " 구매 완료");
+            else
+                detail.ShowMessage("돈이 부족합니다");
         }
     }
 }

@@ -10,6 +10,7 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
         public PlayerInputSO playerInput;
         public TalkUI talkUI;
+        public ChoiceUI choiceUI;
         public ScreenFader fader;
         public GameObject[] hideObjects;
         
@@ -55,6 +56,13 @@ namespace Member.KDH._03.Scripts.NpcTalk
             playerInput.SetPlayerControl(false);
             ShowHud(false);
 
+            if (_npc.shoulderView)
+            {
+                PlayerController player = FindAnyObjectByType<PlayerController>();
+                if (player != null)
+                    _npc.SetupShoulderView(player.transform);
+            }
+
             _npc.talkCamera.SetActive(true);
             yield return StartCoroutine(FadeInOut());
 
@@ -99,8 +107,36 @@ namespace Member.KDH._03.Scripts.NpcTalk
 
             if (_npc != null && _index < _npc.talk.lines.Length)
                 talkUI.ShowLine(_npc.talk.lines[_index]);
+            else if (HasChoices())
+                ShowChoices();
             else
                 StartCoroutine(CloseTalk());
+        }
+
+        private bool HasChoices()
+        {
+            return _npc != null && _npc.talk.choices != null && _npc.talk.choices.Length > 0;
+        }
+
+        private void ShowChoices()
+        {
+            _index = _npc.talk.lines.Length - 1;
+            _canNext = false;
+            choiceUI.Show(_npc.talk.choices, Choose);
+        }
+
+        private void Choose(int index)
+        {
+            choiceUI.Hide();
+            talkUI.Hide();
+
+            TalkNpc npc = _npc;
+            npc.talkCamera.SetActive(false);
+            ShowHud(true);
+            playerInput.SetPlayerControl(true);
+            IsTalking = false;
+
+            npc.Choose(index);
         }
         
         private void ShowHud(bool show)

@@ -1,6 +1,7 @@
 using GGMLib.ModuleSystems;
 using GGMLib.ObjectPool.Runtime;
 using UnityEngine;
+using Member.PJM.Scripts.Combat;
 
 namespace Member.PJM.Scripts.Demo
 {

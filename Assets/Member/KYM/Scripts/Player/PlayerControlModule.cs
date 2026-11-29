@@ -1,11 +1,14 @@
 using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CombatSystem;
+using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player
 {
     public class PlayerControlModule : MonoBehaviour, IModule
     {
+        [SerializeField] private GameEventChannelSO playerChannel;
         private PlayerController _player;
         private IControlMovement _movement;
         private AbstractSkillModule _skills;
@@ -19,7 +22,27 @@ namespace Member.KYM.Scripts.Player
             _skills = owner.GetModule<AbstractSkillModule>();
         }
 
-        public void LockControl()
+        private void OnEnable()
+        {
+            if (playerChannel != null)
+                playerChannel.AddListener<PlayerControlLockEvent>(HandleControlLock);
+        }
+
+        private void OnDisable()
+        {
+            if (playerChannel != null)
+                playerChannel.RemoveListener<PlayerControlLockEvent>(HandleControlLock);
+        }
+
+        private void HandleControlLock(PlayerControlLockEvent evt)
+        {
+            if (_player == null || evt.Player != _player) return;
+
+            if (evt.Locked) LockControl();
+            else UnlockControl();
+        }
+
+        private void LockControl()
         {
             if (IsLocked) return;
             IsLocked = true;
@@ -30,7 +53,7 @@ namespace Member.KYM.Scripts.Player
             _player.PlayerInput.SetPlayerControl(false, allowInteraction: false);
         }
 
-        public void UnlockControl()
+        private void UnlockControl()
         {
             if (!IsLocked) return;
             IsLocked = false;

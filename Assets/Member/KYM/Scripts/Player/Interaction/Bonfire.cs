@@ -1,10 +1,12 @@
 using System.Threading.Tasks;
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
+using GGMLib.SoundSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
 using Member.PJM.Scripts.UI;
+using Member.PJM.Scripts.UI.Indicators;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -26,6 +28,8 @@ namespace Member.KYM.Scripts.Player.Interaction
         [SerializeField] private GameEventChannelSO createChannel;
         [SerializeField] private PoolItemSO ignitionEffect;
         [SerializeField] private GameEventChannelSO fieldEnemyChannel;
+        [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private SoundClipSO ignitionSound;
 
         public bool IsLit => fireEffect != null && fireEffect.activeSelf;
 
@@ -61,6 +65,10 @@ namespace Member.KYM.Scripts.Player.Interaction
                 createChannel.RaiseEvent(CreateEvents.ShowPoolingEffect.InitData(
                     ignitionEffect, fireEffect.transform.position, Quaternion.identity));
             }
+
+            if (soundChannel != null && ignitionSound != null)
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(
+                    fireEffect.transform.position, ignitionSound, followTarget: transform));
 
             ShowBonfireLitUI();
             return true;

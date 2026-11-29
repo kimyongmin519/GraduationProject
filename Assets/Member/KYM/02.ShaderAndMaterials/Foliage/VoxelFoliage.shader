@@ -21,8 +21,11 @@ Shader "KYM/Environment/VoxelFoliage"
     }
     SubShader
     {
-        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="TransparentCutout" "Queue"="AlphaTest" "DisableBatching"="True" }
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="TransparentCutout" "Queue"="AlphaTest" "DisableBatching"="True" "UniversalMaterialType"="ComplexLit" }
         Cull [_Cull]
+        Blend One Zero
+        ZWrite On
+        ZTest LEqual
         HLSLINCLUDE
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap);
@@ -59,22 +62,26 @@ Shader "KYM/Environment/VoxelFoliage"
         {
             return saturate((y - _RootHeight) / max(_HeightRange, 0.0001));
         }
-        float3 WindPosition(float3 positionOS)
+        float3 WindPositionAtTime(float3 positionOS, float4x4 objectToWorld, float animationTime)
         {
-            float3 world = TransformObjectToWorld(positionOS);
+            float3 world = mul(objectToWorld, float4(positionOS, 1)).xyz;
             float height = HeightWeight(positionOS.y);
             float weight = height * height;
             float2 direction = _WindDirection.xz;
             float lengthSquared = dot(direction, direction);
             direction *= rsqrt(max(lengthSquared, 0.0001));
-            float3 pivot = TransformObjectToWorld(float3(0,0,0));
+            float3 pivot = mul(objectToWorld, float4(0,0,0,1)).xyz;
             float phase = dot(pivot.xz, float2(0.73,1.17)) * _WindScale;
-            float time = _Time.y * _WindSpeed;
+            float time = animationTime * _WindSpeed;
             float sway = sin(time + phase) * 0.7 + sin(time * 0.47 + phase * 1.31) * 0.3;
-            float flutter = sin(_Time.y * _FlutterSpeed + dot(world, float3(1.7,0.9,2.3))) * _FlutterStrength;
+            float flutter = sin(animationTime * _FlutterSpeed + dot(world, float3(1.7,0.9,2.3))) * _FlutterStrength;
             float2 offset = direction * sway * _WindStrength + float2(-direction.y,direction.x) * flutter;
             world.xz += offset * weight;
             return world;
+        }
+        float3 WindPosition(float3 positionOS)
+        {
+            return WindPositionAtTime(positionOS, GetObjectToWorldMatrix(), _Time.y);
         }
         Varyings FoliageVertex(Attributes input)
         {
@@ -133,7 +140,8 @@ Shader "KYM/Environment/VoxelFoliage"
                 data.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 data.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 #if defined(_MAIN_LIGHT_SHADOWS_SCREEN)
-                    data.shadowCoord = ComputeScreenPos(input.positionCS);
+                    // 프래그먼트의 SV_POSITION은 클립 좌표가 아닌 화면 픽셀 좌표다.
+                    data.shadowCoord = float4(GetNormalizedScreenSpaceUV(input.positionCS), 0, 1);
                 #endif
                 data.bakedGI = SampleSH(normal);
                 data.vertexLighting = VertexLighting(input.positionWS,normal);
@@ -151,6 +159,83 @@ Shader "KYM/Environment/VoxelFoliage"
                 half4 result = UniversalFragmentPBR(data,surface);
                 result.rgb = MixFog(result.rgb,input.fog);
                 return result;
+            }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "GBuffer"
+            Tags { "LightMode"="UniversalGBuffer" }
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma exclude_renderers gles3 glcore
+            #pragma vertex FoliageVertex
+            #pragma fragment GBufferFragment
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #pragma multi_compile_fragment _ _RENDER_PASS_ENABLED
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutput.hlsl"
+            // 직접 조명은 ForwardLit에서 처리하고, 간접광·안개에는 변형된 표면을 제공한다.
+            GBufferFragOutput GBufferFragment(Varyings input, FRONT_FACE_TYPE face : FRONT_FACE_SEMANTIC)
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                half4 color = Surface(input);
+                InputData data = (InputData)0;
+                data.positionWS = input.positionWS;
+                data.positionCS = input.positionCS;
+                data.normalWS = normalize(input.normalWS) * IS_FRONT_VFACE(face,1.0,-1.0);
+                data.shadowMask = half4(1,1,1,1);
+                BRDFData brdf;
+                half alpha = 1;
+                InitializeBRDFData(color.rgb, 0, half3(0,0,0), _Smoothness, alpha, brdf);
+                return PackGBuffersBRDFData(brdf, data, _Smoothness, half3(0,0,0), 1);
+            }
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutputFormat.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "MotionVectors"
+            Tags { "LightMode"="MotionVectors" }
+            ColorMask RG
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex MotionVertex
+            #pragma fragment MotionFragment
+            #pragma multi_compile_instancing
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl"
+            struct MotionVaryings
+            {
+                float4 positionCS : SV_POSITION;
+                float4 currentCS : TEXCOORD0;
+                float4 previousCS : TEXCOORD1;
+                float2 uv : TEXCOORD2;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+            MotionVaryings MotionVertex(Attributes input)
+            {
+                MotionVaryings output = (MotionVaryings)0;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_TRANSFER_INSTANCE_ID(input, output);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                float3 currentWS = WindPosition(input.positionOS.xyz);
+                float3 previousWS = WindPositionAtTime(input.positionOS.xyz, UNITY_PREV_MATRIX_M, _LastTimeParameters.x);
+                output.positionCS = TransformWorldToHClip(currentWS);
+                output.currentCS = mul(_NonJitteredViewProjMatrix, float4(currentWS, 1));
+                output.previousCS = mul(_PrevViewProjMatrix, float4(previousWS, 1));
+                output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                return output;
+            }
+            float4 MotionFragment(MotionVaryings input) : SV_Target
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+                half alpha = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv).a * _BaseColor.a;
+                clip(alpha - _Cutoff);
+                return float4(CalcNdcMotionVectorFromCsPositions(input.currentCS, input.previousCS), 0, 0);
             }
             ENDHLSL
         }

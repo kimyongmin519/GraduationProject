@@ -15,6 +15,10 @@ namespace Member.KYM.Scripts.Player
         
         private StateMachine _stateMachine;
         private PlayerControlModule _controlModule;
+        private PlayerFallModule _fallModule;
+        public bool IsFalling => _stateMachine?.CurrentState is PlayerFallState;
+        public bool IsLanding => _stateMachine?.CurrentState is PlayerLandState;
+        protected override bool CanReactToHit => _fallModule == null || !_fallModule.IsApplyingLandingDamage;
         public bool IsRunning => _stateMachine?.CurrentState is PlayerRunState;
         public bool IsHit => _stateMachine?.CurrentState is PlayerStunHitState;
         public bool IsKnockedDown => _stateMachine?.CurrentState is PlayerKnockdownState;
@@ -33,6 +37,7 @@ namespace Member.KYM.Scripts.Player
         {
             base.InitializeModules();
             _controlModule = GetModule<PlayerControlModule>();
+            _fallModule = GetModule<PlayerFallModule>();
             _stateMachine = new StateMachine(this, playerStates.states);
             StaminaModule = GetModule<StaminaModule>();
         }
@@ -45,6 +50,8 @@ namespace Member.KYM.Scripts.Player
 
         protected override void OnDestroy()
         {
+            _stateMachine?.CurrentState?.Exit();
+
             if (PlayerInput != null)
                 PlayerInput.OnSprintKeyPressed -= HandleSprintKeyPressed;
             base.OnDestroy();

@@ -2,25 +2,6 @@ using System;
 
 namespace Member.PJM.Scripts.Actor.Stat
 {
-    public interface IStatInfluenceTarget
-    {
-        StatInfluenceValueTarget DefaultValueTarget { get; }
-        void SetInfluence(StatInfluenceInstance influence, float amount);
-        void RemoveInfluence(StatInfluenceInstance influence);
-    }
-    
-    public enum StatInfluenceType
-    {
-        Add,
-        Multiply
-    }
-
-    public enum StatInfluenceValueTarget
-    {
-        MaxValue,
-        CurrentValue
-    }
-
     /// <summary>효과 하나의 ID, 대상, 수치와 적용 수명을 보관합니다.</summary>
     public sealed class StatInfluenceInstance : IDisposable
     {

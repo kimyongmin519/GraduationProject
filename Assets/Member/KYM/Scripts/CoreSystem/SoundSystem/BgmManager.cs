@@ -10,6 +10,8 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
     public class BgmManager : MonoBehaviour
     {
         [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField, Min(0f)] private float timelineReturnFadeDuration = 2f;
         [SerializeField] private AudioMixerGroup musicGroup;
         [SerializeField] private AudioSource firstSource;
         [SerializeField] private AudioSource secondSource;
@@ -29,6 +31,8 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
         private SoundClipSO _pendingMusic;
         private float _pendingFade;
         private bool _pendingRestart;
+        private bool _timelinePlaying;
+        private SoundClipSO _timelineReturnMusic;
 
         public SoundClipSO CurrentMusic { get; private set; }
 
@@ -62,12 +66,22 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
             soundChannel.AddListener<PlayBgmEvent>(HandlePlay);
             soundChannel.AddListener<StopBgmEvent>(HandleStop);
             soundChannel.AddListener<DuckBgmEvent>(HandleDuck);
+            if (uiChannel != null)
+            {
+                uiChannel.AddListener<TimelineStartedEvent>(HandleTimelineStarted);
+                uiChannel.AddListener<TimelineEndedEvent>(HandleTimelineEnded);
+            }
         }
 
         private void HandlePlay(PlayBgmEvent evt)
         {
             SoundClipSO music = evt.Music?.GetPlaybackData();
             if (music == null || music.audioClip == null) return;
+            if (_timelinePlaying)
+            {
+                _timelineReturnMusic = music;
+                return;
+            }
             _hasPendingPlay = false;
             if (!evt.Restart && CurrentMusic == music) return;
             if (_transitioning)
@@ -100,10 +114,40 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
 
         private void HandleStop(StopBgmEvent evt)
         {
+            _timelineReturnMusic = null;
+            StopMusic(evt.FadeDuration);
+        }
+
+        private void StopMusic(float fadeDuration)
+        {
             _hasPendingPlay = false;
             _targetIndex = -1;
             CurrentMusic = null;
-            BeginFade(evt.FadeDuration);
+            BeginFade(fadeDuration);
+        }
+
+        private void HandleTimelineStarted(TimelineStartedEvent evt)
+        {
+            if (!evt.StopBgm || _timelinePlaying) return;
+
+            _timelinePlaying = true;
+            _timelineReturnMusic = _hasPendingPlay ? _pendingMusic : CurrentMusic;
+            StopMusic(0f);
+        }
+
+        private void HandleTimelineEnded(TimelineEndedEvent evt)
+        {
+            if (!_timelinePlaying) return;
+
+            _timelinePlaying = false;
+            if (_timelineReturnMusic == null) return;
+
+            // 종료 콜백에서 새 곡을 요청하면 이전 곡의 복귀 예약을 덮어쓴다.
+            _pendingMusic = _timelineReturnMusic;
+            _pendingFade = timelineReturnFadeDuration;
+            _pendingRestart = true;
+            _hasPendingPlay = true;
+            _timelineReturnMusic = null;
         }
 
         private void BeginFade(float duration)
@@ -169,11 +213,18 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
             soundChannel.RemoveListener<PlayBgmEvent>(HandlePlay);
             soundChannel.RemoveListener<StopBgmEvent>(HandleStop);
             soundChannel.RemoveListener<DuckBgmEvent>(HandleDuck);
+            if (uiChannel != null)
+            {
+                uiChannel.RemoveListener<TimelineStartedEvent>(HandleTimelineStarted);
+                uiChannel.RemoveListener<TimelineEndedEvent>(HandleTimelineEnded);
+            }
             foreach (AudioSource source in _sources) source.Stop();
             System.Array.Clear(_levels, 0, _levels.Length);
             _ducks.Clear();
             _transitioning = false;
             _hasPendingPlay = false;
+            _timelinePlaying = false;
+            _timelineReturnMusic = null;
             _currentIndex = _targetIndex = -1;
             CurrentMusic = null;
         }

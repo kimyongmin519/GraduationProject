@@ -7,6 +7,8 @@
         Checkpoint = 2,
         Timeline = 3,
         ItemPickup = 4,
-        Tutorial = 5
+        Tutorial = 5,
+        Inventory = 6,
+        Equipment = 7
     }
 }

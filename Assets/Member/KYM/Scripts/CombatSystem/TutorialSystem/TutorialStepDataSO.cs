@@ -23,6 +23,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         #region 저장 관련
 
+        [field: Tooltip("끄면 스텝 완료 여부만 저장하고, 진행 중인 목표 카운트는 다시 시작할 때 초기화합니다.")]
+        [field: SerializeField] public bool SaveObjectiveProgress { get; private set; } = true;
         [field:SerializeField] public string ProgressKey { get; private set; }
         [field:SerializeField] public TutorialObjectiveEntry[] ObjectiveEntries { get; private set; }
 

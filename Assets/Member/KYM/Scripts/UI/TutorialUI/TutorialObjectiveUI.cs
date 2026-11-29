@@ -1,6 +1,7 @@
 ﻿using System.Collections;
 using Member.KYM.Scripts.CombatSystem.TutorialSystem;
 using TMPro;
+using System;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.UI.TutorialUI
@@ -24,6 +25,9 @@ namespace Member.KYM.Scripts.UI.TutorialUI
 
         private TutorialObjective _objective;
         private bool _isCompleted;
+
+        public event Action OnCountIncreased;
+        public event Action OnCompleted;
         
         private void Awake()
         {
@@ -48,7 +52,8 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         private void HandleProgressChanged(TutorialObjective objective)
         {
             RefreshProgress();
-            if (objective.CurrentCount > _previousCount)
+            bool countIncreased = objective.CurrentCount > _previousCount;
+            if (countIncreased)
             {
                 StopCountScale();
                 _countScaleRoutine = StartCoroutine(AnimateCountScale());
@@ -59,7 +64,10 @@ namespace Member.KYM.Scripts.UI.TutorialUI
             {
                 _isCompleted = true;
                 PlayCompleteEffect();
+                OnCompleted?.Invoke();
             }
+            else if (countIncreased && !objective.IsCompleted)
+                OnCountIncreased?.Invoke();
         }
 
         private void RefreshProgress()

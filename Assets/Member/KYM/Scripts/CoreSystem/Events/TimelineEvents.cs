@@ -10,7 +10,16 @@ namespace Member.KYM.Scripts.CoreSystem.Events
         public static readonly TimelineSkipProgressEvent SkipProgress = new();
     }
 
-    public sealed class TimelineStartedEvent : GameEvent { }
+    public sealed class TimelineStartedEvent : GameEvent
+    {
+        public bool StopBgm = true;
+
+        public TimelineStartedEvent InitData(bool stopBgm)
+        {
+            StopBgm = stopBgm;
+            return this;
+        }
+    }
     public sealed class TimelineEndedEvent : GameEvent { }
 
     public sealed class TimelineSkipProgressEvent : GameEvent

@@ -97,7 +97,7 @@ namespace Member.KYM.Scripts.Player
                 ? soundProfile.GetSound(surface.SurfaceData.SurfaceType)
                 : null;
             if (sound != null)
-                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(hit.point, sound));
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(hit.point, sound, followTarget: _owner.transform));
         }
 
         private bool TryAcceptFootstep(Foots foot)

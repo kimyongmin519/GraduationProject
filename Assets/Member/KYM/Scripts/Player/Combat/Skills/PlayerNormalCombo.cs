@@ -4,6 +4,7 @@ using Member.KYM.Scripts.CombatSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
+using Member.PJM.Scripts.Combat;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
@@ -113,7 +114,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleHit(DamageDataContext damage)
         {
-            _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
+            if (_attackSoundModule != null)
+                _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
             
             if (impactVfxItem != null)
             {

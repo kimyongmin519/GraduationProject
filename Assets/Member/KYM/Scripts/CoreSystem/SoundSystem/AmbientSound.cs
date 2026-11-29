@@ -54,7 +54,7 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
             }
 
             _loopPlaying = true;
-            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(transform.position, playback, _channelNumber));
+            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(transform.position, playback, _channelNumber, transform));
         }
 
         private void Update()
@@ -66,7 +66,7 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
             ResetTimer();
             if (soundChannel == null || sound == null || !sound.HasClip || sound.IsLooping) return;
             if (Random.value >= playChance) return;
-            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(transform.position, sound));
+            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(transform.position, sound, followTarget: transform));
         }
 
         private void ResetTimer()

@@ -39,7 +39,7 @@ namespace Member.KYM.Scripts.Agents
             if (soundChannel == null || sound == null || !sound.HasClip || sound.IsLooping) return;
             if (Random.value >= playChance) return;
 
-            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(_agent.transform.position, sound));
+            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(_agent.transform.position, sound, followTarget: _agent.transform));
         }
 
         private void ResetTimer()

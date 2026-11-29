@@ -33,6 +33,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         public event Action<AbstractEnemy> OnBossIntroCompleted;
 
         protected override bool OwnsPlayback => _control != null;
+        protected override PlayerController ControlPlayer => _player;
 
         private void Awake()
         {
@@ -82,7 +83,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
 
             _control = control;
             _player.OnDeath.AddListener(CancelIntro);
-            _control.LockControl();
             PlayAfterFade(BeginPlayback);
         }
 
@@ -198,13 +198,13 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
                 }
                 bossActor.SetActive(false);
                 RestorePlayerAnimation();
-                _control.UnlockControl();
+                ReleasePlayerControl();
             }
             _control = null;
             _player = null;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (bossZone == null || timeline == null) return;
 
@@ -213,6 +213,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             timeline.OnCompleted -= CompleteIntro;
             timeline.OnCancelled -= ReleasePlayer;
             CancelIntro();
+            base.OnDisable();
         }
     }
 }

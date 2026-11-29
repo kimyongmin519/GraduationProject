@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
         private bool _ownsPlayback;
 
         protected override bool OwnsPlayback => _ownsPlayback;
+        protected override PlayerController ControlPlayer => _player;
 
         private void OnEnable()
         {
@@ -28,7 +29,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             timeline.OnCancelled += HandleCancelled;
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             if (bossZone == null || timeline == null) return;
 
@@ -39,6 +40,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             timeline.OnCompleted -= HandleCompleted;
             timeline.OnCancelled -= HandleCancelled;
             _player = null;
+            base.OnDisable();
         }
 
         private void TrackPlayer(PlayerController player) => _player = player;
@@ -73,7 +75,6 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _pending = false;
             _control = control;
             _player.OnDeath.AddListener(CancelPlayback);
-            _control.LockControl();
             PlayAfterFade(BeginPlayback);
         }
 
@@ -126,7 +127,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             _ownsPlayback = false;
             if (_player != null)
                 _player.OnDeath.RemoveListener(CancelPlayback);
-            _control.UnlockControl();
+            ReleasePlayerControl();
             _control = null;
         }
     }

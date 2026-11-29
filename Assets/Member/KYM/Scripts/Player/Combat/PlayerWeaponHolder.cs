@@ -4,16 +4,21 @@ using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
 using Member.KDH._03.Scripts.Item;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
+using Member.KYM.Scripts.CombatSystem.ItemSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
+using Member.PJM.Scripts.Combat;
 using Member.PJM.Scripts.Demo;
 using UnityEngine;
 
 namespace Member.KYM.Scripts.Player.Combat
 {
-    public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider, IAfterInitModule
+    public class PlayerWeaponHolder : AbstractWeaponHolder, IWeaponAttackProvider, IAfterInitModule, ISaveable
     {
+        [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
+        [SerializeField] private ItemTableSO itemTable;
         [SerializeField] private WeaponDataSO handWeapon;
         [Tooltip("에디터 플레이 중 값을 변경하면 무기 교체를 시도합니다. 전투 중 교체 제한은 유지됩니다.")]
         [SerializeField] private WeaponDataSO initWeapon;
@@ -27,6 +32,13 @@ namespace Member.KYM.Scripts.Player.Combat
         private WeaponSweepHitDetector _hitDetector;
         private PlayerAttackHandler _attackHandler;
         private GameEventChannelSO _playerChannel;
+        private WeaponDataSO _loadedWeapon;
+
+        [Serializable]
+        private struct EquipmentSaveData
+        {
+            public string WeaponKey;
+        }
             
 #if UNITY_EDITOR
         private WeaponDataSO _lastInspectorWeapon; //나중에 수정해야한다.
@@ -84,6 +96,12 @@ namespace Member.KYM.Scripts.Player.Combat
         public bool TryChangeWeapon(WeaponDataSO data)
         {
             if (IsCombatLocked) return false;
+            ChangeWeapon(data);
+            return true;
+        }
+
+        private void ChangeWeapon(WeaponDataSO data)
+        {
             data ??= handWeapon;
 
             // 맨손은 공격 데이터만 장착하고, 별도의 모델은 생성하지 않음.
@@ -103,6 +121,7 @@ namespace Member.KYM.Scripts.Player.Combat
             }
 
             CurrentWeaponData = data;
+            _loadedWeapon = null;
             CurrentEquipWeapon = weapon;
             if (weapon != null) weapon.gameObject.SetActive(true);
             
@@ -122,7 +141,33 @@ namespace Member.KYM.Scripts.Player.Combat
                     _hitDetector.SetSourceCollider(weapon.GetComponentInChildren<Collider>(true));
             }
             OnWeaponChanged?.Invoke(data.WeaponType);
-            return true;
+        }
+
+        public string GetSaveData()
+        {
+            WeaponDataSO weapon = CurrentWeaponData ?? _loadedWeapon ?? initWeapon ?? handWeapon;
+            var data = new EquipmentSaveData { WeaponKey = string.Empty };
+            if (weapon != null && weapon.WeaponType != WeaponType.Hand)
+            {
+                if (itemTable.TryGetKey(weapon, out string key)) data.WeaponKey = key;
+                else Debug.LogWarning($"아이템 테이블에 등록되지 않아 장착 무기를 저장할 수 없습니다: {weapon.name}", this);
+            }
+            return JsonUtility.ToJson(data);
+        }
+
+        public void RestoreData(string json)
+        {
+            EquipmentSaveData data = JsonUtility.FromJson<EquipmentSaveData>(json);
+            _loadedWeapon = string.IsNullOrEmpty(data.WeaponKey)
+                ? handWeapon : itemTable.GetItem(data.WeaponKey) as WeaponDataSO;
+            if (_loadedWeapon == null)
+            {
+                Debug.LogWarning($"저장된 무기를 찾을 수 없어 맨손으로 복원합니다: {data.WeaponKey}", this);
+                _loadedWeapon = handWeapon;
+            }
+
+            // 저장 복원은 전투 중 교체 제한과 별개로 적용한다.
+            if (_owner != null) ChangeWeapon(_loadedWeapon);
         }
 
         private void Start()
@@ -130,7 +175,11 @@ namespace Member.KYM.Scripts.Player.Combat
 #if UNITY_EDITOR
             _lastInspectorWeapon = initWeapon;
 #endif
-            TryChangeWeapon(initWeapon);
+            if (CurrentWeaponData == null)
+            {
+                if (_loadedWeapon != null) ChangeWeapon(_loadedWeapon);
+                else TryChangeWeapon(initWeapon);
+            }
         }
 
 #if UNITY_EDITOR

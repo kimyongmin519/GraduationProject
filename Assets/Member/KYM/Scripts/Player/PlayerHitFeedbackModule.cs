@@ -19,12 +19,14 @@ namespace Member.KYM.Scripts.Player
 
         private PlayerController _player;
         private StunGaugeModule _stunGauge;
+        private PlayerFallModule _fall;
         private Guid _playbackId;
 
         public void Initialize(ModuleOwner owner)
         {
             _player = owner as PlayerController;
             _stunGauge = owner.GetModule<StunGaugeModule>();
+            _fall = owner.GetModule<PlayerFallModule>();
             Debug.Assert(_player != null && _stunGauge != null,
                 "플레이어 피격 피드백에는 PlayerController와 StunGaugeModule이 필요합니다.", this);
         }
@@ -33,7 +35,7 @@ namespace Member.KYM.Scripts.Player
 
         private void HandleHitReactionRequested(HitReactionType reaction, DamageDataContext damage)
         {
-            if (!_player.CanApplyHitReaction) return;
+            if (_player.IsDead || (!_player.CanApplyHitReaction && _fall?.IsApplyingLandingDamage != true)) return;
             CameraFeedbackSO preset = reaction switch
             {
                 HitReactionType.AddtiveHit => addtiveHitFeedback,

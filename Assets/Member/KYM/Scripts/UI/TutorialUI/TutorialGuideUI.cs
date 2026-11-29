@@ -1,5 +1,7 @@
 ﻿using System.Collections;
 using System.Collections.Generic;
+using GGMLib.EventSystem;
+using GGMLib.SoundSystem;
 using LitMotion;
 using Member.KYM.Scripts.CombatSystem.TutorialSystem;
 using TMPro;
@@ -15,6 +17,12 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         [SerializeField] private TMP_Text titleText;
         [SerializeField] private Transform objectiveRoot;
         [SerializeField] private TutorialObjectiveUI objectivePrefab;
+
+        [Header("튜토리얼 사운드")]
+        [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private SoundClipSO panelOpenSound;
+        [SerializeField] private SoundClipSO objectiveCountSound;
+        [SerializeField] private SoundClipSO objectiveCompleteSound;
 
         [Header("패널 전환")]
         [Tooltip("모든 목표 완료 후 패널을 접기 전까지 기다리는 시간")]
@@ -96,6 +104,7 @@ namespace Member.KYM.Scripts.UI.TutorialUI
                 if (firstShow)
                     yield return AnimatePanel(0f, 1f, fadeDuration, openEase);
 
+                PlaySound(panelOpenSound);
                 yield return AnimatePanel(_expandedWidth, 1f, foldDuration, openEase);
             }
 
@@ -147,6 +156,8 @@ namespace Member.KYM.Scripts.UI.TutorialUI
                     Instantiate(objectivePrefab, objectiveRoot);
 
                 objectiveUI.Bind(objective);
+                objectiveUI.OnCountIncreased += HandleObjectiveCount;
+                objectiveUI.OnCompleted += HandleObjectiveCompleted;
                 _objectiveUIs.Add(objectiveUI);
             }
         }
@@ -155,12 +166,23 @@ namespace Member.KYM.Scripts.UI.TutorialUI
         {
             foreach (TutorialObjectiveUI objectiveUI in _objectiveUIs)
             {
+                objectiveUI.OnCountIncreased -= HandleObjectiveCount;
+                objectiveUI.OnCompleted -= HandleObjectiveCompleted;
                 objectiveUI.Unbind();
                 objectiveUI.gameObject.SetActive(false);
                 Destroy(objectiveUI.gameObject);
             }
 
             _objectiveUIs.Clear();
+        }
+
+        private void HandleObjectiveCount() => PlaySound(objectiveCountSound);
+        private void HandleObjectiveCompleted() => PlaySound(objectiveCompleteSound);
+
+        private void PlaySound(SoundClipSO sound)
+        {
+            if (soundChannel == null || sound == null) return;
+            soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(Vector3.zero, sound));
         }
     }
 }

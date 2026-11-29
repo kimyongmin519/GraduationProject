@@ -15,7 +15,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
 
         private bool _introActive;
         private bool _playerPlaced;
-        private PlayerControlModule _controlModule;
         private Animator _rootAnimator;
         private PlayerRenderer _renderer;
         private PlayerMover _mover;
@@ -24,6 +23,7 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         private bool _moverWasEnabled;
 
         protected override bool OwnsPlayback => _introActive;
+        protected override PlayerController ControlPlayer => player;
 
         private void OnEnable()
         {
@@ -36,8 +36,6 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         {
             if (ShouldSkipPlayback() || player.IsDead || timeline.IsPlaying) return;
             _introActive = true;
-            _controlModule = player.GetModule<PlayerControlModule>();
-            _controlModule.LockControl();
 
             player.ChangeState(PlayerState.IDLE, 0f);
 
@@ -102,15 +100,16 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             _renderer.enabled = _rendererWasEnabled;
             _mover.enabled = _moverWasEnabled;
             if (!player.IsDead) player.ChangeState(PlayerState.IDLE, 0.1f);
-            _controlModule.UnlockControl();
+            ReleasePlayerControl();
         }
 
-        private void OnDisable()
+        protected override void OnDisable()
         {
             CancelIntro();
             timeline.OnCompleted -= CompleteIntro;
             timeline.OnCancelled -= CancelIntro;
             player.OnDeath.RemoveListener(CancelIntro);
+            base.OnDisable();
         }
     }
 }

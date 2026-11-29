@@ -12,18 +12,22 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
         [Header("자기 휘하 자식에 있는 콜라이더가 카메라의 전 범위가 되며 Trigger로 설정해야한다.")]
         [SerializeField] private CinemachineCamera targetCamera;
         [SerializeField] private int activePriority = 10;
+        [Tooltip("이 시간 동안 구역에 머물렀을 때 전환합니다. 경계에서 짧게 드나드는 전환을 줄입니다.")]
+        [SerializeField, Min(0f)] private float activationDelay = 0.15f;
 
         private static CameraZoneTrigger _activeZone;
         private static readonly List<CameraZoneTrigger> OccupiedZones = new();
-        private readonly List<Collider> _playerContacts = new();
+        private BoxCollider[] _zoneColliders;
+        private CharacterController _playerCollider;
         private PlayerController _occupant;
+        private float _activationTime;
         private PrioritySettings _previousPriority;
         private bool _previousEnabled;
 
         private void Awake()
         {
-            BoxCollider[] boxColliders = GetComponentsInChildren<BoxCollider>();
-            foreach (BoxCollider boxCollider in boxColliders)
+            _zoneColliders = GetComponentsInChildren<BoxCollider>(true);
+            foreach (BoxCollider boxCollider in _zoneColliders)
                 boxCollider.isTrigger = true;
             
             Rigidbody body = GetComponent<Rigidbody>();
@@ -32,31 +36,56 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
             Debug.Assert(targetCamera != null, "구역에서 사용할 시네머신 카메라를 연결해야 합니다.", this);
         }
 
-        private void OnTriggerEnter(Collider other)
+        private void OnTriggerEnter(Collider other) => RegisterPlayer(other);
+
+        private void OnTriggerStay(Collider other) => RegisterPlayer(other);
+
+        private void RegisterPlayer(Collider other)
         {
-            if (!isActiveAndEnabled || targetCamera == null) return;
+            if (!enabled || targetCamera == null || _playerCollider != null) return;
+            if (other is not CharacterController body) return;
 
-            PlayerController player = other.GetComponentInParent<PlayerController>();
-            if (player == null || player.IsDead) return;
+            if (!body.TryGetComponent(out PlayerController player) || player.IsDead) return;
 
-            // 자식 트리거와 플레이어 콜라이더의 접촉마다 한 번씩 기록한다.
-            _playerContacts.Add(other);
-            if (_playerContacts.Count > 1) return;
-
+            _playerCollider = body;
             _occupant = player;
+            _activationTime = Time.unscaledTime + activationDelay;
             OccupiedZones.Add(this);
-            ActivateCamera();
         }
 
         private void OnTriggerExit(Collider other)
         {
-            if (_playerContacts.Remove(other) && _playerContacts.Count == 0)
+            // 자식 구역 하나를 나가도 다른 자식 구역과 겹쳐 있으면 점유를 유지한다.
+            if (other == _playerCollider && !HasPlayerOverlap())
                 RemoveOccupancy();
+        }
+
+        private void FixedUpdate()
+        {
+            if (!OccupiedZones.Contains(this)) return;
+            if (_occupant == null || _occupant.IsDead || _playerCollider == null
+                || !_playerCollider.enabled || !_playerCollider.gameObject.activeInHierarchy || !HasPlayerOverlap())
+                RemoveOccupancy();
+        }
+
+        private bool HasPlayerOverlap()
+        {
+            if (_playerCollider == null) return false;
+
+            foreach (BoxCollider zone in _zoneColliders)
+            {
+                if (zone == null || !zone.enabled || !zone.gameObject.activeInHierarchy) continue;
+                if (Physics.ComputePenetration(zone, zone.transform.position, zone.transform.rotation,
+                    _playerCollider, _playerCollider.transform.position, _playerCollider.transform.rotation, out _, out _))
+                    return true;
+            }
+
+            return false;
         }
 
         private void LateUpdate()
         {
-            if (_activeZone == this || _playerContacts.Count == 0) return;
+            if (_occupant == null || Time.unscaledTime < _activationTime) return;
 
             // 같은 프레임의 이탈 이벤트가 모두 처리된 뒤 남아 있는 구역으로 돌아간다.
             if (OccupiedZones[OccupiedZones.Count - 1] == this)
@@ -111,7 +140,7 @@ namespace Member.KYM.Scripts.CoreSystem.CameraSystem
 
         private void RemoveOccupancy()
         {
-            _playerContacts.Clear();
+            _playerCollider = null;
             _occupant = null;
             OccupiedZones.Remove(this);
         }

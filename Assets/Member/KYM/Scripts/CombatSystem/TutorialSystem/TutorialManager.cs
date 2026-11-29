@@ -91,11 +91,22 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
         public string GetSaveData()
         {
             if (_pendingProgress != null)
-                return JsonUtility.ToJson(_pendingProgress);
+                return SerializeProgress(_pendingProgress);
 
             CaptureCurrentStep();
             if (_beginRequested) _progress.HasStarted = true;
-            return JsonUtility.ToJson(_progress);
+            return SerializeProgress(_progress);
+        }
+
+        private string SerializeProgress(TutorialProgressData progress)
+        {
+            foreach (TutorialStepDataSO step in steps)
+            {
+                if (step.SaveObjectiveProgress) continue;
+                TutorialStepProgress saved = progress.Steps.Find(item => item.StepKey == step.ProgressKey);
+                saved?.Objectives?.Clear();
+            }
+            return JsonUtility.ToJson(progress);
         }
 
         public void RestoreData(string data)

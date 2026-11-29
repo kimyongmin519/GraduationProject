@@ -21,7 +21,9 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
             foreach (TutorialObjectiveEntry entry in data.ObjectiveEntries)
             {
                 TutorialObjective objective = entry.Data.CreateRuntime(context);
-                TutorialObjectiveProgress saved = progress?.Objectives.Find(item => item.ObjectiveKey == entry.ProgressKey);
+                TutorialObjectiveProgress saved = data.SaveObjectiveProgress
+                    ? progress?.Objectives?.Find(item => item.ObjectiveKey == entry.ProgressKey)
+                    : null;
                 if (saved != null) objective.RestoreProgress(saved.CurrentCount);
                 _objectives.Add(objective);
             }
@@ -67,6 +69,8 @@ namespace Member.KYM.Scripts.CombatSystem.TutorialSystem
                 StepKey = StepData.ProgressKey,
                 Completed = _objectives.TrueForAll(objective => objective.IsCompleted)
             };
+            if (!StepData.SaveObjectiveProgress) return progress;
+
             for (int i = 0; i < _objectives.Count; i++)
             {
                 progress.Objectives.Add(new TutorialObjectiveProgress

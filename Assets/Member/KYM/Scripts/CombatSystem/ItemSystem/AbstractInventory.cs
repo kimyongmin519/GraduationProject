@@ -11,6 +11,8 @@ namespace Member.KYM.Scripts.CombatSystem.ItemSystem
 
         public event Action OnInventoryChanged;
 
+        protected void NotifyInventoryChanged() => OnInventoryChanged?.Invoke();
+
         public virtual InventoryItem GetItem(AbstractItemDataSO targetItem)
             => ItemDict.Values.FirstOrDefault(invenItem => invenItem.ItemData == targetItem);
 
@@ -22,12 +24,12 @@ namespace Member.KYM.Scripts.CombatSystem.ItemSystem
 
         public virtual void AddItem(AbstractItemDataSO itemData, int count = 1)
         {
-            OnInventoryChanged?.Invoke();
+            NotifyInventoryChanged();
         }
 
         public virtual void RemoveAt(int index, int count)
         {
-            OnInventoryChanged?.Invoke();
+            NotifyInventoryChanged();
         }
 
         public abstract bool CanAddItem(AbstractItemDataSO itemData, int count);

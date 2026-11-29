@@ -113,7 +113,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
 
         private void HandleHit(DamageDataContext damage)
         {
-            _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
+            if (_attackSoundModule != null)
+                _attackSoundModule.PlayHitSound(_step.hitSound, damage.HitPoint);
             
             if (impactVfxItem != null)
             {

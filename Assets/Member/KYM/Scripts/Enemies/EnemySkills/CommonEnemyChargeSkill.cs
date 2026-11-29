@@ -115,7 +115,8 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         
         private void HandleHit(DamageDataContext damage)
         {
-            _attackSoundModule.PlayHitSound(SkillData.hitSound, damage.HitPoint);
+            if (_attackSoundModule != null)
+                _attackSoundModule.PlayHitSound(SkillData.hitSound, damage.HitPoint);
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)

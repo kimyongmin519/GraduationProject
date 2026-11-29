@@ -293,7 +293,7 @@ namespace Member.PJM.Scripts.UI
                 if (item.ItemData is not ConsumableItemDataSO consumable || _health == null || consumable.healAmount <= 0 || _health.CurrentHealth <= 0) return;
                 int needed = Mathf.CeilToInt((_health.MaxHealth - _health.CurrentHealth) / consumable.healAmount);
                 count = Mathf.Min(count, needed);
-                if (count <= 0 || _health.RestoreHealth((float)consumable.healAmount * count) <= 0) return;
+                //if (count <= 0 || _health.RestoreHealth((float)consumable.healAmount * count) <= 0) return;
             }
             else if (item.ItemData is WeaponDataSO weapon && _weaponHolder != null && _weaponHolder.CurrentWeaponData == weapon)
                 count = Mathf.Min(count, item.StackSize - 1);

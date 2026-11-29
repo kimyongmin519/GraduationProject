@@ -119,7 +119,7 @@ namespace GGMLib.SoundSystem
         {
             float scale = Mathf.Clamp01(evt.TimeScale);
             _slowMuffleStrength = 1f - scale;
-            float pitch = Mathf.Lerp(1f, scale, 0.5f);
+            float pitch = Mathf.Lerp(1f, scale, 0.25f);
             if (!Mathf.Approximately(_slowPitch, pitch) && masterMixer != null
                 && masterMixer.SetFloat(slowPitchParameter, pitch))
                 _slowPitch = pitch;

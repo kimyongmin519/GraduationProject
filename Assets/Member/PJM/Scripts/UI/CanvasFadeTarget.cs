@@ -7,11 +7,14 @@ namespace Member.PJM.Scripts.UI
 {
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Canvas))]
-    public sealed class CanvasFadeTarget : AbstractUI
+    public sealed class CanvasFadeTarget : AbstractUI, IUIVisibilityTarget
     {
         [Header("Identity")]
         [SerializeField] private CanvasType canvasType;
         [SerializeField] private CanvasGroup mainContainerGroup;
+        [SerializeField] private CanvasGroup[] detachedCanvasGroups;
+        [SerializeField] private CanvasGroup[] detachedContentGroups;
+        [SerializeField] private bool manageContentGroups = true;
 
         [Header("Initial State")]
         [SerializeField] private bool startVisible = true;
@@ -43,9 +46,21 @@ namespace Member.PJM.Scripts.UI
             SetImmediate(startVisible);
         }
 
+        private void LateUpdate()
+        {
+            if (mainContainerGroup == null || detachedCanvasGroups == null) return;
+            foreach (CanvasGroup group in detachedCanvasGroups)
+            {
+                if (group == null) continue;
+                group.alpha = mainContainerGroup.alpha;
+                group.interactable = mainContainerGroup.interactable;
+                group.blocksRaycasts = mainContainerGroup.blocksRaycasts;
+            }
+        }
+
         private void OnEnable()
         {
-            CanvasFadeManager.Instance.Register(this);
+            UIManager.Instance.Register(this);
             SceneManager.sceneLoaded += HandleSceneLoaded;
             if (fadeDuringTimeline)
                 ConnectTimeline();
@@ -61,8 +76,8 @@ namespace Member.PJM.Scripts.UI
                 SetImmediate(_visibleBeforeTimeline);
             }
             _fadeMotion.TryCancel();
-            if (CanvasFadeManager.HasInstance)
-                CanvasFadeManager.Instance.Unregister(this);
+            if (UIManager.HasInstance)
+                UIManager.Instance.Unregister(this);
         }
 
         public void SetTimelineFadeEnabled(bool enabled)
@@ -197,25 +212,36 @@ namespace Member.PJM.Scripts.UI
                     var groups = new System.Collections.Generic.List<CanvasGroup>();
                     for (int i = 0; i < container.childCount; i++)
                     {
-                        Transform section = container.GetChild(i);
+                        Transform section = UnwrapSectionCanvas(container.GetChild(i));
                         if (section.name == "Indicator" || section.name == "Fader")
                             continue;
 
                         for (int j = 0; j < section.childCount; j++)
                         {
-                            if (section.GetChild(j).TryGetComponent(out CanvasGroup group))
+                            if (UnwrapSectionCanvas(section.GetChild(j)).TryGetComponent(out CanvasGroup group))
                                 groups.Add(group);
                         }
                     }
 
+                    if (detachedContentGroups != null)
+                        groups.AddRange(detachedContentGroups);
                     _contentGroups = groups.ToArray();
                 }
             }
         }
 
+        private static Transform UnwrapSectionCanvas(Transform candidate)
+        {
+            if (candidate.name.EndsWith(" Canvas") && candidate.childCount == 1 &&
+                candidate.TryGetComponent(out Canvas _))
+                return candidate.GetChild(0);
+
+            return candidate;
+        }
+
         private void SetContentGroupsVisible(bool visible)
         {
-            if (_contentGroups == null)
+            if (!manageContentGroups || _contentGroups == null)
                 return;
 
             foreach (CanvasGroup group in _contentGroups)

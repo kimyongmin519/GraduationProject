@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using GGMLib.ModuleSystems;
 using Member.PJM.Scripts.Actor.Stat.SO;
@@ -6,20 +5,6 @@ using UnityEngine;
 
 namespace Member.PJM.Scripts.Actor.Stat.Module
 {
-    [Serializable]
-    public struct MainStat
-    {
-        public ActorMainStatSO mainStat;
-        [Range(1, 100)] public int defaultValue;
-    }
-    
-    [Serializable]
-    public struct SubStat
-    {
-        public ActorSubStatSO subStat;
-        [Min(0)] public float defaultValue;
-    }
-    
     /// <summary>
     /// 액터별 런타임 스탯 복제본을 관리하는 공용 모듈입니다.
     /// 플레이어와 모든 적의 ModuleOwner 하위에 동일하게 사용할 수 있습니다.

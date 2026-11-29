@@ -6,7 +6,14 @@ namespace Member.PJM.Scripts.UI
     {
         Main,
         Popup,
-        Debug
+        Debug,
+        Swap,
+        ElementSwapper,
+        Indicator,
+        Settings,
+        Subtitle,
+        Button,
+        Fader
     }
 
     public enum CanvasFadeAction

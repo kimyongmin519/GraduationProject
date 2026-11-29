@@ -11,13 +11,12 @@ using ArmorDataSO = Member.KDH._03.Scripts.Item.DataSO.ArmorDataSO;
 
 namespace Member.PJM.Scripts.UI
 {
-    public class PlayerInventoryUI : AbstractUI
+    public class PlayerInventoryUI : AbstractUI, IUIWindow
     {
         private enum Category { All, Weapon, Armor }
         [Header("Dependencies")]
         [SerializeField] private GameEventChannelSO inventoryChannel;
         [SerializeField] private CanvasFadeTarget _canvas;
-        [SerializeField] private ElementSwapperUI _elementSwapper;
 
         [Header("Inventory")]
         [SerializeField] private CanvasGroup _panelGroup;
@@ -35,9 +34,10 @@ namespace Member.PJM.Scripts.UI
         private Category _category;
         private bool _openedCanvas;
         private bool _isOpen;
-        private InventorySlotView _hoveredSlot;
 
         public bool IsOpen => _isOpen;
+        public CanvasType Type => CanvasType.Popup;
+        public void CloseWindow() => Send(InventoryAction.Close);
 
         private void Awake()
         {
@@ -62,12 +62,14 @@ namespace Member.PJM.Scripts.UI
 
         private void OnEnable()
         {
+            UIManager.Instance.RegisterWindow(this);
             if (inventoryChannel != null) inventoryChannel.AddListener<InventoryStateChanged>(HandleState);
             else Debug.LogError("인벤토리 이벤트 채널이 할당되지 않았습니다.", this);
             if (_preview != null)
             {
                 _preview.OnEquipRequested += Equip;
                 _preview.OnRemoveRequested += HandleRemoveRequested;
+                _preview.VisibilityChanged += HandlePreviewVisibilityChanged;
             }
             if (_quantity != null)
             {
@@ -84,6 +86,7 @@ namespace Member.PJM.Scripts.UI
             {
                 _preview.OnEquipRequested -= Equip;
                 _preview.OnRemoveRequested -= HandleRemoveRequested;
+                _preview.VisibilityChanged -= HandlePreviewVisibilityChanged;
             }
             if (_quantity != null)
             {
@@ -91,6 +94,7 @@ namespace Member.PJM.Scripts.UI
                 _quantity.OnClosed -= HandleQuantityClosed;
             }
             HidePanel();
+            if (UIManager.HasInstance) UIManager.Instance.UnregisterWindow(this);
         }
 
         private void OnDestroy()
@@ -119,11 +123,16 @@ namespace Member.PJM.Scripts.UI
             if (!state.IsOpen) { HidePanel(); return; }
             if (!_isOpen)
             {
-                if (_elementSwapper != null) _elementSwapper.Close();
+                if (!UIManager.Instance.TryOpenWindow(Type, closeOtherWindows: true))
+                {
+                    Send(InventoryAction.Close);
+                    return;
+                }
                 _openedCanvas = _canvas != null && !_canvas.IsVisible;
-                if (_openedCanvas) _canvas.SetVisible(true);
+                if (_openedCanvas) UIManager.Instance.Show(_canvas.Type);
                 _isOpen = true;
                 SetCanvasGroupVisible(_panelGroup, true);
+                UIManager.Instance.NotifyWindowStateChanged(this);
             }
             _quantity.Reconcile(state);
             Refresh();
@@ -131,13 +140,14 @@ namespace Member.PJM.Scripts.UI
 
         private void HidePanel()
         {
-            _hoveredSlot = null;
+            bool wasOpen = _isOpen;
             if (_preview != null) _preview.SetVisible(false);
             if (_quantity != null) _quantity.Close();
             if (_interactionMenu != null) _interactionMenu.SetAvailable(false);
             _isOpen = false;
+            if (wasOpen && UIManager.HasInstance) UIManager.Instance.NotifyWindowStateChanged(this);
             SetCanvasGroupVisible(_panelGroup, false);
-            if (_openedCanvas && _canvas != null) _canvas.SetVisible(false);
+            if (_openedCanvas && _canvas != null && UIManager.HasInstance) UIManager.Instance.Hide(_canvas.Type);
             _openedCanvas = false;
         }
 
@@ -146,8 +156,6 @@ namespace Member.PJM.Scripts.UI
         private void ShowArmor() => SetCategory(Category.Armor);
         private void SetCategory(Category category)
         {
-            _hoveredSlot = null;
-            _preview.SetVisible(false);
             _category = category;
             _quantity.Close();
             Send(InventoryAction.Select);
@@ -169,25 +177,21 @@ namespace Member.PJM.Scripts.UI
             for (int i = 0; i < _slots.Count; i++)
                 _slots[i].Display(i < count, i < items.Count ? items[i] : (InventorySlotData?)null);
             _preview.Display(_state);
-            _preview.SetVisible(_hoveredSlot != null && _state.SelectedItem.HasValue &&
-                _state.SelectedSlot == _hoveredSlot.Slot);
-            _interactionMenu.SetAvailable(_state.SelectedItem.HasValue);
+            _preview.SetVisible(true);
+            _interactionMenu.SetAvailable(_preview.IsVisible && _state.SelectedItem.HasValue);
+        }
+
+        private void HandlePreviewVisibilityChanged(bool visible)
+        {
+            if (_interactionMenu != null)
+                _interactionMenu.SetAvailable(visible && _state?.SelectedItem.HasValue == true);
         }
 
         private void Select(int slot) { _quantity.Close(); Send(InventoryAction.Select, slot); }
         private void HandleSlotHover(InventorySlotView slot, bool over)
         {
             if (over)
-            {
-                _hoveredSlot = slot;
                 Select(slot.Slot);
-                _preview.SetVisible(_state?.SelectedSlot == slot.Slot);
-            }
-            else if (_hoveredSlot == slot)
-            {
-                _hoveredSlot = null;
-                _preview.SetVisible(false);
-            }
         }
         private void Equip() => Send(InventoryAction.Equip);
         private void HandleRemoveRequested(InventorySlotData item, bool isEquipped)

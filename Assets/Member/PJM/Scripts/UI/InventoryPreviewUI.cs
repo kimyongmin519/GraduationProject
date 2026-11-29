@@ -21,6 +21,9 @@ namespace Member.PJM.Scripts.UI
         private InventoryStateChanged _state;
         public event Action OnEquipRequested;
         public event Action<InventorySlotData, bool> OnRemoveRequested;
+        public event Action<bool> VisibilityChanged;
+
+        public bool IsVisible => isActiveAndEnabled && previewPanel != null && previewPanel.activeInHierarchy;
 
         public bool IsConfigured => previewPanel != null && previewIcon != null && previewName != null && previewDescription != null &&
             interactHint != null && actions != null && equip != null && remove != null && consume != null && equipLabel != null;
@@ -40,6 +43,10 @@ namespace Member.PJM.Scripts.UI
             if (remove != null) remove.onClick.RemoveListener(HandleRemove);
         }
 
+        private void OnEnable() => VisibilityChanged?.Invoke(IsVisible);
+
+        private void OnDisable() => VisibilityChanged?.Invoke(false);
+
         public void Display(InventoryStateChanged state)
         {
             _state = state;
@@ -58,7 +65,7 @@ namespace Member.PJM.Scripts.UI
             string description = item != null ? item.GetDescription() : string.Empty;
             previewDescription.text = string.IsNullOrWhiteSpace(stats) ? description ?? string.Empty :
                 string.IsNullOrWhiteSpace(description) ? stats : $"{stats}\n\n{description}";
-            SetTargetActive(interactHint, item != null);
+            SetTargetActive(interactHint, item != null && IsVisible);
             SetTargetActive(equip.gameObject, item is WeaponDataSO);
             equip.interactable = state.CanEquip;
             equipLabel.text = state.IsEquipped ? "해제하기" : "장착하기";
@@ -67,7 +74,14 @@ namespace Member.PJM.Scripts.UI
             remove.interactable = selected.HasValue && (!state.IsEquipped || selected.Value.Count > 1);
         }
 
-        public void SetVisible(bool visible) => SetTargetActive(previewPanel, visible);
+        public void SetVisible(bool visible)
+        {
+            if (previewPanel == null) return;
+            bool changed = previewPanel.activeSelf != visible;
+            SetTargetActive(previewPanel, visible);
+            SetTargetActive(interactHint, IsVisible && _state?.SelectedItem?.Item != null);
+            if (changed) VisibilityChanged?.Invoke(IsVisible);
+        }
 
         private void HandleEquip() => OnEquipRequested?.Invoke();
         private void HandleRemove()

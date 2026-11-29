@@ -10,7 +10,7 @@ namespace Member.PJM.Scripts.UI
 {
     public enum SelectableElement { Botano, Hydro, Pyro, Electro, Cryo, Geo, Anemo }
 
-    public sealed class ElementSwapperUI : AbstractUI
+    public sealed class ElementSwapperUI : AbstractUI, IUIWindow
     {
         [Serializable]
         private struct ElementButton
@@ -21,11 +21,13 @@ namespace Member.PJM.Scripts.UI
         [SerializeField] private GameObject panel;
         [SerializeField] private ElementButton[] elements;
         [SerializeField] private Key toggleKey = Key.G;
-        [SerializeField] private PlayerInventoryUI inventoryUI;
 
         private CanvasFadeTarget _canvas;
         private bool _openedCanvas;
         private readonly List<(Button button, UnityAction action)> _buttonListeners = new();
+        public CanvasType Type => CanvasType.ElementSwapper;
+        public bool IsOpen => panel != null && panel.activeSelf;
+        public void CloseWindow() => Close();
 
         private void Awake()
         {
@@ -58,9 +60,9 @@ namespace Member.PJM.Scripts.UI
 
         public void Open()
         {
-            if (panel == null || panel.activeSelf || (inventoryUI != null && inventoryUI.IsOpen)) return;
+            if (panel == null || panel.activeSelf || !UIManager.Instance.TryOpenWindow(Type)) return;
             _openedCanvas = _canvas != null && !_canvas.IsVisible;
-            if (_openedCanvas) _canvas.SetVisible(true);
+            if (_openedCanvas) UIManager.Instance.Show(_canvas.Type);
             SetTargetActive(panel, true);
         }
 
@@ -68,12 +70,18 @@ namespace Member.PJM.Scripts.UI
         {
             if (panel == null || !panel.activeSelf) return;
             SetTargetActive(panel, false);
-            if (_openedCanvas && _canvas != null)
-                _canvas.SetVisible(false);
+            if (_openedCanvas && _canvas != null && UIManager.HasInstance)
+                UIManager.Instance.Hide(_canvas.Type);
             _openedCanvas = false;
         }
 
-        private void OnDisable() => Close();
+        private void OnEnable() => UIManager.Instance.RegisterWindow(this);
+
+        private void OnDisable()
+        {
+            Close();
+            if (UIManager.HasInstance) UIManager.Instance.UnregisterWindow(this);
+        }
 
         private void OnDestroy()
         {

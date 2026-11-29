@@ -17,7 +17,6 @@ namespace Member.KDH._03.Scripts.Shop
         private Light sun;
         private float sunIntensity;
         private float ambientIntensity;
-        private Material skybox;
         private bool fog;
         private FogMode fogMode;
         private Color fogColor;
@@ -28,6 +27,7 @@ namespace Member.KDH._03.Scripts.Shop
         private bool lensOverride;
         private CinemachineBlendDefinition oldBlend;
         private bool isCutting;
+        private bool isShown;
 
         private void Awake()
         {
@@ -37,6 +37,10 @@ namespace Member.KDH._03.Scripts.Shop
 
         public void Show()
         {
+            if (isShown)
+                return;
+
+            isShown = true;
             brain = Camera.main.GetComponent<CinemachineBrain>();
             CutCamera();
             shopCamera.SetActive(true);
@@ -51,8 +55,6 @@ namespace Member.KDH._03.Scripts.Shop
             ambientIntensity = RenderSettings.ambientIntensity;
             RenderSettings.ambientIntensity = ambientPower;
 
-            skybox = RenderSettings.skybox;
-            RenderSettings.skybox = null;
             Camera.main.clearFlags = CameraClearFlags.SolidColor;
             Camera.main.backgroundColor = darkColor;
             lensOverride = brain.LensModeOverride.Enabled;
@@ -77,6 +79,10 @@ namespace Member.KDH._03.Scripts.Shop
 
         public void Hide()
         {
+            if (!isShown)
+                return;
+
+            isShown = false;
             CutCamera();
             shopCamera.SetActive(false);
 
@@ -84,7 +90,6 @@ namespace Member.KDH._03.Scripts.Shop
                 sun.intensity = sunIntensity;
 
             RenderSettings.ambientIntensity = ambientIntensity;
-            RenderSettings.skybox = skybox;
             Camera.main.clearFlags = CameraClearFlags.Skybox;
             brain.LensModeOverride.Enabled = lensOverride;
             Camera.main.usePhysicalProperties = false;

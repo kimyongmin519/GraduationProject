@@ -107,6 +107,7 @@ namespace Member.KDH._03.Scripts.Shop
             moneyManager.Add(0);
             if (merchant.stage != null)
                 merchant.stage.Show();
+            merchant.talkNpc.talkCamera.SetActive(false);
 
             shopNameText.text = merchant.shop.shopName;
             shopDescriptionText.text = merchant.shop.shopDescription;

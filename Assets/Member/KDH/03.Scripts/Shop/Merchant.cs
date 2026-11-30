@@ -24,8 +24,11 @@ namespace Member.KDH._03.Scripts.Shop
 
         private void Choose(int index)
         {
-            if (index == 0)
-                OnShopOpened?.Invoke(this);
+            if (index != 0)
+                return;
+
+            talkNpc.talkCamera.SetActive(true);
+            OnShopOpened?.Invoke(this);
         }
     }
 }

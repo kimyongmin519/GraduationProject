@@ -70,9 +70,13 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
         private void HandleCoinCollected(CoinPickup coin)
         {
             int amount = coin.Amount;
+            Vector3 position = coin.transform.position;
             
             coin.OnCollectedCoin -= HandleCoinCollected;
             poolManager.Push(coin);
+
+            if (soundChannel != null && collectSound != null)
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(position, collectSound));
             
             systemChannel.RaiseEvent(CoinEvents.Collected.InitData(amount));
         }

@@ -17,6 +17,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
 
         public static SceneLoadManager Instance { get; private set; }
         public bool IsLoading { get; private set; }
+        public bool HasSceneReadyCallback { get; private set; }
 
         private void OnEnable()
         {
@@ -80,6 +81,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             }
 
             IsLoading = true;
+            HasSceneReadyCallback = onSceneReady != null;
             dataChannel.RaiseEvent(SaveEvents.SavePref);
             StartCoroutine(LoadSceneRoutine(scenePath, onSceneReady, cutCameraAfterLoad));
             
@@ -146,6 +148,7 @@ namespace Member.KYM.Scripts.CoreSystem.Managers
             uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(FADE_DURATION));
             yield return new WaitForSecondsRealtime(FADE_DURATION);
             IsLoading = false;
+            HasSceneReadyCallback = false;
         }
 
         private IEnumerator SetLoadingUIVisible(bool visible)

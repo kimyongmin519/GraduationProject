@@ -1,5 +1,6 @@
 using System;
 using GGMLib.EventSystem;
+using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using UnityEngine;
 
@@ -7,12 +8,12 @@ namespace Member.KDH._03.Scripts.Money
 {
     
     [DefaultExecutionOrder(-100)]
-    public class MoneyManager : MonoBehaviour
+    public class MoneyManager : MonoBehaviour, ISaveable
     {
         [SerializeField] private GameEventChannelSO systemChannel;
         public static event Action<int> OnMoneyChanged;
 
-        public int money = 100;
+        public int money = 0;
 
         private void OnEnable()
         {
@@ -44,6 +45,17 @@ namespace Member.KDH._03.Scripts.Money
             money -= amount;
             OnMoneyChanged?.Invoke(money);
             return true;
+        }
+
+        public SaveIdDataSO SaveId { get; }
+        public string GetSaveData()
+        {
+            throw new NotImplementedException();
+        }
+
+        public void RestoreData(string data)
+        {
+            throw new NotImplementedException();
         }
     }
 }

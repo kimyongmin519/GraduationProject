@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.Player
         public event Action<bool> OnSprintKeyPressed;
         public event Action OnInteractKeyPressed;
         public event Action OnInventoryKeyPressed;
+        public event Action OnMenuKeyPressed;
         public event Action<bool> OnInventoryAvailabilityChanged;
         public bool CanUseInventory => _controls != null && _controls.UI.Inventory.enabled
             && IsInputAllowed(PlayerInputMask.Inventory);
@@ -63,9 +64,11 @@ namespace Member.KYM.Scripts.Player
                 _controls.Player.SetCallbacks(this);
                 _controls.Player.Sprint.wantsInitialStateCheck = true;
                 _controls.UI.Inventory.performed += HandleInventoryInput;
+                _controls.UI.Menu.performed += HandleMenuInput;
             }
             _controls.Player.Enable();
             _controls.UI.Inventory.Enable();
+            _controls.UI.Menu.Enable();
             PublishInventoryAvailability();
         }
 
@@ -73,6 +76,7 @@ namespace Member.KYM.Scripts.Player
         {
             _controls.Player.Disable();
             _controls.UI.Inventory.Disable();
+            _controls.UI.Menu.Disable();
             SetSprintPressed(false);
             _rawMovement = Vector2.zero;
             PublishMovement();
@@ -111,6 +115,13 @@ namespace Member.KYM.Scripts.Player
             if (context.performed && CanUseInventory)
                 OnInventoryKeyPressed?.Invoke();
         }
+
+        private void HandleMenuInput(InputAction.CallbackContext context)
+        {
+            OnMenuKeyPressed?.Invoke();
+        }
+
+        public void EnableMenuInput() => _controls.UI.Menu.Enable();
 
         private void PublishInventoryAvailability()
         {

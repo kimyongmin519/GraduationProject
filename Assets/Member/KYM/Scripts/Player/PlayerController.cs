@@ -1,3 +1,5 @@
+using GGMLib.EventSystem;
+using GGMLib.SoundSystem;
 using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.Agents.FSM;
 using Member.KYM.Scripts.CombatSystem;
@@ -12,6 +14,10 @@ namespace Member.KYM.Scripts.Player
         [field: SerializeField] public PlayerInputSO PlayerInput { get; private set; }
         [SerializeField] private StateListSO playerStates;
         [SerializeField] private PlayerState initialState = PlayerState.IDLE;
+        
+        [Header("사운드 관련")]
+        [SerializeField] private SoundClipSO hurtSound;
+        [SerializeField] private GameEventChannelSO soundChannel;
         
         private StateMachine _stateMachine;
         private PlayerControlModule _controlModule;
@@ -78,6 +84,12 @@ namespace Member.KYM.Scripts.Player
             if (_controlModule.IsLocked) return;
             PlayerState state = ActionData.HitReaction == HitReactionType.HeavyHit
                 ? PlayerState.KNOCKDOWN : PlayerState.STUN_HIT;
+            
+                        
+            if (hurtSound != null && soundChannel != null)
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(
+                   transform.position, hurtSound, 0, transform));
+            
             ChangeState(state, 0.01f);
         }
 
@@ -99,6 +111,9 @@ namespace Member.KYM.Scripts.Player
 
         private void Start()
         {
+            if (!_controlModule.IsLocked)
+                PlayerInput.SetPlayerControl(true);
+            PlayerInput.EnableMenuInput();
             ChangeState(initialState, transitionDuration: 0);
         }
 

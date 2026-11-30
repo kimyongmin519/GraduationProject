@@ -19,7 +19,7 @@ namespace Member.KYM.Scripts.Player
         private void Start()
         {
             // DataManager가 저장을 복원한 뒤, 게임 시작 시 현재 씬의 체크포인트를 적용한다.
-            if (SceneLoadManager.Instance?.IsLoading == true) return;
+            if (SceneLoadManager.Instance is { IsLoading: true, HasSceneReadyCallback: true }) return;
             if (respawnModule.LastCheckpointScenePath == respawnModule.gameObject.scene.path)
                 respawnModule.MoveToRespawnPoint();
         }

@@ -1,4 +1,6 @@
 using System;
+using GGMLib.EventSystem;
+using GGMLib.SoundSystem;
 using LitMotion;
 using LitMotion.Extensions;
 using UnityEngine;
@@ -21,6 +23,11 @@ namespace Member.KYM.Scripts.UI.Buttons
         [SerializeField, Min(0f)] private float scaleDuration = 0.15f;
         [SerializeField] private Ease scaleEase = Ease.OutQuad;
 
+        [Header("버튼 사운드")]
+        [SerializeField] private GameEventChannelSO soundChannel;
+        [SerializeField] private SoundClipSO hoverSound;
+        [SerializeField] private SoundClipSO clickSound;
+
         public UnityEvent onClick = new();
         public event Action<AnimatedButton, bool> OnHoverChanged;
 
@@ -42,7 +49,17 @@ namespace Member.KYM.Scripts.UI.Buttons
         }
 
         protected virtual void OnEnable() => _button.onClick.AddListener(HandleClick);
-        private void HandleClick() => onClick.Invoke();
+        private void HandleClick()
+        {
+            PlaySound(clickSound);
+            onClick.Invoke();
+        }
+
+        private void PlaySound(SoundClipSO sound)
+        {
+            if (soundChannel != null && sound != null)
+                soundChannel.RaiseEvent(SoundEvent.PlaySoundEvent.InitData(Vector3.zero, sound));
+        }
 
         public void OnPointerEnter(PointerEventData eventData)
         {
@@ -56,6 +73,7 @@ namespace Member.KYM.Scripts.UI.Buttons
         {
             if (_hovered == hovered) return;
             _hovered = hovered;
+            if (hovered) PlaySound(hoverSound);
             _scaleMotion.TryCancel();
             if (outlineObject != null) outlineObject.SetActive(hovered);
 

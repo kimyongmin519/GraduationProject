@@ -1748,6 +1748,8 @@ MonoBehaviour:
   <PlayerInput>k__BackingField: {fileID: 11400000, guid: a7a050c20147fd142a974dd28298c888, type: 2}
   playerStates: {fileID: 11400000, guid: 2af1083683b9c8c4c9b31afd3ee89491, type: 2}
   initialState: 0
+  hurtSound: {fileID: 11400000, guid: 1b8b78edc2c249b4d8aedf5535250f6f, type: 2}
+  soundChannel: {fileID: 11400000, guid: 552f4a50cca05c647bcd8edff6728d82, type: 2}
 --- !u!143 &751071293334489513
 CharacterController:
   m_ObjectHideFlags: 0
@@ -2886,6 +2888,7 @@ GameObject:
   - component: {fileID: 5605229910414149043}
   - component: {fileID: 4879789089832216855}
   - component: {fileID: 2720109441408672781}
+  - component: {fileID: 8106317349017344892}
   m_Layer: 0
   m_Name: Visual
   m_TagString: Untagged
@@ -3091,7 +3094,7 @@ MonoBehaviour:
   hitTag: Collidable
   drawTrajectory: 1
   sameColliderInterval: 0.2
-  poolManager: {fileID: 11400000, guid: ace5346b9ee1abd45b69f9f18d2cc3b9, type: 2}
+  poolManager: {fileID: 11400000, guid: a7d8705260bdcf649b37f936989fc070, type: 2}
   sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
   surfaceOffset: 0.01
 --- !u!137 &5492995724322351873
@@ -3193,6 +3196,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Agents.AnimationSoundModule
   soundChannel: {fileID: 11400000, guid: 552f4a50cca05c647bcd8edff6728d82, type: 2}
   minimumClipWeight: 0
+--- !u!114 &8106317349017344892
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4571520335658110557}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c21840cf89dc1da40a424feddeb15d30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Combat.WeaponSparkEmitter
+  hitDetector: {fileID: 4336151819410571829}
+  poolManager: {fileID: 11400000, guid: a7d8705260bdcf649b37f936989fc070, type: 2}
+  sparkParticle: {fileID: 11400000, guid: 51b7097dcd77cbc46aee54ec63eb33e6, type: 2}
+  bloodParticle: {fileID: 11400000, guid: 4bd9e27d43790274886fb2c45921db99, type: 2}
+  surfaceOffset: 0.01
 --- !u!1 &4659739908537886265
 GameObject:
   m_ObjectHideFlags: 0
@@ -5094,6 +5114,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 6526784209571576603}
     m_Modifications:
+    - target: {fileID: 40292627031536427, guid: 612783d7ee6ab2e48bdadfc04922413b, type: 3}
+      propertyPath: fallStartDistance
+      value: 1.5
+      objectReference: {fileID: 0}
     - target: {fileID: 793364428099226653, guid: 612783d7ee6ab2e48bdadfc04922413b, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0

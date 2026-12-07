@@ -8,7 +8,6 @@ using UnityEngine.UI;
 
 namespace Member.PJM.Scripts.UI.Hud
 {
-    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, "Member.PJM.Scripts.UI", null, null)]
     public class StatBarUI : AbstractUI
     {
         [SerializeField] private ActorSubStatSO stat;
@@ -85,12 +84,20 @@ namespace Member.PJM.Scripts.UI.Hud
         
         private void UpdateUI(ActorSubStatSO subStat, float currentValue, float prevValue)
         {
+            Debug.Log(currentValue);
             RefreshValueText();
             _lagMotion.TryCancel();
             fill.fillAmount = FillRatio;
+            
+            if (fill.fillAmount > lag.fillAmount)
+            {
+                lag.fillAmount = fill.fillAmount;
+                return;
+            }
+            
             float duration = Mathf.Max(minDuration,
                 Mathf.Abs(fill.fillAmount - lag.fillAmount) * changeDuration);
-
+            
             _lagMotion = LMotion.Create(lag.fillAmount, fill.fillAmount, duration)
                 .WithEase(Ease.InCubic)
                 .BindToFillAmount(lag);
@@ -114,13 +121,13 @@ namespace Member.PJM.Scripts.UI.Hud
             UpdateUI(subStat, _stat.CurrentValue, _stat.CurrentValue);
         }
 
-        public void SetWidthOverride(bool enabled, float width, float duration, Ease ease)
+        public void SetWidthOverride(bool toggle, float width, float duration, Ease ease)
         {
             if (_rT == null) _rT = GetComponent<RectTransform>();
-            _hasWidthOverride = enabled;
+            _hasWidthOverride = toggle;
             _widthOverride = Mathf.Max(0f, width);
             _fillMotion.TryCancel();
-            float targetWidth = enabled ? _widthOverride : (_stat != null ? TargetWidth : _rT.sizeDelta.x);
+            float targetWidth = toggle ? _widthOverride : (_stat != null ? TargetWidth : _rT.sizeDelta.x);
             if (duration <= 0f)
             {
                 _rT.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, targetWidth);

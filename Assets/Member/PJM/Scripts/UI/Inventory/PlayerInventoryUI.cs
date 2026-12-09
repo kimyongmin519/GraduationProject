@@ -166,7 +166,7 @@ namespace Member.PJM.Scripts.UI.Inventory
         {
             if (_state == null) return;
             var items = _state.Items.Where(x => _category == Category.All ||
-                (_category == Category.Weapon && (x.Item is WeaponDataSO || x.Item is WeaponItemDataSO)) ||
+                (_category == Category.Weapon && x.Item is WeaponDataSO) ||
                 (_category == Category.Armor && x.Item is ArmorDataSO)).ToList();
             int count = items.Count;
             while (_slots.Count < count)

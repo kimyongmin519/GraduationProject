@@ -61,14 +61,14 @@ namespace Member.PJM.Scripts.Combat
         {
             if (hitDetector == null)
                 return;
-            hitDetector.HitDetected -= HandleHit;
-            hitDetector.HitDetected += HandleHit;
+            hitDetector.OnHitDetected -= HandleHit;
+            hitDetector.OnHitDetected += HandleHit;
         }
 
         private void Unsubscribe()
         {
             if (hitDetector != null)
-                hitDetector.HitDetected -= HandleHit;
+                hitDetector.OnHitDetected -= HandleHit;
         }
     }
 }

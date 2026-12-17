@@ -3,6 +3,7 @@ using GGMLib.ModuleSystems;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
+using Member.KYM.Scripts.Player.Combat;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine.Serialization;
@@ -37,6 +38,7 @@ namespace Member.KYM.Scripts.Player
         private PlayerRenderer _renderer;
         private PlayerController _player;
         private PlayerCombatModule _combat;
+        private PlayerLockOnModule _lockOn;
         private Vector3 _knockbackVelocity;
         private float _knockbackRemaining;
         
@@ -52,15 +54,24 @@ namespace Member.KYM.Scripts.Player
         }
 
 
-        public bool IsCombatLocomotion => _combat != null && _combat.IsInCombat
+        private bool HasLockOnTarget => _lockOn != null && _lockOn.IsLockedOn;
+        public bool IsCombatLocomotion => ((_combat != null && _combat.IsInCombat) || HasLockOnTarget)
             && _player != null && _player.IsLocomotionState && CanManualMove;
         private bool IsInputDirectedRun => _player != null && _player.IsRunning && CanManualMove;
-        private bool ShouldFaceMouse => IsCombatLocomotion && !IsInputDirectedRun;
-        private bool RedirectRootMotion => ShouldFaceMouse || IsInputDirectedRun;
+        private bool ShouldFaceTarget => IsCombatLocomotion && HasLockOnTarget;
+        private bool ShouldFaceMouse => IsCombatLocomotion && !IsInputDirectedRun && !HasLockOnTarget;
+        private bool InputDirForRootMotion => ShouldFaceTarget || ShouldFaceMouse || IsInputDirectedRun;
         public Vector3 WorldMovementDirection
         {
             get
             {
+                if (HasLockOnTarget && IsInputDirectedRun && _movementDirection.sqrMagnitude > 0f)
+                {
+                    Vector3 direction = _lockOn.Target.transform.position - _owner.transform.position;
+                    direction.y = 0f;
+                    return direction.normalized;
+                }
+
                 // 실제 출력 카메라를 기준으로 계산하여 시네머신 블렌딩 중 회전도 반영한다.
                 Vector3 forward = _movementCamera.forward;
                 forward.y = 0f;
@@ -85,7 +96,14 @@ namespace Member.KYM.Scripts.Player
                 return;
             }
 
-            if (!IsKnockbackActive && ShouldFaceMouse
+            if (IsKnockbackActive) return;
+
+            if (ShouldFaceTarget)
+            {
+                Vector3 direction = _lockOn.Target.transform.position - _owner.transform.position;
+                RotateTo(direction);
+            }
+            else if (ShouldFaceMouse
                 && _player.PlayerInput.TryGetMousePositionOnPlane(_owner.transform.position, out Vector3 point))
                 RotateTo(point - _owner.transform.position);
         }
@@ -143,6 +161,7 @@ namespace Member.KYM.Scripts.Player
             _player = owner as PlayerController;
             _movementCamera = _player.PlayerInput.MainCam.transform;
             _combat = owner.GetModule<PlayerCombatModule>();
+            _lockOn = owner.GetModule<PlayerLockOnModule>();
             _renderer = owner.GetModule<PlayerRenderer>();
             _characterController = owner.GetComponent<CharacterController>();
             _originalColliderHeight = _characterController.height;
@@ -232,10 +251,10 @@ namespace Member.KYM.Scripts.Player
 
             // 수직 이동은 기존 중력 계산을 사용한다.
             deltaPosition.y = 0f;
-            if (RedirectRootMotion)
+            if (InputDirForRootMotion)
                 deltaPosition = WorldMovementDirection * deltaPosition.magnitude;
             _characterController.Move(deltaPosition);
-            if (_renderer.UpdateRotationByAnimator && !RedirectRootMotion)
+            if (_renderer.UpdateRotationByAnimator && !InputDirForRootMotion)
                 _owner.transform.rotation *= deltaRotation;
             
         }
@@ -321,6 +340,7 @@ namespace Member.KYM.Scripts.Player
 //3명까지 - 회전에 러프를 적용시켜 보세요.
             if (_velocity.sqrMagnitude > 0
                 && !ShouldFaceMouse
+                && !ShouldFaceTarget
                 && (IsInputDirectedRun || !UseRootMotion || !_renderer.UpdateRotationByAnimator))
             {
                 float rotationSpeed = 8f;

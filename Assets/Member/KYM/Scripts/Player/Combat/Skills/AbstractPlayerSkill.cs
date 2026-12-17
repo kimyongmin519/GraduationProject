@@ -14,6 +14,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         protected PlayerSkillModule _skillModule;
         protected PlayerRenderer _renderer;
         protected IControlMovement _movement;
+        private PlayerLockOnModule _lockOn;
         protected float _lastUseTime;
         
         public bool IsUsing { get; private set; }
@@ -29,6 +30,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _renderer = _player.GetModule<PlayerRenderer>();
             Debug.Assert(_renderer != null, "플레이어에 렌더러 모듈이 없습니다.");
             _movement = _player.GetModule<IControlMovement>();
+            _lockOn = _player.GetModule<PlayerLockOnModule>();
             Debug.Assert(_movement != null, "플레이어의 이동모듈이 없습니다.");
             IsUsing = false;
             _lastUseTime = SkillData.startWithCooldownReady
@@ -37,6 +39,20 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         }
 
         public abstract bool CanUseSkill(GameObject target = null);
+
+        protected void FaceAttackDirection()
+        {
+            if (_lockOn != null && _lockOn.IsLockedOn)
+            {
+                Vector3 direction = _lockOn.Target.transform.position - _player.transform.position;
+                _movement.RotateTo(direction);
+            }
+            else if (_player.PlayerInput.TryGetMousePositionOnPlane(
+                _player.transform.position, out Vector3 point))
+            {
+                _movement.RotateTo(point - _player.transform.position);
+            }
+        }
 
         public virtual void UseSkill(GameObject target = null)
         {

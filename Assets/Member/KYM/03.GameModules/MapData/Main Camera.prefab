@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 8264081936676278828}
   - component: {fileID: 3110683671648917699}
   - component: {fileID: 95505371080222458}
+  - component: {fileID: 3216699444192152503}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -67,7 +68,7 @@ Camera:
     y: 0
     width: 1
     height: 1
-  near clip plane: 0.01
+  near clip plane: 0.3
   far clip plane: 1000
   field of view: 60.000004
   orthographic: 1
@@ -203,3 +204,17 @@ MonoBehaviour:
     FrequencyGain: 1
     Duration: 1
     m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &3216699444192152503
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6874506541811384817}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11f6dcc96b1b4875bd88caf2319c2408, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Player.PlayerCameraController
+  playerChannel: {fileID: 11400000, guid: bc7f50a0a41587e46b71f06855fca9f6, type: 2}
+  targetWeight: 0.3

@@ -61,9 +61,8 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _movement.SetMovementVelocity(Vector3.zero);
             _renderer.UseRootMotion = true;
 
-            // 공격 시작 시 마우스 방향을 바라보고 애니메이션의 이동량으로 전진한다.
-            if (_player.PlayerInput.TryGetMousePositionOnPlane(_player.transform.position, out Vector3 point))
-                _movement.RotateTo(point - _player.transform.position);
+            // 공격 시작 시 락온 대상을 우선 바라보고 애니메이션의 이동량으로 전진한다.
+            FaceAttackDirection();
             DamageDataContext damage = _damageCalculate.CreateDamage(attack, _step, _player.transform.forward);
             damage.AttackType = AttackType;
             _attackHandler.SetDamageData(damage);

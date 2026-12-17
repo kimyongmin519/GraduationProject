@@ -84,7 +84,6 @@ namespace Member.PJM.Scripts.UI.Hud
         
         private void UpdateUI(ActorSubStatSO subStat, float currentValue, float prevValue)
         {
-            Debug.Log(currentValue);
             RefreshValueText();
             _lagMotion.TryCancel();
             fill.fillAmount = FillRatio;

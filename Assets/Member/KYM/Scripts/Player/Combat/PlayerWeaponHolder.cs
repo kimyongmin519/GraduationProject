@@ -20,10 +20,9 @@ namespace Member.KYM.Scripts.Player.Combat
         [field: SerializeField] public SaveIdDataSO SaveId { get; private set; }
         [SerializeField] private ItemTableSO itemTable;
         [SerializeField] private WeaponDataSO handWeapon;
-        [Tooltip("에디터 플레이 중 값을 변경하면 무기 교체를 시도합니다. 전투 중 교체 제한은 유지됩니다.")]
         [SerializeField] private WeaponDataSO initWeapon;
         [SerializeField] private Transform weaponRoot;
-        [Tooltip("맨손 판정 순서입니다. 0번은 왼손, 1번은 오른손입니다.")]
+        [Tooltip("맨손 판정 순서. 0번은 왼손, 1번은 오른손")]
         [SerializeField] private Collider[] handColliders = new Collider[2];
         public WeaponDataSO CurrentWeaponData { get; private set; }
         public AbstractPlayerWeapon CurrentEquipWeapon { get; private set; }

@@ -18,6 +18,7 @@ namespace Member.KYM.Scripts.Player
         public event Action OnInventoryKeyPressed;
         public event Action OnMenuKeyPressed;
         public event Action<bool> OnInventoryAvailabilityChanged;
+        public event Action OnLockOnKeyPressed;
         public bool CanUseInventory => _controls != null && _controls.UI.Inventory.enabled
             && IsInputAllowed(PlayerInputMask.Inventory);
         public bool IsSprintPressed { get; private set; }
@@ -213,6 +214,12 @@ namespace Member.KYM.Scripts.Player
         {
             if(context.performed && IsInputAllowed(PlayerInputMask.Interact))
                 OnInteractKeyPressed?.Invoke();
+        }
+
+        public void OnLockOn(InputAction.CallbackContext context)
+        {
+            if (context.performed && IsInputAllowed(PlayerInputMask.LockOn))
+                OnLockOnKeyPressed?.Invoke();
         }
 
         // 대화는 상호작용을 남기고, 시작 연출은 모든 입력을 막을 수 있다.

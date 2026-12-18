@@ -5,23 +5,43 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Stopwatch = System.Diagnostics.Stopwatch;
 
 namespace Member.KYM.Scripts.Editor
 {
     public sealed class PropPainterWindow : EditorWindow
     {
+        private sealed class BrushStroke
+        {
+            public readonly PropPlacementBatch Batch = new() { Name = "프랍 브러시 드래그" };
+            public readonly PropPlacementEngine Source;
+            public readonly int Seed;
+            public PropPlacementEngine Engine;
+
+            public BrushStroke(PropPlacementEngine source, int seed)
+            {
+                Source = source;
+                Seed = seed;
+            }
+        }
+
+        private const double BrushBudgetMs = 4;
+        private static readonly int BrushControlHint = "KymPropPainterBrush".GetHashCode();
         [SerializeField] private PropPlacementOptions options = new();
         [SerializeField] private Transform outputParent;
         private readonly List<PropPlacementBatch> _batches = new();
-        private PropPlacementEngine _engine;
-        private PropPlacementBatch _stroke;
+        private readonly Queue<(BrushStroke Stroke, Vector3 Point)> _brushStamps = new();
+        private PropPlacementEngine _brushSource;
+        private IEnumerator<PropPlacement> _brushSearch;
+        private BrushStroke _stroke;
+        private SceneView _strokeView;
         private Scene _scene;
         private Vector3 _lastPoint;
         private Vector2 _scroll;
         private int _control;
         private int _strokeIndex;
         private bool _painting;
-        private string _status = "프리팹을 등록하고 배치할 플랫폼 또는 부모를 선택하세요.";
+        private string _status = "프리팹을 등록한 뒤 씬 뷰의 배치할 표면을 클릭하세요.";
         private bool _advanced;
 
         [MenuItem("Tools/KYM/프랍 브러시")]
@@ -34,23 +54,31 @@ namespace Member.KYM.Scripts.Editor
             if (!string.IsNullOrEmpty(PropPlacementSettings.instance.parentId) &&
                 GlobalObjectId.TryParse(PropPlacementSettings.instance.parentId, out var id))
                 outputParent = GlobalObjectId.GlobalObjectIdentifierToObjectSlow(id) as Transform;
-            SceneView.duringSceneGui += DuringSceneGUI;
+            SceneView.beforeSceneGui += HandleSceneInput;
+            SceneView.duringSceneGui += DrawScenePreview;
             Undo.undoRedoPerformed += HandleUndoRedo;
             EditorApplication.playModeStateChanged += HandlePlayMode;
+            EditorApplication.hierarchyChanged += InvalidateBrushSource;
+            ObjectChangeEvents.changesPublished += HandleObjectChanges;
         }
 
         private void OnDisable()
         {
             CancelPreview();
             SaveSettings();
-            SceneView.duringSceneGui -= DuringSceneGUI;
+            SceneView.beforeSceneGui -= HandleSceneInput;
+            SceneView.duringSceneGui -= DrawScenePreview;
             Undo.undoRedoPerformed -= HandleUndoRedo;
             EditorApplication.playModeStateChanged -= HandlePlayMode;
+            EditorApplication.hierarchyChanged -= InvalidateBrushSource;
+            ObjectChangeEvents.changesPublished -= HandleObjectChanges;
         }
 
         private void HandlePlayMode(PlayModeStateChange state) { CancelPreview(); _painting = false; }
         private void HandleUndoRedo() { CancelPreview(); Repaint(); }
-        private void OnSelectionChange() { if (_stroke == null) _engine = null; Repaint(); }
+        private void InvalidateBrushSource() => _brushSource = null;
+        private void HandleObjectChanges(ref ObjectChangeEventStream changes) => InvalidateBrushSource();
+        private void OnSelectionChange() { if (options.brushSelectedOnly) InvalidateBrushSource(); Repaint(); }
 
         private void SaveSettings()
         {
@@ -66,6 +94,7 @@ namespace Member.KYM.Scripts.Editor
 
         private void OnGUI()
         {
+            DrawBrushControls();
             _scroll = EditorGUILayout.BeginScrollView(_scroll);
             EditorGUI.BeginChangeCheck();
             EditorGUILayout.LabelField("프리팹 목록 · 배치 비중", EditorStyles.boldLabel);
@@ -122,26 +151,31 @@ namespace Member.KYM.Scripts.Editor
                 CancelPreview();
                 SaveSettings();
             }
+            EditorGUILayout.Space();
+            EditorGUILayout.HelpBox("브러시는 씬 뷰에서 좌클릭하거나 드래그합니다. 초록 상자를 확인한 뒤 배치 확정을 누르세요.\n"
+                + "Alt / 중간·오른쪽 버튼은 화면 조작, Esc는 미리보기 취소입니다. 확정 후 Ctrl+Z / Ctrl+Y는 드래그 단위로 적용됩니다.\n"
+                + "크기는 프리팹 원래 크기에 곱합니다. 씬 저장은 직접 실행하세요.", MessageType.None);
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void DrawBrushControls()
+        {
             using (new EditorGUI.DisabledScope(!ValidScene))
             {
                 bool nextPainting = GUILayout.Toggle(_painting, _painting ? "브러시 모드 켜짐" : "브러시 모드 시작", "Button");
-                if (nextPainting != _painting) { EndStroke(); _painting = nextPainting; _engine = null; SceneView.RepaintAll(); }
-                if (GUILayout.Button("선택한 플랫폼에 자동 배치 미리보기")) AutoPreview();
+                if (nextPainting != _painting) { EndStroke(); _painting = nextPainting; _brushSource = null; SceneView.RepaintAll(); }
+                using (new EditorGUI.DisabledScope(_brushStamps.Count > 0))
+                    if (GUILayout.Button("선택한 플랫폼에 자동 배치 미리보기")) AutoPreview();
             }
             EditorGUILayout.Space();
             EditorGUILayout.HelpBox(_status, MessageType.Info);
-            EditorGUILayout.LabelField($"미리보기 {Pending.Count()}개 · {_batches.Count}개 작업");
+            string progress = _brushStamps.Count > 0 ? $" · 브러시 {_brushStamps.Count}곳 계산 중" : "";
+            EditorGUILayout.LabelField($"미리보기 {Pending.Count()}개 · {_batches.Count}개 작업{progress}");
             EditorGUILayout.BeginHorizontal();
-            using (new EditorGUI.DisabledScope(!ValidScene || !Pending.Any()))
+            using (new EditorGUI.DisabledScope(!ValidScene || _brushStamps.Count > 0 || !Pending.Any()))
                 if (GUILayout.Button("배치 확정")) ConfirmPreview();
             if (GUILayout.Button("미리보기 취소")) { CancelPreview(); _status = "미리보기를 취소했습니다. 씬은 변경되지 않았습니다."; }
             EditorGUILayout.EndHorizontal();
-            EditorGUILayout.HelpBox("브러시: Scene 뷰에서 좌클릭·드래그. Alt / 중간·오른쪽 버튼은 화면 조작입니다.\n"
-                + "초록 상자는 배치될 프랍의 크기와 방향입니다. 확정 전까지 씬 오브젝트를 만들지 않습니다.\n"
-                + "Esc: 미리보기 취소 및 브러시 종료. 확정 후 Ctrl+Z / Ctrl+Y로 드래그 한 번씩 되돌립니다.\n"
-                + "크기는 프리팹 원래 크기에 곱합니다. 기존 풀은 약 4배 스케일을 기본으로 사용합니다.\n"
-                + "씬 저장은 직접 실행하세요. 부모의 스케일이 균일한 구성을 권장합니다.", MessageType.None);
-            EditorGUILayout.EndScrollView();
         }
 
         static LayerMask LayerField(string label, LayerMask mask)
@@ -183,41 +217,43 @@ namespace Member.KYM.Scripts.Editor
             GUI.changed = true;
         }
 
-        private PropPlacementEngine NewEngine(bool selectedOnly, int seed)
+        private PropPlacementEngine NewEngine(bool selectedOnly, int seed, IEnumerable<PropPlacement> pending = null)
         {
             _scene = SceneManager.GetActiveScene();
-            return new PropPlacementEngine(_scene, options, selectedOnly ? Selection.gameObjects : null, seed, Pending);
+            return new PropPlacementEngine(_scene, options, selectedOnly ? Selection.gameObjects : null, seed, pending);
         }
 
         public void AutoPreview()
         {
+            if (_brushStamps.Count > 0) return;
             EndStroke();
             if (!Selection.gameObjects.Any(g => g.scene == SceneManager.GetActiveScene()))
             { _status = "씬의 플랫폼 또는 플랫폼이 들어 있는 부모를 선택하세요."; return; }
             try
             {
-                _engine = NewEngine(true, options.seed);
+                var engine = NewEngine(true, options.seed, Pending);
                 EditorUtility.DisplayProgressBar("프랍 배치", "메시 표면과 빈 공간을 검사하고 있습니다.", .3f);
-                var batch = _engine.Generate(options.count, "프랍 자동 배치");
+                var batch = engine.Generate(options.count, "프랍 자동 배치");
                 _batches.Add(batch);
-                _status = $"요청 {batch.Requested}개 중 {batch.Items.Count}개 배치 가능 · 표면 {_engine.SurfaceCount}개\n"
+                _status = $"요청 {batch.Requested}개 중 {batch.Items.Count}개 배치 가능 · 표면 {engine.SurfaceCount}개\n"
                     + (batch.Items.Count < batch.Requested ? "자리 또는 탐색 횟수가 부족합니다. 간격·크기·조건을 조절하세요.\n" : "")
-                    + _engine.RejectionSummary;
+                    + engine.RejectionSummary;
             }
             catch (Exception ex) { _status = ex.Message; Debug.LogException(ex); }
             finally { EditorUtility.ClearProgressBar(); }
-            _engine = null;
             SceneView.RepaintAll();
             Repaint();
         }
 
         public void BeginStroke(Vector3 point)
         {
-            _engine = NewEngine(options.brushSelectedOnly, unchecked(options.seed + _strokeIndex++));
-            _stroke = new PropPlacementBatch { Name = "프랍 브러시 드래그" };
-            _batches.Add(_stroke);
+            _brushSource ??= NewEngine(options.brushSelectedOnly, options.seed);
+            _stroke = new BrushStroke(_brushSource, unchecked(options.seed + _strokeIndex++));
+            _batches.Add(_stroke.Batch);
             _lastPoint = point;
-            Stamp(point);
+            EnqueueStamp(point);
+            _status = "배치 위치를 검사하고 있습니다.";
+            Repaint();
         }
 
         public void ContinueStroke(Vector3 point)
@@ -227,30 +263,89 @@ namespace Member.KYM.Scripts.Editor
             int steps = Mathf.Min(100, Mathf.FloorToInt(distance / options.strokeSpacing));
             if (steps == 0) return;
             Vector3 direction = (point - _lastPoint).normalized;
-            for (int i = 0; i < steps; i++) { _lastPoint += direction * options.strokeSpacing; Stamp(_lastPoint); }
+            for (int i = 0; i < steps; i++) { _lastPoint += direction * options.strokeSpacing; EnqueueStamp(_lastPoint); }
         }
 
-        private void Stamp(Vector3 point)
+        private void EnqueueStamp(Vector3 point)
         {
-            if (_stroke.Items.Count >= 1000) return;
-            int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PI * options.brushRadius * options.brushRadius * options.density), 1, 200);
-            var batch = _engine.Generate(count, "브러시 도장", point);
-            _stroke.Requested += count;
-            _stroke.Items.AddRange(batch.Items);
-            _status = $"이번 드래그: 요청 {_stroke.Requested}개 / 배치 가능 {_stroke.Items.Count}개\n{_engine.RejectionSummary}";
+            if (_stroke.Batch.Items.Count >= 1000) return;
+            if (_brushStamps.Count == 0) EditorApplication.update += ProcessBrushStamps;
+            _brushStamps.Enqueue((_stroke, point));
+        }
+
+        private void ProcessBrushStamps()
+        {
+            if (!ValidScene || _scene != SceneManager.GetActiveScene())
+            {
+                CancelPreview();
+                Repaint();
+                return;
+            }
+
+            long deadline = Stopwatch.GetTimestamp() + (long)(Stopwatch.Frequency * BrushBudgetMs / 1000);
+            BrushStroke processed = null;
+            bool previewChanged = false;
+            try
+            {
+                while (_brushStamps.Count > 0 && Stopwatch.GetTimestamp() < deadline)
+                {
+                    var (stroke, point) = _brushStamps.Peek();
+                    if (_brushSearch == null)
+                    {
+                        if (stroke.Batch.Items.Count >= 1000) { _brushStamps.Dequeue(); continue; }
+                        stroke.Engine ??= new PropPlacementEngine(stroke.Source, stroke.Seed, Pending);
+                        int count = Mathf.Clamp(Mathf.RoundToInt(Mathf.PI * options.brushRadius * options.brushRadius * options.density), 1, 200);
+                        stroke.Batch.Requested += count;
+                        _brushSearch = stroke.Engine.Search(count, point).GetEnumerator();
+                        if (Stopwatch.GetTimestamp() >= deadline) break;
+                    }
+                    processed = stroke;
+                    if (!_brushSearch.MoveNext())
+                    {
+                        _brushSearch.Dispose();
+                        _brushSearch = null;
+                        _brushStamps.Dequeue();
+                    }
+                    else if (_brushSearch.Current is PropPlacement placement)
+                    {
+                        stroke.Batch.Items.Add(placement);
+                        previewChanged = true;
+                    }
+                }
+                if (processed != null)
+                    _status = $"이번 드래그: 요청 {processed.Batch.Requested}개 / 배치 가능 {processed.Batch.Items.Count}개\n{processed.Engine.RejectionSummary}";
+            }
+            catch (Exception ex)
+            {
+                EndStroke();
+                ClearBrushStamps();
+                _brushSource = null;
+                _status = ex.Message;
+            }
+            if (_brushStamps.Count == 0) EditorApplication.update -= ProcessBrushStamps;
+            if (previewChanged) SceneView.RepaintAll();
             Repaint();
+        }
+
+        private void ClearBrushStamps()
+        {
+            EditorApplication.update -= ProcessBrushStamps;
+            _brushSearch?.Dispose();
+            _brushSearch = null;
+            _brushStamps.Clear();
         }
 
         public void EndStroke()
         {
             _stroke = null;
-            _engine = null;
+            _strokeView = null;
             if (_control != 0 && GUIUtility.hotControl == _control) GUIUtility.hotControl = 0;
             _control = 0;
         }
 
         public void ConfirmPreview()
         {
+            if (_brushStamps.Count > 0) return;
             EndStroke();
             if (!ValidScene || _scene != SceneManager.GetActiveScene()) { CancelPreview(); return; }
             if (outputParent != null && (EditorUtility.IsPersistent(outputParent) || outputParent.gameObject.scene != _scene))
@@ -277,48 +372,78 @@ namespace Member.KYM.Scripts.Editor
         public void CancelPreview()
         {
             EndStroke();
+            ClearBrushStamps();
+            _brushSource = null;
+            _scene = default;
             _batches.Clear();
             SceneView.RepaintAll();
         }
 
-        private void DuringSceneGUI(SceneView view)
+        private void HandleSceneInput(SceneView view)
         {
             if (!ValidScene) return;
             if (_scene.IsValid() && _scene != SceneManager.GetActiveScene()) CancelPreview();
             var input = Event.current;
             if (input.type == EventType.KeyDown && input.keyCode == KeyCode.Escape && (_painting || _batches.Count > 0))
             { CancelPreview(); _painting = false; input.Use(); Repaint(); return; }
-            if (input.type == EventType.Repaint)
-            {
-                Handles.color = new Color(.2f, 1f, .55f, .7f);
-                foreach (var p in Pending)
-                    using (new Handles.DrawingScope(Matrix4x4.TRS(p.Center, p.Rotation, Vector3.one)))
-                        Handles.DrawWireCube(Vector3.zero, p.HalfSize * 2);
-            }
-            if (!_painting) return;
-            int control = GUIUtility.GetControlID(FocusType.Passive);
-            if (input.type == EventType.Layout && !input.alt) HandleUtility.AddDefaultControl(control);
-            if (input.rawType == EventType.MouseUp && input.button == 0 && _stroke != null)
-            { EndStroke(); input.Use(); return; }
-            if (input.alt || input.button > 0) return;
+            if (!_painting || (_strokeView != null && _strokeView != view)) return;
+
+            int control = GUIUtility.GetControlID(BrushControlHint, FocusType.Passive);
+            if (input.type == EventType.MouseMove) { view.Repaint(); return; }
+            if (input.rawType == EventType.MouseUp && input.button == 0 && _strokeView == view)
+            { EndStroke(); if (input.type != EventType.Used) input.Use(); return; }
+            if (input.alt || input.button != 0) return;
+            bool start = input.type == EventType.MouseDown && _stroke == null && GUIUtility.hotControl == 0;
+            bool drag = input.type == EventType.MouseDrag && _strokeView == view && GUIUtility.hotControl == _control;
+            if (!start && !drag) return;
+
+            // 선택 도구가 입력을 처리하기 전에 브러시가 좌클릭을 받는다.
+            Ray ray = HandleUtility.GUIPointToWorldRay(input.mousePosition);
+            input.Use();
             try
             {
-                _engine ??= NewEngine(options.brushSelectedOnly, options.seed);
-                if (!_engine.RaySurface(HandleUtility.GUIPointToWorldRay(input.mousePosition), out var hit)) return;
-                if (input.type == EventType.Repaint)
+                var source = _stroke?.Source ?? GetBrushSource();
+                if (start && !source.HasPrefabs)
+                { _status = "배치할 프리팹을 등록하고 비중을 0보다 크게 설정하세요."; Repaint(); return; }
+                if (!source.RaySurface(ray, out var hit))
                 {
-                    Handles.color = new Color(.25f, 1f, .55f, .12f);
-                    Handles.DrawSolidDisc(hit.point, hit.normal, options.brushRadius);
-                    Handles.color = Color.green;
-                    Handles.DrawWireDisc(hit.point, hit.normal, options.brushRadius);
+                    if (start) { _status = "커서 아래에 배치할 표면이 없습니다. 배치 표면 레이어를 확인하세요."; Repaint(); }
+                    return;
                 }
-                if (input.type == EventType.MouseDown && input.button == 0)
-                { BeginStroke(hit.point); _control = control; GUIUtility.hotControl = control; input.Use(); }
-                else if (input.type == EventType.MouseDrag && _stroke != null && GUIUtility.hotControl == _control)
-                { ContinueStroke(hit.point); input.Use(); }
-                if (input.type == EventType.MouseMove || input.type == EventType.MouseDrag) view.Repaint();
+                if (start)
+                {
+                    BeginStroke(hit.point);
+                    _strokeView = view;
+                    _control = control;
+                    GUIUtility.hotControl = control;
+                }
+                else ContinueStroke(hit.point);
+                view.Repaint();
             }
-            catch (Exception ex) { EndStroke(); _status = ex.Message; Repaint(); }
+            catch (Exception ex) { EndStroke(); ClearBrushStamps(); _brushSource = null; _status = ex.Message; Repaint(); }
+        }
+
+        private PropPlacementEngine GetBrushSource() => _brushSource ??= NewEngine(options.brushSelectedOnly, options.seed);
+
+        private void DrawScenePreview(SceneView view)
+        {
+            if (!ValidScene || Event.current.type != EventType.Repaint) return;
+            Handles.color = new Color(.2f, 1f, .55f, .7f);
+            foreach (var p in Pending)
+                using (new Handles.DrawingScope(Matrix4x4.TRS(p.Center, p.Rotation, Vector3.one)))
+                    Handles.DrawWireCube(Vector3.zero, p.HalfSize * 2);
+            if (!_painting || Event.current.alt) return;
+
+            try
+            {
+                var source = _stroke?.Source ?? GetBrushSource();
+                if (!source.RaySurface(HandleUtility.GUIPointToWorldRay(Event.current.mousePosition), out var hit)) return;
+                Handles.color = new Color(.25f, 1f, .55f, .12f);
+                Handles.DrawSolidDisc(hit.point, hit.normal, options.brushRadius);
+                Handles.color = Color.green;
+                Handles.DrawWireDisc(hit.point, hit.normal, options.brushRadius);
+            }
+            catch (Exception ex) { _status = ex.Message; Repaint(); }
         }
     }
 }

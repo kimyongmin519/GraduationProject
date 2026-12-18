@@ -56,8 +56,10 @@ namespace Member.KYM.Scripts.Editor
         readonly List<Occupant> _occupied = new();
         readonly List<PropPrefabEntry> _palette;
         readonly System.Random _random;
+        readonly float _surfaceRayTop;
         float _area;
         public int SurfaceCount => _selected.Count;
+        internal bool HasPrefabs => _palette.Count > 0;
         public int ExistingCount { get; private set; }
         public string RejectionSummary => $"표면 {NoSurface} / 경사 {SlopeRejected} / 가장자리 {EdgeRejected} / 간격 {SpacingRejected} / 장애물 {ObstacleRejected}";
         public int NoSurface, SlopeRejected, EdgeRejected, SpacingRejected, ObstacleRejected;
@@ -86,9 +88,26 @@ namespace Member.KYM.Scripts.Editor
                 _supportObjects.Add(filter.gameObject);
                 _area += surface.bounds.size.x * surface.bounds.size.z;
             }
+            _surfaceRayTop = _surfaces.Count == 0 ? 1000 : _surfaces.Max(s => s.bounds.max.y) + 10;
             CollectOccupants();
             ExistingCount = _occupied.Count;
             if (pending != null) foreach (var p in pending) AddOccupied(p);
+        }
+
+        internal PropPlacementEngine(PropPlacementEngine source, int seed, IEnumerable<PropPlacement> pending)
+        {
+            _scene = source._scene;
+            _options = source._options;
+            _surfaces = source._surfaces;
+            _selected = source._selected;
+            _supportObjects = source._supportObjects;
+            _palette = source._palette;
+            _area = source._area;
+            _surfaceRayTop = source._surfaceRayTop;
+            _random = new System.Random(seed);
+            _occupied.AddRange(source._occupied.Take(source.ExistingCount));
+            ExistingCount = _occupied.Count;
+            foreach (var placement in pending) AddOccupied(placement);
         }
 
         static string HierarchyKey(Transform t)
@@ -178,6 +197,7 @@ namespace Member.KYM.Scripts.Editor
             hit = default;
             float nearest = float.PositiveInfinity;
             Surface found = null;
+            Vector3 normal = default;
             foreach (var surface in _surfaces)
             {
                 if (!surface.bounds.IntersectRay(ray, out var entry) || entry > nearest + .001f) continue;
@@ -187,16 +207,17 @@ namespace Member.KYM.Scripts.Editor
                     if (Mathf.Abs(d - nearest) < .001f && found != null && found.selected && !surface.selected) continue;
                     nearest = d;
                     found = surface;
-                    hit = new SurfaceHit { point = ray.GetPoint(d), normal = triangle.normal, surface = surface.filter.gameObject };
+                    normal = triangle.normal;
                 }
             }
-            return found != null && found.selected;
+            if (found == null || found.filter == null) return false;
+            hit = new SurfaceHit { point = ray.GetPoint(nearest), normal = normal, surface = found.filter.gameObject };
+            return found.selected;
         }
 
         public bool SurfaceAt(float x, float z, out SurfaceHit hit)
         {
-            float top = _surfaces.Count == 0 ? 1000 : _surfaces.Max(s => s.bounds.max.y) + 10;
-            return RaySurface(new Ray(new Vector3(x, top, z), Vector3.down), out hit);
+            return RaySurface(new Ray(new Vector3(x, _surfaceRayTop, z), Vector3.down), out hit);
         }
 
         float Next(float min, float max) => min + (float)_random.NextDouble() * (max - min);
@@ -313,49 +334,73 @@ namespace Member.KYM.Scripts.Editor
         public PropPlacementBatch Generate(int count, string name, Vector3? brushCenter = null)
         {
             var batch = new PropPlacementBatch { Name = name, Requested = count };
-            if (_selected.Count == 0 || _palette.Count == 0) return batch;
+            foreach (var placement in Search(count, brushCenter))
+                if (placement != null) batch.Items.Add(placement);
+            return batch;
+        }
+
+        internal IEnumerable<PropPlacement> Search(int count, Vector3? brushCenter)
+        {
+            if (_selected.Count == 0 || _palette.Count == 0) yield break;
             int budget = Mathf.Min(250000, count * _options.attemptMultiplier);
-            int attempts = 0;
-            while (batch.Items.Count < count && attempts < budget)
+            int placed = 0;
+            PropPlacement best = null;
+            float bestScore = float.NegativeInfinity;
+            for (int attempt = 1; attempt <= budget && placed < count; attempt++)
             {
-                PropPlacement best = null;
-                float bestScore = float.NegativeInfinity;
-                for (int candidate = 0; candidate < 8 && attempts < budget; candidate++, attempts++)
+                if (TryPlacement(SamplePoint(brushCenter), out var placement))
                 {
-                    Vector2 point;
-                    if (brushCenter.HasValue)
-                    {
-                        float angle = Next(0, Mathf.PI * 2), radius = Mathf.Sqrt(Next(0, 1)) * _options.brushRadius;
-                        point = new Vector2(brushCenter.Value.x + Mathf.Cos(angle) * radius, brushCenter.Value.z + Mathf.Sin(angle) * radius);
-                    }
-                    else
-                    {
-                        float choice = Next(0, _area);
-                        var surface = _selected[_selected.Count - 1];
-                        foreach (var s in _selected) { choice -= s.bounds.size.x * s.bounds.size.z; if (choice <= 0) { surface = s; break; } }
-                        point = new Vector2(Next(surface.bounds.min.x, surface.bounds.max.x), Next(surface.bounds.min.z, surface.bounds.max.z));
-                    }
-                    if (_occupied.Count > 0 && Next(0, 1) < _options.clustering)
-                    {
-                        var anchor = _occupied[_random.Next(_occupied.Count)];
-                        float angle = Next(0, Mathf.PI * 2), radius = Mathf.Sqrt(Next(0, 1)) * _options.clusterRadius;
-                        var clustered = new Vector2(anchor.center.x + Mathf.Cos(angle) * radius, anchor.center.z + Mathf.Sin(angle) * radius);
-                        if (!brushCenter.HasValue || Vector2.Distance(clustered, new Vector2(brushCenter.Value.x, brushCenter.Value.z)) <= _options.brushRadius)
-                            point = clustered;
-                    }
-                    if (!TryPlacement(point, out var p)) continue;
-                    float gap = Clearance(p);
+                    float gap = Clearance(placement);
                     float score = (1 - _options.clustering) * Mathf.Min(gap, _options.clusterRadius * 2) +
                         _options.clustering * (1f / (1 + Mathf.Max(0, gap))) + Next(0, .15f);
-                    if (score <= bestScore) continue;
-                    best = p;
-                    bestScore = score;
+                    if (score > bestScore)
+                    {
+                        best = placement;
+                        bestScore = score;
+                    }
                 }
-                if (best == null) continue;
-                batch.Items.Add(best);
-                AddOccupied(best);
+
+                // 후보 하나마다 실행을 돌려주고, 후보 묶음의 평가가 끝날 때만 배치를 확정한다.
+                if (attempt % 8 != 0 && attempt < budget)
+                {
+                    yield return null;
+                    continue;
+                }
+                if (best != null)
+                {
+                    AddOccupied(best);
+                    placed++;
+                }
+                yield return best;
+                best = null;
+                bestScore = float.NegativeInfinity;
             }
-            return batch;
+        }
+
+        Vector2 SamplePoint(Vector3? brushCenter)
+        {
+            Vector2 point;
+            if (brushCenter.HasValue)
+            {
+                float angle = Next(0, Mathf.PI * 2), radius = Mathf.Sqrt(Next(0, 1)) * _options.brushRadius;
+                point = new Vector2(brushCenter.Value.x + Mathf.Cos(angle) * radius, brushCenter.Value.z + Mathf.Sin(angle) * radius);
+            }
+            else
+            {
+                float choice = Next(0, _area);
+                var surface = _selected[_selected.Count - 1];
+                foreach (var s in _selected) { choice -= s.bounds.size.x * s.bounds.size.z; if (choice <= 0) { surface = s; break; } }
+                point = new Vector2(Next(surface.bounds.min.x, surface.bounds.max.x), Next(surface.bounds.min.z, surface.bounds.max.z));
+            }
+            if (_occupied.Count > 0 && Next(0, 1) < _options.clustering)
+            {
+                var anchor = _occupied[_random.Next(_occupied.Count)];
+                float angle = Next(0, Mathf.PI * 2), radius = Mathf.Sqrt(Next(0, 1)) * _options.clusterRadius;
+                var clustered = new Vector2(anchor.center.x + Mathf.Cos(angle) * radius, anchor.center.z + Mathf.Sin(angle) * radius);
+                if (!brushCenter.HasValue || Vector2.Distance(clustered, new Vector2(brushCenter.Value.x, brushCenter.Value.z)) <= _options.brushRadius)
+                    point = clustered;
+            }
+            return point;
         }
 
         public static List<GameObject> Commit(PropPlacementBatch batch, Scene scene, Transform parent)

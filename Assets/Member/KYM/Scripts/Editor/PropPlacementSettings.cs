@@ -23,6 +23,7 @@ namespace Member.KYM.Scripts.Editor
         public float density = .35f;
         public int count = 100;
         public float minimumGap = .25f;
+        public float overlapAllowance = 1f;
         public float clustering = .2f;
         public float clusterRadius = 3f;
         public Vector2 scaleRange = new(.8f, 1.2f);
@@ -36,6 +37,9 @@ namespace Member.KYM.Scripts.Editor
         public bool alignToSurface;
         public bool correctPivot = true;
         public bool brushSelectedOnly;
+        public bool eraseMode;
+        public float erasePercentage = 50f;
+        public float placementPercentage = 50f;
         public int attemptMultiplier = 50;
 
         public void Clamp()
@@ -45,6 +49,9 @@ namespace Member.KYM.Scripts.Editor
             density = Mathf.Clamp(density, .01f, 20f);
             count = Mathf.Clamp(count, 1, 5000);
             minimumGap = Mathf.Max(0, minimumGap);
+            overlapAllowance = Mathf.Clamp01(overlapAllowance);
+            erasePercentage = Mathf.Clamp(erasePercentage, 0, 100);
+            placementPercentage = Mathf.Clamp(placementPercentage, 0, 100);
             clusterRadius = Mathf.Max(.1f, clusterRadius);
             scaleRange.x = Mathf.Max(.01f, scaleRange.x);
             scaleRange.y = Mathf.Max(scaleRange.x, scaleRange.y);

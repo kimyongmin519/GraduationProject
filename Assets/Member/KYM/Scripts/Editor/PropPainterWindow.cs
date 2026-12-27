@@ -32,6 +32,8 @@ namespace Member.KYM.Scripts.Editor
         private readonly List<PropPlacementBatch> _batches = new();
         private readonly Queue<(BrushStroke Stroke, Vector3 Point)> _brushStamps = new();
         private PropPlacementEngine _brushSource;
+        private PropPlacementEngine _eraseSurface;
+        private PropErasureEngine _eraser;
         private IEnumerator<PropPlacement> _brushSearch;
         private BrushStroke _stroke;
         private SceneView _strokeView;
@@ -124,6 +126,9 @@ namespace Member.KYM.Scripts.Editor
             options.brushSelectedOnly = EditorGUILayout.Toggle("브러시도 선택 표면만", options.brushSelectedOnly);
             options.count = EditorGUILayout.IntField("자동 배치 개수", options.count);
             options.minimumGap = EditorGUILayout.FloatField("프랍 사이 최소 여유 (m)", options.minimumGap);
+            options.overlapAllowance = EditorGUILayout.Slider(new GUIContent("프랍 겹침 허용",
+                "0은 외곽이 닿는 거리, 1은 중심이 같은 배치까지 허용합니다. 최소 여유는 별도로 적용됩니다."),
+                options.overlapAllowance, 0, 1);
             options.clustering = EditorGUILayout.Slider("군집 정도", options.clustering, 0, 1);
             options.scaleRange = EditorGUILayout.Vector2Field("크기 배율 범위", options.scaleRange);
             options.yawRange = EditorGUILayout.Vector2Field("Y 회전 범위 (도)", options.yawRange);
@@ -152,7 +157,10 @@ namespace Member.KYM.Scripts.Editor
                 SaveSettings();
             }
             EditorGUILayout.Space();
-            EditorGUILayout.HelpBox("브러시는 씬 뷰에서 좌클릭하거나 드래그합니다. 초록 상자를 확인한 뒤 배치 확정을 누르세요.\n"
+            EditorGUILayout.HelpBox(options.eraseMode
+                ? "목록에 등록한 프리팹의 위치가 브러시 반경 안에 들어오면 지우기 비율에 따라 즉시 지웁니다. 배치 비중이 0인 항목도 포함합니다.\n"
+                    + "좌클릭·드래그로 지우고 Ctrl+Z / Ctrl+Y로 드래그 한 번씩 되돌리거나 다시 적용합니다. Esc는 브러시를 종료합니다."
+                : "브러시는 씬 뷰에서 좌클릭하거나 드래그합니다. 초록 상자를 확인한 뒤 배치 확정을 누르세요.\n"
                 + "Alt / 중간·오른쪽 버튼은 화면 조작, Esc는 미리보기 취소입니다. 확정 후 Ctrl+Z / Ctrl+Y는 드래그 단위로 적용됩니다.\n"
                 + "크기는 프리팹 원래 크기에 곱합니다. 씬 저장은 직접 실행하세요.", MessageType.None);
             EditorGUILayout.EndScrollView();
@@ -160,9 +168,43 @@ namespace Member.KYM.Scripts.Editor
 
         private void DrawBrushControls()
         {
+            using (new EditorGUI.DisabledScope(_brushStamps.Count > 0))
+            {
+                bool eraseMode = GUILayout.Toolbar(options.eraseMode ? 1 : 0, new[] { "배치", "지우기" }) == 1;
+                if (eraseMode != options.eraseMode)
+                {
+                    EndStroke();
+                    options.eraseMode = eraseMode;
+                    _brushSource = null;
+                    _status = eraseMode ? "등록된 프리팹을 좌클릭·드래그로 지웁니다. Ctrl+Z로 복구할 수 있습니다."
+                        : "씬 뷰를 좌클릭·드래그해서 배치 미리보기를 만드세요.";
+                    SaveSettings();
+                    SceneView.RepaintAll();
+                }
+            }
+            EditorGUI.BeginChangeCheck();
+            if (options.eraseMode)
+            {
+                options.erasePercentage = EditorGUILayout.Slider(new GUIContent("지우기 비율 (%)",
+                    "프랍마다 적용할 삭제 확률입니다. 같은 드래그에서는 프랍당 한 번 판정하며, 50%는 약 절반을 지웁니다."),
+                    options.erasePercentage, 0, 100);
+            }
+            else
+            {
+                options.placementPercentage = EditorGUILayout.Slider(new GUIContent("배치 비율 (%)",
+                    "밀도 또는 자동 배치 개수로 계산한 요청마다 한 번 적용할 배치 확률입니다. 50%는 약 절반을 선택합니다."),
+                    options.placementPercentage, 0, 100);
+            }
+            if (EditorGUI.EndChangeCheck())
+            {
+                if (options.eraseMode) EndStroke();
+                else CancelPreview();
+                SaveSettings();
+            }
             using (new EditorGUI.DisabledScope(!ValidScene))
             {
-                bool nextPainting = GUILayout.Toggle(_painting, _painting ? "브러시 모드 켜짐" : "브러시 모드 시작", "Button");
+                string brushName = options.eraseMode ? "지우기 브러시" : "배치 브러시";
+                bool nextPainting = GUILayout.Toggle(_painting, _painting ? brushName + " 켜짐" : brushName + " 시작", "Button");
                 if (nextPainting != _painting) { EndStroke(); _painting = nextPainting; _brushSource = null; SceneView.RepaintAll(); }
                 using (new EditorGUI.DisabledScope(_brushStamps.Count > 0))
                     if (GUILayout.Button("선택한 플랫폼에 자동 배치 미리보기")) AutoPreview();
@@ -174,7 +216,7 @@ namespace Member.KYM.Scripts.Editor
             EditorGUILayout.BeginHorizontal();
             using (new EditorGUI.DisabledScope(!ValidScene || _brushStamps.Count > 0 || !Pending.Any()))
                 if (GUILayout.Button("배치 확정")) ConfirmPreview();
-            if (GUILayout.Button("미리보기 취소")) { CancelPreview(); _status = "미리보기를 취소했습니다. 씬은 변경되지 않았습니다."; }
+            if (GUILayout.Button("미리보기 취소")) { CancelPreview(); _status = "미리보기를 취소했습니다."; }
             EditorGUILayout.EndHorizontal();
         }
 
@@ -235,8 +277,8 @@ namespace Member.KYM.Scripts.Editor
                 EditorUtility.DisplayProgressBar("프랍 배치", "메시 표면과 빈 공간을 검사하고 있습니다.", .3f);
                 var batch = engine.Generate(options.count, "프랍 자동 배치");
                 _batches.Add(batch);
-                _status = $"요청 {batch.Requested}개 중 {batch.Items.Count}개 배치 가능 · 표면 {engine.SurfaceCount}개\n"
-                    + (batch.Items.Count < batch.Requested ? "자리 또는 탐색 횟수가 부족합니다. 간격·크기·조건을 조절하세요.\n" : "")
+                _status = $"요청 {batch.Requested}개 중 {batch.Items.Count}개 배치 가능 · 비율 {options.placementPercentage:0.#}% · 표면 {engine.SurfaceCount}개\n"
+                    + (batch.Items.Count < batch.Requested ? "배치 비율과 표면·간격·장애물 조건에 따라 개수가 줄어들 수 있습니다.\n" : "")
                     + engine.RejectionSummary;
             }
             catch (Exception ex) { _status = ex.Message; Debug.LogException(ex); }
@@ -248,6 +290,15 @@ namespace Member.KYM.Scripts.Editor
         public void BeginStroke(Vector3 point)
         {
             _brushSource ??= NewEngine(options.brushSelectedOnly, options.seed);
+            if (options.eraseMode)
+            {
+                _eraseSurface = _brushSource;
+                _eraser = new PropErasureEngine(_scene, options.prefabs, options.erasePercentage,
+                    unchecked(options.seed + _strokeIndex++));
+                _lastPoint = point;
+                EraseTo(point);
+                return;
+            }
             _stroke = new BrushStroke(_brushSource, unchecked(options.seed + _strokeIndex++));
             _batches.Add(_stroke.Batch);
             _lastPoint = point;
@@ -258,12 +309,23 @@ namespace Member.KYM.Scripts.Editor
 
         public void ContinueStroke(Vector3 point)
         {
+            if (_eraser != null) { EraseTo(point); return; }
             if (_stroke == null) return;
             float distance = Vector3.Distance(_lastPoint, point);
             int steps = Mathf.Min(100, Mathf.FloorToInt(distance / options.strokeSpacing));
             if (steps == 0) return;
             Vector3 direction = (point - _lastPoint).normalized;
             for (int i = 0; i < steps; i++) { _lastPoint += direction * options.strokeSpacing; EnqueueStamp(_lastPoint); }
+        }
+
+        private void EraseTo(Vector3 point)
+        {
+            _eraser.Erase(_lastPoint, point, options.brushRadius);
+            _lastPoint = point;
+            _brushSource = null;
+            _status = $"이번 드래그: {_eraser.ErasedCount}개 지움 · 비율 {options.erasePercentage:0.#}% · Ctrl+Z로 복구";
+            SceneView.RepaintAll();
+            Repaint();
         }
 
         private void EnqueueStamp(Vector3 point)
@@ -313,7 +375,7 @@ namespace Member.KYM.Scripts.Editor
                     }
                 }
                 if (processed != null)
-                    _status = $"이번 드래그: 요청 {processed.Batch.Requested}개 / 배치 가능 {processed.Batch.Items.Count}개\n{processed.Engine.RejectionSummary}";
+                    _status = $"이번 드래그: 요청 {processed.Batch.Requested}개 / 배치 가능 {processed.Batch.Items.Count}개 · 비율 {options.placementPercentage:0.#}%\n{processed.Engine.RejectionSummary}";
             }
             catch (Exception ex)
             {
@@ -337,6 +399,9 @@ namespace Member.KYM.Scripts.Editor
 
         public void EndStroke()
         {
+            _eraser?.EndStroke();
+            _eraser = null;
+            _eraseSurface = null;
             _stroke = null;
             _strokeView = null;
             if (_control != 0 && GUIUtility.hotControl == _control) GUIUtility.hotControl = 0;
@@ -393,7 +458,7 @@ namespace Member.KYM.Scripts.Editor
             if (input.rawType == EventType.MouseUp && input.button == 0 && _strokeView == view)
             { EndStroke(); if (input.type != EventType.Used) input.Use(); return; }
             if (input.alt || input.button != 0) return;
-            bool start = input.type == EventType.MouseDown && _stroke == null && GUIUtility.hotControl == 0;
+            bool start = input.type == EventType.MouseDown && _stroke == null && _eraser == null && GUIUtility.hotControl == 0;
             bool drag = input.type == EventType.MouseDrag && _strokeView == view && GUIUtility.hotControl == _control;
             if (!start && !drag) return;
 
@@ -402,8 +467,8 @@ namespace Member.KYM.Scripts.Editor
             input.Use();
             try
             {
-                var source = _stroke?.Source ?? GetBrushSource();
-                if (start && !source.HasPrefabs)
+                var source = _eraseSurface ?? _stroke?.Source ?? GetBrushSource();
+                if (start && !options.eraseMode && !source.HasPrefabs)
                 { _status = "배치할 프리팹을 등록하고 비중을 0보다 크게 설정하세요."; Repaint(); return; }
                 if (!source.RaySurface(ray, out var hit))
                 {
@@ -436,11 +501,11 @@ namespace Member.KYM.Scripts.Editor
 
             try
             {
-                var source = _stroke?.Source ?? GetBrushSource();
+                var source = _eraseSurface ?? _stroke?.Source ?? GetBrushSource();
                 if (!source.RaySurface(HandleUtility.GUIPointToWorldRay(Event.current.mousePosition), out var hit)) return;
-                Handles.color = new Color(.25f, 1f, .55f, .12f);
+                Handles.color = options.eraseMode ? new Color(1f, .25f, .2f, .12f) : new Color(.25f, 1f, .55f, .12f);
                 Handles.DrawSolidDisc(hit.point, hit.normal, options.brushRadius);
-                Handles.color = Color.green;
+                Handles.color = options.eraseMode ? Color.red : Color.green;
                 Handles.DrawWireDisc(hit.point, hit.normal, options.brushRadius);
             }
             catch (Exception ex) { _status = ex.Message; Repaint(); }

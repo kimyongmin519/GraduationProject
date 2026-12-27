@@ -390,15 +390,32 @@ half PowderEffect(half cloudDensity, half cosAngle, half intensity)
 }
 
 // 카메라 이동과 관계없이 고정된 격자를 바람에 따라 이동시킨다.
+float3 GetCloudVoxelCoordinatesWS(float3 positionWS)
+{
+    // 큰 지구 좌표를 왕복하지 않고 지표면 기준의 작은 좌표에서 계산한다.
+    positionWS -= float3(_PlanetCenterPosition.x, _PlanetCenterPosition.y + _EarthRadius, _PlanetCenterPosition.z);
+#ifndef _LOCAL_VOLUMETRIC_CLOUDS
+    positionWS.xz += _WorldSpaceCameraPos.xz;
+#endif
+    positionWS += float3(_WindVector.x, 0.0, _WindVector.y) * _MediumWindSpeed;
+    positionWS.y += _VerticalShapeWindDisplacement;
+    return positionWS / max(_VoxelSettings.y, 10.0);
+}
+
 float3 GetCloudVoxelCoordinates(float3 positionPS)
 {
+    return GetCloudVoxelCoordinatesWS(positionPS + _PlanetCenterPosition);
+}
+
+float3 GetCloudVoxelCenterPS(float3 cell)
+{
+    float3 positionPS = (cell + 0.5) * max(_VoxelSettings.y, 10.0);
+    positionPS -= float3(_WindVector.x, 0.0, _WindVector.y) * _MediumWindSpeed;
+    positionPS.y += _EarthRadius - _VerticalShapeWindDisplacement;
 #ifndef _LOCAL_VOLUMETRIC_CLOUDS
-    positionPS.xz += _WorldSpaceCameraPos.xz;
+    positionPS.xz -= _WorldSpaceCameraPos.xz;
 #endif
-    positionPS.y -= _EarthRadius;
-    positionPS += float3(_WindVector.x, 0.0, _WindVector.y) * _MediumWindSpeed;
-    positionPS.y += _VerticalShapeWindDisplacement;
-    return positionPS / max(_VoxelSettings.y, 10.0);
+    return positionPS;
 }
 
 // Function that evaluates the cloud properties at a given absolute world space position

@@ -417,6 +417,7 @@ public class VolumetricCloudsURP : ScriptableRendererFeature
 
         private static readonly int numPrimarySteps = Shader.PropertyToID("_NumPrimarySteps");
         private static readonly int voxelSettings = Shader.PropertyToID("_VoxelSettings");
+        private static readonly int voxelShadowBrightness = Shader.PropertyToID("_VoxelShadowBrightness");
         private static readonly int numLightSteps = Shader.PropertyToID("_NumLightSteps");
         private static readonly int maxStepSize = Shader.PropertyToID("_MaxStepSize");
         private static readonly int highestCloudAltitude = Shader.PropertyToID("_HighestCloudAltitude");
@@ -618,6 +619,7 @@ public class VolumetricCloudsURP : ScriptableRendererFeature
             cloudsMaterial.SetFloat(densityMultiplier, cloudsVolume.densityMultiplier.value * cloudsVolume.densityMultiplier.value * 2.0f);
             cloudsMaterial.SetVector(voxelSettings, new Vector4(cloudsVolume.voxelClouds.value ? 1.0f : 0.0f,
                 cloudsVolume.voxelSize.value, cloudsVolume.voxelDensityThreshold.value, cloudsVolume.voxelShadeSteps.value));
+            cloudsMaterial.SetFloat(voxelShadowBrightness, cloudsVolume.voxelShadowBrightness.value);
             cloudsMaterial.SetFloat(powderEffectIntensity, cloudsVolume.powderEffectIntensity.value);
             cloudsMaterial.SetFloat(shapeScale, cloudsVolume.shapeScale.value);
             cloudsMaterial.SetFloat(shapeFactor, cloudsVolume.shapeFactor.value);

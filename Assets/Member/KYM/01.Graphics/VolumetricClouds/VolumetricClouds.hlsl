@@ -73,10 +73,14 @@ VolumetricRayResult TraceVolumetricRay(CloudRay cloudRay)
 
             // Current position for the evaluation, apply blue noise to start position
             bool voxelMode = _VoxelSettings.x > 0.5;
-            float3 voxelSurfaceNormal = float3(0.0, -1.0, 0.0);
-            float3 voxelEntryNormal = voxelSurfaceNormal;
             float currentDistance = voxelMode ? 0.0 : cloudRay.integrationNoise;
             float3 currentPositionWS = cloudRay.originWS + (rayMarchRange.start + currentDistance) * cloudRay.direction;
+            float3 voxelGrid = GetCloudVoxelCoordinatesWS(currentPositionWS);
+            float3 voxelCell = floor(voxelGrid);
+            float3 voxelSign = step(0.0, cloudRay.direction) * 2.0 - 1.0;
+            float3 voxelDelta = max(_VoxelSettings.y, 10.0) / max(abs(cloudRay.direction), 0.000001);
+            float3 voxelNext = (voxelCell + step(0.0, cloudRay.direction) - voxelGrid) * voxelSign * voxelDelta;
+            voxelNext = lerp(voxelNext, float3(1e10, 1e10, 1e10), step(abs(cloudRay.direction), 0.000001));
 
             // Initialize the values for the optimized ray marching
             bool activeSampling = true;
@@ -93,21 +97,14 @@ VolumetricRayResult TraceVolumetricRay(CloudRay cloudRay)
 
                 // Accumulate in WS and convert at each iteration to avoid precision issues
                 float3 currentPositionPS = ConvertToPS(currentPositionWS);
-                float3 nextVoxelNormal = voxelEntryNormal;
+                float3 voxelCrossed = 0.0;
                 if (voxelMode)
                 {
-                    // 각 블록 경계까지 적분하고 중심에서 밀도를 조회해 각진 윤곽을 유지한다.
-                    float3 grid = GetCloudVoxelCoordinates(currentPositionPS);
-                    float3 direction = cloudRay.direction;
-                    float3 boundary = floor(grid + sign(direction) * 0.0001) + step(0.0, direction);
-                    float3 distances = (boundary - grid) * _VoxelSettings.y
-                        / ((step(0.0, direction) * 2.0 - 1.0) * max(abs(direction), 0.000001));
-                    distances = lerp(distances, float3(1e10, 1e10, 1e10), step(abs(direction), 0.000001));
-                    float3 exitAxis = distances.x <= min(distances.y, distances.z) ? float3(1, 0, 0)
-                        : (distances.y <= distances.z ? float3(0, 1, 0) : float3(0, 0, 1));
-                    nextVoxelNormal = -sign(direction) * exitAxis;
-                    stepS = min(max(min(distances.x, min(distances.y, distances.z)), 0.01), totalDistance - currentDistance);
-                    currentPositionPS += direction * (stepS * 0.5);
+                    // 블록 번호와 경계 도착 시간을 추적해 경계의 중복 조회와 틈을 방지한다.
+                    float crossing = min(voxelNext.x, min(voxelNext.y, voxelNext.z));
+                    voxelCrossed = step(voxelNext, crossing + 0.0001);
+                    stepS = min(max(crossing - currentDistance, 0.0), totalDistance - currentDistance);
+                    currentPositionPS = GetCloudVoxelCenterPS(voxelCell);
                 }
 
                 // Should we be evaluating the clouds or just doing the large ray marching
@@ -120,13 +117,8 @@ VolumetricRayResult TraceVolumetricRay(CloudRay cloudRay)
                     // Apply the fade in function to the density
                     properties.density *= densityAttenuationValue;
 
-                    if (properties.density > CLOUD_DENSITY_TRESHOLD)
+                    if (properties.density > CLOUD_DENSITY_TRESHOLD && (!voxelMode || stepS > 0.0))
                     {
-                        if (voxelMode && meanDistanceDivider == 0.0)
-                        {
-                            // 처음 만나는 블록 면을 찾아 옆면과 밑면의 명암을 구분한다.
-                            voxelSurfaceNormal = voxelEntryNormal;
-                        }
                         // Contribute to the average depth (must be done first in case we end up inside a cloud at the next step)
                         half transmitanceXdensity = volumetricRay.transmittance * properties.density;
                         volumetricRay.meanDistance += (rayMarchRange.start + currentDistance) * transmitanceXdensity;
@@ -150,10 +142,11 @@ VolumetricRayResult TraceVolumetricRay(CloudRay cloudRay)
 
                     if (voxelMode)
                     {
-                        currentPositionWS += cloudRay.direction * stepS;
                         currentDistance += stepS;
+                        currentPositionWS = cloudRay.originWS + (rayMarchRange.start + currentDistance) * cloudRay.direction;
+                        voxelCell += voxelSign * voxelCrossed;
+                        voxelNext += voxelDelta * voxelCrossed;
                         currentIndex++;
-                        voxelEntryNormal = nextVoxelNormal;
                         continue;
                     }
 
@@ -228,15 +221,19 @@ VolumetricRayResult TraceVolumetricRay(CloudRay cloudRay)
                 volumetricRay.scattering += ambient * volumetricRay.ambient;
                 if (voxelMode)
                 {
-                    // 투명도를 제외한 구름 색의 밝기를 단계화하고 색조를 유지한다.
+                    // 불투명도와 분리한 명암에 하한을 적용해 셀 경계가 검게 꺼지는 현상을 방지한다.
                     float opacity = max(1.0 - volumetricRay.transmittance, 0.0001);
                     float3 color = volumetricRay.scattering / opacity;
                     float brightness = dot(color, float3(0.2126, 0.7152, 0.0722));
-                    float reference = max(dot(sunColor + ambient, float3(0.2126, 0.7152, 0.0722)), 0.0001);
+                    float3 referenceColor = max(ambient + sunColor * 0.25, 0.0);
+                    float reference = max(dot(referenceColor, float3(0.2126, 0.7152, 0.0722)), 0.0001);
                     float levels = max(_VoxelSettings.w - 1.0, 1.0);
-                    float band = floor(saturate(brightness / reference) * levels + 0.5) / levels;
-                    volumetricRay.scattering *= max(band, 0.15) * reference / max(brightness, 0.0001);
-                    volumetricRay.scattering *= 0.55 + 0.45 * saturate(dot(voxelSurfaceNormal, sun.direction));
+                    float minimumBrightness = saturate(_VoxelShadowBrightness);
+                    float normalizedBrightness = saturate((brightness / reference - minimumBrightness)
+                        / max(1.0 - minimumBrightness, 0.0001));
+                    float band = lerp(minimumBrightness, 1.0, floor(normalizedBrightness * levels + 0.5) / levels);
+                    float3 tint = brightness > 0.0001 ? color / brightness : referenceColor / reference;
+                    volumetricRay.scattering = tint * (band * reference * opacity);
                 }
             }
         }

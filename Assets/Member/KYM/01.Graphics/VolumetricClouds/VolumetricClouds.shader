@@ -3,6 +3,7 @@ Shader "Hidden/Sky/VolumetricClouds"
     Properties
     {
         [HideInInspector] _VoxelSettings("복셀 설정", Vector) = (0,150,0.12,4)
+        [HideInInspector] _VoxelShadowBrightness("복셀 구름 최저 밝기", Float) = 0.3
         [HideInInspector][NoScaleOffset] _CloudLutTexture("Cloud LUT Texture", 2D) = "white" {}
         [HideInInspector][NoScaleOffset] _CloudCurveTexture("Cloud LUT Curve Texture", 2D) = "white" {}
         [NoScaleOffset] _ErosionNoise("Erosion Noise Texture", 3D) = "white" {}

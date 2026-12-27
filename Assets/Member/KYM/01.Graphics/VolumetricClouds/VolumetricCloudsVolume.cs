@@ -28,6 +28,8 @@ public class VolumetricClouds : VolumeComponent, IPostProcessComponent
     public ClampedFloatParameter voxelDensityThreshold = new(0.12f, 0.01f, 0.9f);
     [Tooltip("구름 명암 단계 수입니다.")]
     public ClampedIntParameter voxelShadeSteps = new(4, 2, 8);
+    [Tooltip("복셀 구름의 가장 어두운 명암 단계입니다.")]
+    public ClampedFloatParameter voxelShadowBrightness = new(0.3f, 0.05f, 1.0f);
 
     /// <summary>
     /// Specifies the weather preset in Simple mode.

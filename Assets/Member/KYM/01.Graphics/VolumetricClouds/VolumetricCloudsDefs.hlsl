@@ -4,6 +4,7 @@
 CBUFFER_START(UnityPerMaterial)
 float _Seed;
 float4 _VoxelSettings;
+float _VoxelShadowBrightness;
 half _NumPrimarySteps;
 half _NumLightSteps;
 half _MaxStepSize;

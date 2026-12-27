@@ -19,6 +19,7 @@ class VolumetricCloudsEditor : VolumeComponentEditor
     SerializedDataParameter m_Enable;
     SerializedDataParameter m_LocalClouds;
     SerializedDataParameter m_VoxelClouds, m_VoxelSize, m_VoxelDensityThreshold, m_VoxelShadeSteps;
+    SerializedDataParameter m_VoxelShadowBrightness;
 
     // Shape
     //SerializedDataParameter m_CloudControl;
@@ -132,6 +133,7 @@ class VolumetricCloudsEditor : VolumeComponentEditor
         m_VoxelSize = Unpack(o.Find(x => x.voxelSize));
         m_VoxelDensityThreshold = Unpack(o.Find(x => x.voxelDensityThreshold));
         m_VoxelShadeSteps = Unpack(o.Find(x => x.voxelShadeSteps));
+        m_VoxelShadowBrightness = Unpack(o.Find(x => x.voxelShadowBrightness));
 
         // Shape
         //m_CloudControl = Unpack(o.Find(x => x.cloudControl));
@@ -260,6 +262,7 @@ class VolumetricCloudsEditor : VolumeComponentEditor
         PropertyField(m_VoxelSize);
         PropertyField(m_VoxelDensityThreshold);
         PropertyField(m_VoxelShadeSteps);
+        PropertyField(m_VoxelShadowBrightness);
 
     #if URP_PBSKY
         var stack = VolumeManager.instance.stack;

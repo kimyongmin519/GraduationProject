@@ -27,6 +27,7 @@ Shader "KYM/Environment/VoxelFoliage"
         ZWrite On
         ZTest LEqual
         HLSLINCLUDE
+        #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
         #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
         TEXTURE2D(_BaseMap);
         SAMPLER(sampler_BaseMap);

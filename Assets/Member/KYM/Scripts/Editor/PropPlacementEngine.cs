@@ -55,6 +55,8 @@ namespace Member.KYM.Scripts.Editor
         readonly Dictionary<GameObject, Bounds> _prefabBounds = new();
         readonly List<Occupant> _occupied = new();
         readonly List<PropPrefabEntry> _palette;
+        readonly HashSet<GameObject> _prefabSources;
+        readonly Dictionary<Collider, bool> _registeredColliders = new();
         readonly System.Random _random;
         readonly float _surfaceRayTop;
         float _area;
@@ -72,6 +74,7 @@ namespace Member.KYM.Scripts.Editor
             _random = new System.Random(seed);
             _palette = options.prefabs.Where(e => e.prefab != null && e.weight > 0 &&
                 PrefabUtility.IsPartOfPrefabAsset(e.prefab)).ToList();
+            _prefabSources = new HashSet<GameObject>(_palette.Select(entry => entry.prefab));
             var selectedFilters = selection == null ? null : new HashSet<MeshFilter>(selection
                 .Where(g => g != null && g.scene == scene).SelectMany(g => g.GetComponentsInChildren<MeshFilter>()));
             var filters = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshFilter>())
@@ -102,6 +105,8 @@ namespace Member.KYM.Scripts.Editor
             _selected = source._selected;
             _supportObjects = source._supportObjects;
             _palette = source._palette;
+            _prefabSources = source._prefabSources;
+            _registeredColliders = source._registeredColliders;
             _area = source._area;
             _surfaceRayTop = source._surfaceRayTop;
             _random = new System.Random(seed);
@@ -161,7 +166,9 @@ namespace Member.KYM.Scripts.Editor
             {
                 if (!renderer.enabled || renderer.GetComponent<MeshFilter>() == null ||
                     _surfaces.Any(s => s.filter.gameObject == renderer.gameObject)) continue;
-                var prop = PrefabUtility.GetNearestPrefabInstanceRoot(renderer.gameObject) ?? renderer.gameObject;
+                // 최소 간격은 등록된 프리팹끼리 적용하고, 주변 장애물은 지정된 충돌 레이어로 검사한다.
+                var prop = FindRegisteredPrefabRoot(renderer.gameObject, _prefabSources);
+                if (prop == null) continue;
                 if (prop.GetComponentInParent<Animator>() != null || prop.GetComponentInChildren<Animator>() != null) continue;
                 if (groups.TryGetValue(prop, out var bounds)) { bounds.Encapsulate(renderer.bounds); groups[prop] = bounds; }
                 else groups.Add(prop, renderer.bounds);
@@ -171,6 +178,21 @@ namespace Member.KYM.Scripts.Editor
                 var b = item.Value;
                 _occupied.Add(new Occupant { center = b.center, radius = new Vector2(b.extents.x, b.extents.z).magnitude, y = b.min.y });
             }
+        }
+
+        internal static GameObject FindRegisteredPrefabRoot(GameObject instance, HashSet<GameObject> prefabs)
+        {
+            var current = instance.transform;
+            while (current != null)
+            {
+                var root = PrefabUtility.GetNearestPrefabInstanceRoot(current.gameObject);
+                if (root == null) { current = current.parent; continue; }
+                for (var source = PrefabUtility.GetCorrespondingObjectFromSource(root); source != null;
+                    source = PrefabUtility.GetCorrespondingObjectFromSource(source))
+                    if (prefabs.Contains(source)) return root;
+                current = root.transform.parent;
+            }
+            return null;
         }
 
         static bool RayTriangle(Ray ray, Triangle triangle, out float distance)
@@ -200,7 +222,7 @@ namespace Member.KYM.Scripts.Editor
             Vector3 normal = default;
             foreach (var surface in _surfaces)
             {
-                if (!surface.bounds.IntersectRay(ray, out var entry) || entry > nearest + .001f) continue;
+                if (surface.filter == null || !surface.bounds.IntersectRay(ray, out var entry) || entry > nearest + .001f) continue;
                 foreach (var triangle in surface.triangles)
                 {
                     if (!RayTriangle(ray, triangle, out float d) || d > nearest + .001f) continue;
@@ -312,6 +334,7 @@ namespace Member.KYM.Scripts.Editor
             foreach (var collider in Physics.OverlapBox(center, checkHalf, rotation, _options.obstacleMask, QueryTriggerInteraction.Ignore))
             {
                 if (collider.gameObject.scene != _scene || _supportObjects.Contains(collider.gameObject)) continue;
+                if (_options.overlapAllowance > 0 && IsRegisteredCollider(collider)) continue;
                 ObstacleRejected++; return false;
             }
             return true;
@@ -324,9 +347,18 @@ namespace Member.KYM.Scripts.Editor
             {
                 if (Mathf.Abs(occupied.y - p.SurfacePoint.y) > Mathf.Max(2f, p.HalfSize.y * 2f)) continue;
                 float d = Vector2.Distance(new Vector2(p.Center.x, p.Center.z), new Vector2(occupied.center.x, occupied.center.z));
-                distance = Mathf.Min(distance, d - occupied.radius - p.Radius);
+                float requiredDistance = (occupied.radius + p.Radius) * (1 - _options.overlapAllowance);
+                distance = Mathf.Min(distance, d - requiredDistance);
             }
             return distance;
+        }
+
+        bool IsRegisteredCollider(Collider collider)
+        {
+            if (_registeredColliders.TryGetValue(collider, out bool registered)) return registered;
+            registered = FindRegisteredPrefabRoot(collider.gameObject, _prefabSources) != null;
+            _registeredColliders.Add(collider, registered);
+            return registered;
         }
 
         void AddOccupied(PropPlacement p) => _occupied.Add(new Occupant { center = p.Center, radius = p.Radius, y = p.SurfacePoint.y });
@@ -341,7 +373,15 @@ namespace Member.KYM.Scripts.Editor
 
         internal IEnumerable<PropPlacement> Search(int count, Vector3? brushCenter)
         {
-            if (_selected.Count == 0 || _palette.Count == 0) yield break;
+            if (_selected.Count == 0 || _palette.Count == 0 || _options.placementPercentage <= 0) yield break;
+            if (_options.placementPercentage < 100)
+            {
+                // 요청마다 한 번 선택하고, 선택된 개수만 위치를 탐색한다.
+                int selected = 0;
+                for (int i = 0; i < count; i++)
+                    if (_random.NextDouble() * 100 < _options.placementPercentage) selected++;
+                count = selected;
+            }
             int budget = Mathf.Min(250000, count * _options.attemptMultiplier);
             int placed = 0;
             PropPlacement best = null;

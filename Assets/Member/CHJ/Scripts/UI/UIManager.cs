@@ -1,0 +1,121 @@
+using System.Collections.Generic;
+using GGMLib.EventSystem;
+using Member.KDH._03.Scripts.Shop;
+using Member.KYM.Scripts.Player;
+using UnityEngine;
+
+namespace Member.CHJ.Scripts.UI
+{
+    // UI들을 키고 닫고 하는 관리자. Order까지 관리함.
+    [DefaultExecutionOrder(-1000)]
+    public class UIManager : MonoBehaviour
+    {
+        [SerializeField] private GameEventChannelSO uiChannel;
+        [SerializeField] private PlayerInputSO playerInput;
+
+        private readonly Dictionary<UIType, AbstractUI> _uis = new();
+        // 현재 켜진 창. IWindowUI가 아니면 넣지 않음. 아닌 경우 -> 자막, 연출용 HUD
+        private AbstractUI _currentWindow;
+
+        private void Awake()
+        {
+            uiChannel.AddListener<UIRegisterEvent>(HandleRegister);
+            uiChannel.AddListener<UIUnregisterEvent>(HandleUnregister);
+            uiChannel.AddListener<UIOpenEvent>(HandleOpen);
+            uiChannel.AddListener<UICloseEvent>(HandleClose);
+            playerInput.OnMenuKeyPressed += HandleMenuKey;
+            playerInput.OnInventoryKeyPressed += HandleInventoryKey;
+        }
+
+        private void OnDestroy()
+        {
+            uiChannel.RemoveListener<UIRegisterEvent>(HandleRegister);
+            uiChannel.RemoveListener<UIUnregisterEvent>(HandleUnregister);
+            uiChannel.RemoveListener<UIOpenEvent>(HandleOpen);
+            uiChannel.RemoveListener<UICloseEvent>(HandleClose);
+            playerInput.OnMenuKeyPressed -= HandleMenuKey;
+            playerInput.OnInventoryKeyPressed -= HandleInventoryKey;
+            // SO라서 풀지 않으면 다음 씬까지 조작이 막힘
+            foreach (AbstractUI ui in _uis.Values) playerInput.ClearInputRestriction(ui);
+        }
+
+        public bool IsOpen(UIType type) => _uis.TryGetValue(type, out AbstractUI ui) && ui.IsOpen;
+        
+        //type에 맞는 UI를 켜주고 UI의 입력을 활성화 해줌. ui가 인벤
+        public void Open(UIType type)
+        {
+            AbstractUI ui = Find(type);
+            if (ui == null || ui.IsOpen) return;
+
+            // 창을 바꿀 때 조작이 잠깐 풀리지 않게 먼저 막음
+            playerInput.SetInputRestriction(ui, ui.AllowedInputs);
+            if (ui is IWindowUI)
+            {
+                if (_currentWindow != null) Close(_currentWindow.Type);
+                _currentWindow = ui;
+            }
+            ui.Show();
+        }
+
+        public void Close(UIType type)
+        {
+            AbstractUI ui = Find(type);
+            if (ui == null || !ui.IsOpen) return;
+
+            if (_currentWindow == ui) _currentWindow = null;
+            playerInput.ClearInputRestriction(ui);
+            ui.Hide();
+        }
+
+        public void Toggle(UIType type)
+        {
+            if (IsOpen(type)) Close(type);
+            else Open(type);
+        }
+
+        private void HandleRegister(UIRegisterEvent evt)
+        {
+            // 돌려쓰는 객체라 초기화 도중 값이 바뀔 수 있어서 먼저 꺼내둠
+            AbstractUI ui = evt.UI;
+            if (_uis.TryAdd(ui.Type, ui))
+            {
+                ui.Initialize();
+                ui.SetOrder((int)ui.Type);
+            }
+            else Debug.LogError($"{ui.Type} UI가 두 개 이상 있습니다.", ui);
+        }
+
+        private void HandleUnregister(UIUnregisterEvent evt)
+        {
+            AbstractUI ui = evt.UI;
+            _uis.Remove(ui.Type);
+            if (_currentWindow == ui) _currentWindow = null;
+            playerInput.ClearInputRestriction(ui);
+        }
+
+        private void HandleOpen(UIOpenEvent evt) => Open(evt.Type);
+        private void HandleClose(UICloseEvent evt) => Close(evt.Type);
+
+        // ESC: 열린 창을 닫고, 없으면 설정을 엶
+        private void HandleMenuKey()
+        {
+            if (ShopUI.IsOpen) return; // 상점은 ESC를 직접 읽어서 닫힘
+
+            if (_currentWindow != null) Close(_currentWindow.Type);
+            else if (_uis.ContainsKey(UIType.Settings)) Open(UIType.Settings);
+        }
+
+        // Tab
+        private void HandleInventoryKey()
+        {
+            if (_uis.ContainsKey(UIType.Inventory)) Toggle(UIType.Inventory);
+        }
+
+        private AbstractUI Find(UIType type)
+        {
+            if (_uis.TryGetValue(type, out AbstractUI ui)) return ui;
+            Debug.LogWarning($"{type} UI가 없습니다.", this);
+            return null;
+        }
+    }
+}

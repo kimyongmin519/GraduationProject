@@ -1,5 +1,7 @@
 using System;
+using GGMLib.EventSystem;
 using GGMLib.ModuleSystems;
+using GGMLib.SoundSystem;
 using Member.PJM.Scripts.Actor.Stat.Module;
 using Member.PJM.Scripts.Actor.Stat.SO;
 using UnityEngine;
@@ -15,6 +17,7 @@ namespace Member.KYM.Scripts.CombatSystem
         private ActorSubStatSO _runtimeHealth;
         private float _lastCurrentHealth;
         private float _lastMaxHealth;
+        private ModuleOwner _owner;
 
         private ActorSubStatSO Stat => _runtimeHealth ??= _statModule.GetSubStat(healthStat);
         public float CurrentHealth => Stat.CurrentValue;
@@ -24,6 +27,7 @@ namespace Member.KYM.Scripts.CombatSystem
 
         public void Initialize(ModuleOwner owner)
         {
+            _owner = owner;
             _statModule = owner.GetModule<IActorStatModule>();
             Debug.Assert(_statModule != null, "체력 모듈은 Actor 스탯 모듈이 필요합니다.");
         }

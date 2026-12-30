@@ -14,6 +14,8 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
     public class TimelineManager : MonoBehaviour, IInstaller
     {
         [SerializeField] private GameEventChannelSO uiChannel;
+        [Header("종료 화면 복원")]
+        [SerializeField, Min(0f)] private float endFadeOutDuration = 0.35f;
         [Header("길게 눌러 스킵")]
         [SerializeField, Min(0.1f)] private float skipHoldDuration = 1f;
 
@@ -170,10 +172,17 @@ namespace Member.KYM.Scripts.CoreSystem.TimelineSystem
             IsPlaying = false;
             ResetSkipInput();
             bool cancelled = _cancelled;
-            uiChannel.RaiseEvent(TimelineEvents.Ended);
-            OnEnded?.Invoke();
-            if (cancelled) OnCancelled?.Invoke();
-            else OnCompleted?.Invoke();
+            try
+            {
+                uiChannel.RaiseEvent(TimelineEvents.Ended);
+                OnEnded?.Invoke();
+                if (cancelled) OnCancelled?.Invoke();
+                else OnCompleted?.Invoke();
+            }
+            finally
+            {
+                uiChannel.RaiseEvent(SceneLoadEvents.FadeOut.InitData(endFadeOutDuration));
+            }
         }
 
         private void OnDisable()

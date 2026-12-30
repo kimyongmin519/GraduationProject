@@ -7,15 +7,14 @@ using UnityEngine.Serialization;
 namespace Member.PJM.Scripts.Combat
 {
     [DisallowMultipleComponent]
-    [UnityEngine.Scripting.APIUpdating.MovedFrom(true, "Member.PJM.Scripts.Demo", null, null)]
     public class WeaponSweepHitDetector : MonoBehaviour, IModule
     {
         [Header("검 궤적")]
         [SerializeField] private Collider sourceCollider;
         [SerializeField] private Transform bladeStart;
         [SerializeField] private Transform bladeEnd;
+
         [Header("다중 판정 콜라이더")]
-        [Tooltip("비어 있으면 기존 Source Collider 설정을 사용합니다. 캡슐·구 콜라이더를 지원합니다.")]
         [SerializeField] private Collider[] sourceColliders = Array.Empty<Collider>();
         [SerializeField, Min(0.001f)] private float bladeRadius = 0.05f;
         [SerializeField] private LayerMask hitLayers = ~0;
@@ -23,11 +22,10 @@ namespace Member.PJM.Scripts.Combat
         [SerializeField] private string hitTag = "Collidable";
         [SerializeField] private bool drawTrajectory = true;
 
-        [Tooltip("동일 콜라이더를 다시 감지할 수 있는 간격(초)입니다.")]
         [FormerlySerializedAs("sameColliderCooldown")]
         [SerializeField, Min(0f)] private float sameColliderInterval = 0.2f;
 
-        public event Action<Collider, RaycastHit> HitDetected;
+        public event Action<Collider, RaycastHit> OnHitDetected;
 
         public readonly struct BladeFrame
         {
@@ -147,9 +145,8 @@ namespace Member.PJM.Scripts.Combat
             if (_sources.Count == 1 && _sources[0].Collider != sourceCollider)
                 SetSourceCollider(sourceCollider, bladeStart, bladeEnd);
 
-            for (int i = 0; i < _sources.Count; i++)
+            foreach (var source in _sources)
             {
-                HitSource source = _sources[i];
                 if (!source.IsValid)
                 {
                     source.Attacking = false;
@@ -331,10 +328,8 @@ namespace Member.PJM.Scripts.Combat
 
                 float travel = Mathf.Clamp(_castHits[i].distance, 0f, distance);
                 Vector3 origin = from + delta / distance * travel;
-                if (TryGetSurface(other, origin, -delta.normalized, out RaycastHit surface))
-                    ReportHit(source, other, surface);
-                else
-                    ReportHit(source, other, _castHits[i]);
+                ReportHit(source, other,
+                    TryGetSurface(other, origin, -delta.normalized, out RaycastHit surface) ? surface : _castHits[i]);
             }
         }
 
@@ -375,7 +370,7 @@ namespace Member.PJM.Scripts.Combat
                 return;
 
             source.Cooldowns[other] = Time.time + Mathf.Max(0f, sameColliderInterval);
-            HitDetected?.Invoke(other, hit);
+            OnHitDetected?.Invoke(other, hit);
         }
 
         private bool TryGetSurface(Collider other, Vector3 origin, Vector3 fallback, out RaycastHit hit)
@@ -414,11 +409,11 @@ namespace Member.PJM.Scripts.Combat
             return other.Raycast(new Ray(origin + normal * reach, -normal), out hit, reach * 2f);
         }
 
-        private void SetSourceColliderEnabled(HitSource source, bool enabled)
+        private void SetSourceColliderEnabled(HitSource source, bool toggle)
         {
-            if (source.Collider == null || source.Collider.enabled == enabled)
+            if (source.Collider == null || source.Collider.enabled == toggle)
                 return;
-            source.Collider.enabled = enabled;
+            source.Collider.enabled = toggle;
             Physics.SyncTransforms();
         }
 
@@ -444,21 +439,35 @@ namespace Member.PJM.Scripts.Combat
             if (!drawTrajectory)
                 return;
 
+            Matrix4x4 previousMatrix = Gizmos.matrix;
+            Color previousColor = Gizmos.color;
+            Gizmos.matrix = Matrix4x4.identity;
             for (int sourceIndex = 0; sourceIndex < _sources.Count; sourceIndex++)
             {
-                var trajectory = _sources[sourceIndex].Trajectory;
+                HitSource source = _sources[sourceIndex];
+                var trajectory = source.Trajectory;
                 Gizmos.color = sourceIndex % 2 == 0 ? Color.yellow : Color.cyan;
+                Vector3 previousCenter = default;
                 for (int i = 0; i < trajectory.Count; ++i)
                 {
                     BladeFrame frame = trajectory[i];
-                    Vector3 direction = (frame.End - frame.Start).normalized;
-                    Gizmos.DrawLine(frame.Start - direction * frame.Radius,
-                        frame.End + direction * frame.Radius);
-                    if (i <= 0) continue;
-                    Gizmos.DrawLine(trajectory[i - 1].Start, frame.Start);
-                    Gizmos.DrawLine(trajectory[i - 1].End, frame.End);
+                    Vector3 center = (frame.Start + frame.End) * 0.5f;
+                    Vector3 direction = frame.End - frame.Start;
+                    if (source.Collider is CapsuleCollider || source.Collider is SphereCollider)
+                    {
+                        direction = direction.sqrMagnitude > 0.000001f ? direction.normalized : Vector3.up;
+                        Gizmos.DrawLine(frame.Start - direction * frame.Radius,
+                            frame.End + direction * frame.Radius);
+                    }
+                    else
+                        Gizmos.DrawLine(frame.Start, frame.End);
+
+                    if (i > 0) Gizmos.DrawLine(previousCenter, center);
+                    previousCenter = center;
                 }
             }
+            Gizmos.matrix = previousMatrix;
+            Gizmos.color = previousColor;
         }
     }
 }

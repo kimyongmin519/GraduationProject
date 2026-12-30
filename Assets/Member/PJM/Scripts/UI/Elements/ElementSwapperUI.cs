@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using GGMLib.EventSystem;
+using Member.PJM.Scripts.Actor;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.InputSystem;
@@ -14,12 +16,14 @@ namespace Member.PJM.Scripts.UI.Elements
         [Serializable]
         private struct ElementButton
         {
-            [FormerlySerializedAs("Element")] public SelectableElement element;
+            [FormerlySerializedAs("Element")] public ElementType element;
             [FormerlySerializedAs("Button")] public Button button;
+            public ElementDataSO data;
         }
         [SerializeField] private GameObject panel;
         [SerializeField] private ElementButton[] elements;
         [SerializeField] private Key toggleKey = Key.G;
+        [SerializeField] private GameEventChannelSO elementChannel;
 
         private CanvasFadeTarget _canvas;
         private bool _openedCanvas;
@@ -34,8 +38,8 @@ namespace Member.PJM.Scripts.UI.Elements
             foreach (ElementButton entry in elements)
             {
                 if (entry.button == null) continue;
-                SelectableElement element = entry.element;
-                UnityAction action = () => Select(element);
+                ElementDataSO data = entry.data;
+                UnityAction action = () => Select(data);
                 entry.button.onClick.AddListener(action);
                 _buttonListeners.Add((entry.button, action));
             }
@@ -91,9 +95,14 @@ namespace Member.PJM.Scripts.UI.Elements
             _buttonListeners.Clear();
         }
 
-        private void Select(SelectableElement element)
+        private void Select(ElementDataSO element)
         {
-            Debug.Log($"[ElementSwapper] 선택한 원소: {element}", this);
+            if (element == null || elementChannel == null)
+            {
+                Debug.LogWarning("원소 데이터 또는 이벤트 채널이 연결되지 않았습니다.", this);
+                return;
+            }
+            elementChannel.RaiseEvent(new ElementSelectionRequested(element));
             Close();
         }
     }

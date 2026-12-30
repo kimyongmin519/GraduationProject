@@ -3,6 +3,7 @@ using Member.KDH._03.Scripts.Item;
 using EquipmentItemDataSO = Member.KDH._03.Scripts.Item.DataSO.EquipmentItemDataSO;
 using Member.KYM.Scripts.CombatSystem.ItemSystem;
 using Member.KYM.Scripts.Player;
+using Member.KYM.Scripts.Agents;
 
 namespace Member.KYM.Scripts.CoreSystem.Events
 {
@@ -12,6 +13,18 @@ namespace Member.KYM.Scripts.CoreSystem.Events
         public static readonly PlayerItemAcquiredEvent ItemAcquired = new();
         public static readonly PlayerEquipItemEvent EquipItem = new();
         public static readonly PlayerControlLockEvent SetControlLock = new();
+        public static readonly PlayerLockOnChangedEvent LockOnChanged = new();
+    }
+
+    public sealed class PlayerLockOnChangedEvent : GameEvent
+    {
+        public Agent Target { get; private set; }
+
+        public PlayerLockOnChangedEvent InitData(Agent target)
+        {
+            Target = target;
+            return this;
+        }
     }
 
     public sealed class PlayerControlLockEvent : GameEvent

@@ -277,7 +277,10 @@ public class ScreenSpaceGlobalIlluminationURP : ScriptableRendererFeature
         if (m_SSGIPass == null)
         {
             m_SSGIPass = new ScreenSpaceGlobalIlluminationPass(m_SSGIMaterial);
-        #if UNITY_6000_0_OR_NEWER
+        #if UNITY_6000_4_OR_NEWER
+            // Unity 6.4부터 호환 모드 설정은 빌드에서 제외되며 RenderGraph를 사용한다.
+            m_SSGIPass.renderPassEvent = RenderPassEvent.AfterRenderingSkybox;
+        #elif UNITY_6000_0_OR_NEWER
             bool enableRenderGraph = !GraphicsSettings.GetRenderPipelineSettings<RenderGraphSettings>().enableRenderCompatibilityMode;
             m_SSGIPass.renderPassEvent = enableRenderGraph ? RenderPassEvent.AfterRenderingSkybox : RenderPassEvent.BeforeRenderingTransparents;
         #else

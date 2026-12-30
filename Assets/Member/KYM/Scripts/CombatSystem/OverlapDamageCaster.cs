@@ -111,8 +111,10 @@ namespace Member.KYM.Scripts.CombatSystem
                     damageDataContext.HitPoint = hitPoint;
                     damageDataContext.HitNormal = hitNormal;
                     
-                    damageable.ApplyDamage(damageDataContext);
-                    OnHit?.Invoke(damageDataContext);
+                    bool isHit = damageable.ApplyDamage(damageDataContext);
+                    
+                    if (isHit)
+                        OnHit?.Invoke(damageDataContext);
                 }
             }
             

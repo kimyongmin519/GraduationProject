@@ -70,12 +70,12 @@ namespace Member.KYM.Scripts.Agents
             OnDeath?.Invoke();
         }
 
-        public void ApplyDamage(DamageDataContext damageDataContext)
+        public bool ApplyDamage(DamageDataContext damageDataContext)
         {
             
-            if(IsDead) return;
-            if (!CanReceiveDamage) return;
-            if (HasStatus(AgentStatus.Invincible) || HasStatus(AgentStatus.Climbing) || Health.IsInvincible) return;
+            if(IsDead) return false;
+            if (!CanReceiveDamage) return false;
+            if (HasStatus(AgentStatus.Invincible) || HasStatus(AgentStatus.Climbing) || Health.IsInvincible) return false;
 
             if (ActionData != null)
             {
@@ -103,6 +103,8 @@ namespace Member.KYM.Scripts.Agents
             // 치명적인 데미지도 전달하며, 피격 반응 여부는 구독자가 판단한다.
             OnDamageReceived?.Invoke(damageDataContext);
             if (CanApplyHitReaction) OnHit?.Invoke();
+
+            return true;
         }
     }
 }

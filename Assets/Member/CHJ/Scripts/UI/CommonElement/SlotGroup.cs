@@ -8,19 +8,23 @@ namespace Member.CHJ.Scripts.UI.CommonElement
     public class SlotGroup : MonoBehaviour
     {
         [SerializeField] private Slot prefab;
+        [SerializeField, Tooltip("비어 있어도 보여줄 칸 수")] private int minCount;
 
         private readonly List<Slot> _slots = new();
 
         public event Action<int> Clicked;
-        public event Action<int> Hovered;
 
         public Slot this[int index] => _slots[index];
 
         public void SetCount(int count)
         {
-            while (_slots.Count < count) Add();
+            int visible = Mathf.Max(count, minCount);
+            while (_slots.Count < visible) Add();
             for (int i = 0; i < _slots.Count; i++)
-                _slots[i].gameObject.SetActive(i < count);
+            {
+                _slots[i].gameObject.SetActive(i < visible);
+                if (i >= count) _slots[i].Clear();
+            }
         }
 
         private void Add()
@@ -28,7 +32,6 @@ namespace Member.CHJ.Scripts.UI.CommonElement
             int index = _slots.Count;
             Slot slot = Instantiate(prefab, transform);
             slot.Clicked += () => Clicked?.Invoke(index);
-            slot.Hovered += () => Hovered?.Invoke(index);
             _slots.Add(slot);
         }
     }

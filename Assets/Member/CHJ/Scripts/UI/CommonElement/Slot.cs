@@ -1,5 +1,4 @@
 using System;
-using LitMotion;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -10,32 +9,55 @@ namespace Member.CHJ.Scripts.UI.CommonElement
     // 아이콘과 글자를 보여주는 공용 칸. 무엇을 담는지는 모른다.
     public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        [SerializeField] private Image frame;
         [SerializeField] private Image icon;
         [SerializeField, Tooltip("개수나 가격. 없으면 비워 둠")] private TMP_Text label;
         [SerializeField] private Button button;
+        [SerializeField, Tooltip("고른 칸의 테두리")] private GameObject outline;
         [SerializeField, Tooltip("없으면 비워 둠")] private GameObject highlight;
-        [SerializeField, Tooltip("마우스를 올리면 커질 오브젝트")] private RectTransform target;
-        [SerializeField, Tooltip("커지는 배율")] private float hoverPower = 1.08f;
-        [SerializeField] private float hoverDuration = 0.1f;
+        [SerializeField] private Sprite emptyFrame;
+        [SerializeField] private Sprite normalFrame;
+        [SerializeField, Tooltip("마우스를 올렸거나 고른 칸")] private Sprite brightFrame;
+        [SerializeField] private Sprite equippedFrame;
 
-        private MotionHandle _motion;
+        private bool _isEmpty = true;
+        private bool _isHovered;
+        private bool _isSelected;
+        private bool _isEquipped;
 
         public event Action Clicked;
-        public event Action Hovered;
 
         private void Awake() => button.onClick.AddListener(() => Clicked?.Invoke());
-
-        private void OnDisable()
-        {
-            _motion.TryCancel();
-            target.localScale = Vector3.one;
-        }
+        private void OnDisable() => SetHovered(false);
 
         public void Set(Sprite sprite, string text = "")
         {
             icon.sprite = sprite;
             icon.enabled = sprite != null;
             if (label != null) label.text = text;
+            SetEmpty(false);
+        }
+
+        public void Clear()
+        {
+            Set(null);
+            SetSelected(false);
+            SetEquipped(false);
+            SetHighlight(false);
+            SetEmpty(true);
+        }
+
+        public void SetSelected(bool on)
+        {
+            _isSelected = on;
+            outline.SetActive(on);
+            RefreshFrame();
+        }
+
+        public void SetEquipped(bool on)
+        {
+            _isEquipped = on;
+            RefreshFrame();
         }
 
         public void SetHighlight(bool on)
@@ -43,20 +65,26 @@ namespace Member.CHJ.Scripts.UI.CommonElement
             if (highlight != null) highlight.SetActive(on);
         }
 
-        public void OnPointerEnter(PointerEventData eventData)
+        public void OnPointerEnter(PointerEventData eventData) => SetHovered(true);
+        public void OnPointerExit(PointerEventData eventData) => SetHovered(false);
+
+        private void SetHovered(bool on)
         {
-            ScaleTo(hoverPower);
-            Hovered?.Invoke();
+            _isHovered = on;
+            RefreshFrame();
         }
 
-        public void OnPointerExit(PointerEventData eventData) => ScaleTo(1f);
-
-        private void ScaleTo(float scale)
+        // 빈칸은 눌러도 반응하지 않는다.
+        private void SetEmpty(bool on)
         {
-            _motion.TryCancel();
-            _motion = LMotion.Create(target.localScale, Vector3.one * scale, hoverDuration)
-                .WithScheduler(MotionScheduler.UpdateIgnoreTimeScale)
-                .Bind(target, static (value, rect) => rect.localScale = value);
+            _isEmpty = on;
+            button.interactable = !on;
+            RefreshFrame();
         }
+
+        private void RefreshFrame() =>
+            frame.sprite = _isEmpty ? emptyFrame
+                : _isEquipped ? equippedFrame
+                : _isSelected || _isHovered ? brightFrame : normalFrame;
     }
 }

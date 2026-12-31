@@ -23,6 +23,12 @@ namespace Member.KDH._03.Scripts.Item
         public bool CanPickUp => !_isPicked && item != null && count > 0 && item.maxStack > 0;
         public bool IsPicked => _isPicked;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnItemPicked = null;
+        }
+
         public void Interact()
         {
             if (!CanPickUp) return;

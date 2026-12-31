@@ -27,6 +27,12 @@ namespace Member.PJM.Scripts.UI.Indicators
     {
         public static event Action<IndicatorRequest> OnRequest;
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnRequest = null;
+        }
+
         public static void Show(IndicatorType type, string overrideText = null)
         {
             OnRequest?.Invoke(new IndicatorRequest(type, overrideText));

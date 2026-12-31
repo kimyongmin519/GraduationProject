@@ -8,6 +8,12 @@ namespace Member.PJM.Scripts.Effects
     {
         private static readonly Dictionary<EntityId, PooledParticleReturner> ReturnerCache = new();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            ReturnerCache.Clear();
+        }
+
         public static bool TryPlay(PoolManagerSO poolManager, PoolItemSO poolItem,
             Vector3 position, Quaternion rotation)
         {

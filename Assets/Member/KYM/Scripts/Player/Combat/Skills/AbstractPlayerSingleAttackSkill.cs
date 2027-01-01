@@ -23,11 +23,13 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         private bool _previousManualMove;
         private bool _previousRootMotion;
         
+        #region 임시
         [Header("임시")]
         [SerializeField, Min(0f)] private float staminaAmount;
 
         [Header("히트 임팩트")]
         [SerializeField] private PoolItemSO impactVfxItem;
+        #endregion
 
         public override void InitializeSkill(AbstractSkillModule skillModule)
         {

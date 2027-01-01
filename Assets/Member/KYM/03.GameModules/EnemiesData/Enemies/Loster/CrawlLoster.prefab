@@ -209,13 +209,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 249231713178302073}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 6078279100668842298}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: -1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -1081,13 +1083,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1383054932802670587}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 7164356299683399118}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: 1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -2944,6 +2948,8 @@ GameObject:
   - component: {fileID: 5713511515025697939}
   - component: {fileID: 1115300352935806304}
   - component: {fileID: 1625286683578669718}
+  - component: {fileID: 4544408242791288158}
+  - component: {fileID: 6208122004850211454}
   m_Layer: 6
   m_Name: CrawlLoster
   m_TagString: Collidable
@@ -3097,6 +3103,42 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 2
   m_Center: {x: 0, y: 0.5, z: 0}
+--- !u!114 &4544408242791288158
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3047901970903758608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f0a5c7e78e18c049b9bf48e8ccf9644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Combat.WeaponSweepHitDetector
+  sourceCollider: {fileID: 7241426550936710829}
+  bladeStart: {fileID: 0}
+  bladeEnd: {fileID: 0}
+  sourceColliders: []
+  bladeRadius: 0.05
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  triggerInteraction: 2
+  hitTag: 
+  drawTrajectory: 1
+  sameColliderInterval: 0.2
+--- !u!114 &6208122004850211454
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3047901970903758608}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041cbe91803b6d4469b46c0e8ab73ac7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Combat.EnemyAttackHandler
 --- !u!1 &3051702660089688752
 GameObject:
   m_ObjectHideFlags: 0
@@ -3455,13 +3497,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3259692734878648512}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 7861434270160685985}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: 1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: -1, z: 0}
   m_TwistLimitSpring:
     spring: 0
@@ -4969,13 +5013,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5020560404672988330}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 6285575889393156424}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: -1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -5368,13 +5414,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5292306626015940746}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 5315617558659660085}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: 0, y: -1, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 1, y: 0, z: 0}
   m_TwistLimitSpring:
     spring: 0
@@ -6911,6 +6959,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2650341868308895237}
+  - {fileID: 6047657441050835567}
   m_Father: {fileID: 7877357402175387751}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!135 &4981307002518355980
@@ -6968,13 +7017,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6763990827793359768}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 5315617558659660085}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: 1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -7312,13 +7363,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7123279616546081900}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 7164356299683399118}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: -1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -7592,13 +7645,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7239649283864066936}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 8053797579109433959}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: -1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: -1, z: 0}
   m_TwistLimitSpring:
     spring: 0
@@ -7755,13 +7810,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7479019911078258082}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 7164356299683399118}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: -1, y: 0, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: 0, y: 0, z: 1}
   m_TwistLimitSpring:
     spring: 0
@@ -8535,13 +8592,15 @@ CharacterJoint:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8210784847683722047}
-  serializedVersion: 3
+  serializedVersion: 4
   m_ConnectedBody: {fileID: 5315617558659660085}
   m_ConnectedArticulationBody: {fileID: 0}
   m_Anchor: {x: 0, y: 0, z: 0}
   m_Axis: {x: 0, y: -1, z: 0}
   m_AutoConfigureConnectedAnchor: 1
   m_ConnectedAnchor: {x: 0, y: 0, z: 0}
+  m_AutoConfigureConnectedOrientation: 1
+  m_ConnectedOrientation: {x: 0, y: 0, z: 0, w: 1}
   m_SwingAxis: {x: -1, y: 0, z: 0}
   m_TwistLimitSpring:
     spring: 0
@@ -9859,6 +9918,59 @@ SkinnedMeshRenderer:
     m_Center: {x: 0.26953045, y: -0.18423316, z: -0.022963598}
     m_Extent: {x: 0.03825728, y: 0.06019777, z: 0.035697024}
   m_DirtyAABB: 0
+--- !u!1 &9011703755117291088
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6047657441050835567}
+  - component: {fileID: 7241426550936710829}
+  m_Layer: 20
+  m_Name: AttackCollider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6047657441050835567
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9011703755117291088}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.14, z: 0.065}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8708388791124541451}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!135 &7241426550936710829
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9011703755117291088}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 3
+  m_Radius: 0.6
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &9017978046259986356
 GameObject:
   m_ObjectHideFlags: 0

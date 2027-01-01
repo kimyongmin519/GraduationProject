@@ -15,11 +15,18 @@ namespace Member.KYM.Scripts.CoreSystem.SoundSystem
         [SerializeField] private Vector2 interval = new(5f, 10f);
         [SerializeField, Range(0f, 1f)] private float playChance = 1f;
 
-        private static int _nextChannelNumber = 1000000;
+        private const int FirstChannelNumber = 1000000;
+        private static int _nextChannelNumber = FirstChannelNumber;
         private int _channelNumber;
         private float _timer;
         private bool _started;
         private bool _loopPlaying;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            _nextChannelNumber = FirstChannelNumber;
+        }
 
         private void Start()
         {

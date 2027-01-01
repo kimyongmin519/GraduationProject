@@ -9,6 +9,8 @@ using UnityEngine.AI;
 
 namespace Member.KYM.Scripts.Enemies
 {
+    //이 코드가 필요한건 아닌데 대부분 세트로 들어가서 리콰이어
+    [RequireComponent(typeof(AgentTrigger), typeof(AnimationTrailTrigger), typeof(AnimationSoundModule))]
     public class NavAgentRenderer : AgentRenderer, IAfterInitModule
     {
         [SerializeField] private AnimParamSO moveSpeedMultiplierParam;

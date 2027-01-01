@@ -14,6 +14,13 @@ namespace Member.KDH._03.Scripts.Item
 
         public List<InventoryItem> items = new List<InventoryItem>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            Instance = null;
+            OnInventoryChanged = null;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

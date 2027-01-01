@@ -22,11 +22,11 @@ namespace Member.KYM.Scripts.CombatSystem
 
             bool isHit = castType switch
             {
-                CastType.Ray => Physics.Raycast(startPosition, direction, out hit, castingRange, whatIsEnemy),
+                CastType.Ray => Physics.Raycast(startPosition, direction, out hit, castingRange, whatIsTarget),
                 CastType.Sphere => Physics.SphereCast(startPosition, castRadius, direction,
-                    out hit, castingRange, whatIsEnemy),
+                    out hit, castingRange, whatIsTarget),
                 CastType.Box => Physics.BoxCast(startPosition, boxSize * 0.5f, direction,
-                    out hit, Quaternion.identity, castingRange, whatIsEnemy),
+                    out hit, Quaternion.identity, castingRange, whatIsTarget),
                 _ => false
             };
 

@@ -24,6 +24,13 @@ namespace Member.KDH._03.Scripts.NpcTalk
         private int _index;
         private bool _canNext;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            Instance = null;
+            IsTalking = false;
+        }
+
         private void Awake()
         {
             Instance = this;

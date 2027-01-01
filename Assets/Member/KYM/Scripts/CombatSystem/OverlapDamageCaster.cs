@@ -77,13 +77,13 @@ namespace Member.KYM.Scripts.CombatSystem
             {
                 case CastType.Sphere:
                 {
-                    hitCount = Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsEnemy);
+                    hitCount = Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsTarget);
                     break;
                 }
                 case CastType.Box:
                 {
                     hitCount = Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults
-                        , rotation, whatIsEnemy);
+                        , rotation, whatIsTarget);
                     break;
                 }
             };

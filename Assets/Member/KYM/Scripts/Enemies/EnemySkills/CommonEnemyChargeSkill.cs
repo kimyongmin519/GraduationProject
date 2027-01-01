@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.EnemySkills
 {
-    public class CommonEnemyChargeSkill : AbstractEnemySkill
+    public class CommonEnemyChargeSkill : AbstractEnemyWeaponSkill
     {
         private enum ChargeStage
         {
@@ -33,9 +33,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private ISmoothRotateMover _smoothRotate;
         private INavMovement _movement;
         private NavAgentRenderer _navRenderer;
-        private OverlapDamageCaster _damageCaster;
-        private DamageCalculateModule _damageCalculate;
-        private AttackSoundModule _attackSoundModule;
         
         private bool _previousStopped;
         private bool _previousNavigationPaused;
@@ -47,17 +44,11 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _smoothRotate = _ownerEnemy.GetModule<ISmoothRotateMover>();
             _movement = _ownerEnemy.GetModule<INavMovement>();
             _navRenderer = _renderer as NavAgentRenderer;
-            _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
-            _attackSoundModule = _ownerEnemy.GetModule<AttackSoundModule>();
-            
+
             Debug.Assert(_trigger != null, "CommonEnemyChargeSkill은 AgentTrigger가 필요합니다.");
             Debug.Assert(_smoothRotate != null, "CommonEnemyChargeSkill은 ISmoothRotateMover가 필요합니다.");
             Debug.Assert(_movement != null, "CommonEnemyChargeSkill은 INavMovement가 필요합니다.");
             Debug.Assert(_navRenderer != null, "CommonEnemyChargeSkill은 NavAgentRenderer가 필요합니다.");
-            Debug.Assert(_damageCaster != null, "CommonEnemyChargeSkill은 damageCaster가 필요합니다!");
-            
-            _damageCaster.InitCaster(_ownerEnemy);
-            _damageCalculate = _ownerEnemy.GetModule<DamageCalculateModule>();
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -73,7 +64,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         public override void UseSkill(GameObject target = null)
         {
             base.UseSkill(target);
-            _damageCaster.EndDamageCast();
+            CancelDamageCast();
             _target = target.transform;
             _stage = ChargeStage.Ready;
             _previousStopped = _movement.IsStopped;
@@ -83,7 +74,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _movement.Velocity = Vector3.zero;
             _navRenderer.NavigationAnimationPaused = true;
             _trigger.OnAnimationEndDetailed += HandleAnimationEnd;
-            _damageCaster.OnHit += HandleHit;
             
             if (!_smoothRotate.BeginSmoothRotate(_target, rotateSpeed, float.PositiveInfinity))
             {
@@ -113,12 +103,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         }
         
-        private void HandleHit(DamageDataContext damage)
-        {
-            if (_attackSoundModule != null)
-                _attackSoundModule.PlayHitSound(SkillData.hitSound, damage.HitPoint);
-        }
-
         private void HandleAnimationEnd(AnimationEvent animationEvent)
         {
             AnimatorStateInfo state = animationEvent.animatorStateInfo;
@@ -161,20 +145,19 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private void HandleDamageCast()
         {
             if (!IsUsing || _stage != ChargeStage.Attack) return;
-            _damageCaster.CastDamage(_damageCaster.transform.position, _ownerEnemy.transform.forward,
-                _damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
+            CastDamageOnce();
         }
 
         private void HandleDamageCastStart(AnimationEvent animationEvent)
         {
             if (!IsUsing || _stage != ChargeStage.Attack || !IsAttackAnimation(animationEvent)) return;
-            _damageCaster.BeginDamageCast(_damageCalculate.CreateDamage(SkillData, _ownerEnemy.transform.forward));
+            BeginDamageCast();
         }
 
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
         {
             if (IsUsing && _stage == ChargeStage.Attack && IsAttackAnimation(animationEvent))
-                _damageCaster.EndDamageCast();
+                EndDamageCast();
         }
 
         public override void StopSkill()
@@ -185,9 +168,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCast -= HandleDamageCast;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
-            _damageCaster.OnHit -= HandleHit;
             
-            _damageCaster.EndDamageCast();
             _smoothRotate.CancelSmoothRotate();
             _movement.IsStopped = _previousStopped;
             _navRenderer.NavigationAnimationPaused = _previousNavigationPaused;

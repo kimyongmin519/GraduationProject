@@ -3800,6 +3800,61 @@ Transform:
   - {fileID: 8944348547041013795}
   m_Father: {fileID: 4801389911231651952}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &4936103120703983221
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7893240793783128936}
+  - component: {fileID: 5200989444042145409}
+  m_Layer: 20
+  m_Name: AttackCollider
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7893240793783128936
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4936103120703983221}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.02, y: -0.69, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3061003962175014516}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!136 &5200989444042145409
+CapsuleCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4936103120703983221}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 0
+  serializedVersion: 2
+  m_Radius: 0.75
+  m_Height: 3
+  m_Direction: 1
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5077414613015321895
 GameObject:
   m_ObjectHideFlags: 0
@@ -4658,6 +4713,7 @@ Transform:
   - {fileID: 6795716941845263651}
   - {fileID: 1091643499985268834}
   - {fileID: 7303755849683923266}
+  - {fileID: 7893240793783128936}
   m_Father: {fileID: 5352547504774216173}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &6223510169829731600
@@ -7435,6 +7491,8 @@ GameObject:
   - component: {fileID: 856608004533289118}
   - component: {fileID: 5860133177162402023}
   - component: {fileID: 1769485230408067214}
+  - component: {fileID: 4952472661434368868}
+  - component: {fileID: 3547733420615798058}
   m_Layer: 6
   m_Name: DoorkeeperBoss
   m_TagString: Collidable
@@ -7590,6 +7648,42 @@ CapsuleCollider:
   m_Height: 3.5
   m_Direction: 1
   m_Center: {x: 0, y: 1.75, z: 0}
+--- !u!114 &4952472661434368868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9087523030774801319}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f0a5c7e78e18c049b9bf48e8ccf9644, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Combat.WeaponSweepHitDetector
+  sourceCollider: {fileID: 5200989444042145409}
+  bladeStart: {fileID: 0}
+  bladeEnd: {fileID: 0}
+  sourceColliders: []
+  bladeRadius: 0.05
+  hitLayers:
+    serializedVersion: 2
+    m_Bits: 128
+  triggerInteraction: 2
+  hitTag: 
+  drawTrajectory: 1
+  sameColliderInterval: 0.2
+--- !u!114 &3547733420615798058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9087523030774801319}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 041cbe91803b6d4469b46c0e8ab73ac7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.PJM.Scripts.Combat.EnemyAttackHandler
 --- !u!1001 &477313295969659964
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ namespace Member.CHJ.Scripts.UI
         Swap = 1,
         Indicator = 2,
         Interact = 3,
+        Guide = 4,
         ElementSwapper = 30,
         Inventory = 40,
         Settings = 50,

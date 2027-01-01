@@ -7,9 +7,22 @@ namespace Member.CHJ.Scripts.UI.Dialogue
     public class DialogueUI : AbstractUI<DialogueView>
     {
         [SerializeField] private TalkUI talk;
+        [SerializeField] private ChoiceUI choice;
+        [SerializeField] private ScreenFader fader;
         [SerializeField, Tooltip("TalkUI가 켜고 끄는 빈 오브젝트")] private ActiveSignal talking;
 
         protected override void OnInitialize() => talking.Changed += HandleTalking;
+
+        // 씬마다 손으로 연결하지 않게 한다.
+        protected override void Start()
+        {
+            base.Start();
+            TalkManager manager = TalkManager.Instance;
+            if (manager == null) return;
+            manager.talkUI = talk;
+            manager.choiceUI = choice;
+            manager.fader = fader;
+        }
 
         protected override void OnDestroy()
         {

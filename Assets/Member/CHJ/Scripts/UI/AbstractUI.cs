@@ -13,6 +13,7 @@ namespace Member.CHJ.Scripts.UI
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private UIType type;
         [SerializeField] private bool openOnStart;
+        [SerializeField, Tooltip("타임라인 연출이 나오는 동안 숨김")] private bool hideInTimeline;
         [Tooltip("열려 있는 동안 받을 수 있는 키 입력")]
         [SerializeField] private PlayerInputMask allowedInputs = PlayerInputMask.All;
 
@@ -20,6 +21,7 @@ namespace Member.CHJ.Scripts.UI
         private GraphicRaycaster _raycaster;
         private bool _isRegistered;
         public UIType Type => type;
+        public bool HideInTimeline => hideInTimeline;
         public PlayerInputMask AllowedInputs => allowedInputs;
         public bool IsOpen { get; private set; }
 

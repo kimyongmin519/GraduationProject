@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.NpcTalk;
 using Member.KDH._03.Scripts.Shop;
+using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -19,6 +20,9 @@ namespace Member.CHJ.Scripts.UI
         private readonly Dictionary<UIType, AbstractUI> _uis = new();
         // 현재 켜진 창. IWindowUI가 아니면 넣지 않음. 아닌 경우 -> 자막, 연출용 HUD
         private AbstractUI _currentWindow;
+        // 연출이 끝나면 열 것
+        private readonly HashSet<AbstractUI> _waiting = new();
+        private bool _isTimelinePlaying;
 
         private void Awake()
         {
@@ -26,6 +30,8 @@ namespace Member.CHJ.Scripts.UI
             uiChannel.AddListener<UIUnregisterEvent>(HandleUnregister);
             uiChannel.AddListener<UIOpenEvent>(HandleOpen);
             uiChannel.AddListener<UICloseEvent>(HandleClose);
+            uiChannel.AddListener<TimelineStartedEvent>(HandleTimelineStarted);
+            uiChannel.AddListener<TimelineEndedEvent>(HandleTimelineEnded);
             playerInput.OnMenuKeyPressed += HandleMenuKey;
             playerInput.OnInventoryKeyPressed += HandleInventoryKey;
             elementKey.performed += HandleElementKey;
@@ -38,6 +44,8 @@ namespace Member.CHJ.Scripts.UI
             uiChannel.RemoveListener<UIUnregisterEvent>(HandleUnregister);
             uiChannel.RemoveListener<UIOpenEvent>(HandleOpen);
             uiChannel.RemoveListener<UICloseEvent>(HandleClose);
+            uiChannel.RemoveListener<TimelineStartedEvent>(HandleTimelineStarted);
+            uiChannel.RemoveListener<TimelineEndedEvent>(HandleTimelineEnded);
             playerInput.OnMenuKeyPressed -= HandleMenuKey;
             playerInput.OnInventoryKeyPressed -= HandleInventoryKey;
             elementKey.performed -= HandleElementKey;
@@ -53,6 +61,11 @@ namespace Member.CHJ.Scripts.UI
         {
             AbstractUI ui = Find(type);
             if (ui == null || ui.IsOpen) return;
+            if (_isTimelinePlaying && ui.HideInTimeline)
+            {
+                _waiting.Add(ui);
+                return;
+            }
 
             // 창을 바꿀 때 조작이 잠깐 풀리지 않게 먼저 막음
             playerInput.SetInputRestriction(ui, ui.AllowedInputs);
@@ -67,7 +80,9 @@ namespace Member.CHJ.Scripts.UI
         public void Close(UIType type)
         {
             AbstractUI ui = Find(type);
-            if (ui == null || !ui.IsOpen) return;
+            if (ui == null) return;
+            _waiting.Remove(ui);
+            if (!ui.IsOpen) return;
 
             if (_currentWindow == ui) _currentWindow = null;
             playerInput.ClearInputRestriction(ui);
@@ -96,12 +111,34 @@ namespace Member.CHJ.Scripts.UI
         {
             AbstractUI ui = evt.UI;
             _uis.Remove(ui.Type);
+            _waiting.Remove(ui);
             if (_currentWindow == ui) _currentWindow = null;
             playerInput.ClearInputRestriction(ui);
         }
 
         private void HandleOpen(UIOpenEvent evt) => Open(evt.Type);
         private void HandleClose(UICloseEvent evt) => Close(evt.Type);
+
+        // 연출 중에는 창을 닫고 HUD 같은 것을 숨긴다.
+        private void HandleTimelineStarted(TimelineStartedEvent evt)
+        {
+            _isTimelinePlaying = true;
+            if (_currentWindow != null) Close(_currentWindow.Type);
+            foreach (AbstractUI ui in _uis.Values)
+            {
+                if (!ui.HideInTimeline || !ui.IsOpen) continue;
+                Close(ui.Type);
+                _waiting.Add(ui);
+            }
+        }
+
+        private void HandleTimelineEnded(TimelineEndedEvent evt)
+        {
+            _isTimelinePlaying = false;
+            if (!gameObject.scene.isLoaded) return; // 씬이 사라지는 중
+            foreach (AbstractUI ui in _waiting) Open(ui.Type);
+            _waiting.Clear();
+        }
 
         // ESC: 열린 창을 닫고, 없으면 설정을 엶
         private void HandleMenuKey()

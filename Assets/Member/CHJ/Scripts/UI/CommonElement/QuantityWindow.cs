@@ -11,6 +11,7 @@ namespace Member.CHJ.Scripts.UI.CommonElement
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text amount;
         [SerializeField] private Slider slider;
+        [SerializeField, Tooltip("전체 가운데 고른 만큼 찬다")] private CutBar bar;
         [SerializeField] private Button confirmButton;
         [SerializeField] private Button cancelButton;
 
@@ -30,7 +31,7 @@ namespace Member.CHJ.Scripts.UI.CommonElement
         {
             gameObject.SetActive(true);
             title.text = titleText;
-            slider.minValue = 1;
+            slider.minValue = 0; // 막대가 전체에서 차지하는 만큼 차도록 0부터 센다
             slider.maxValue = max;
             slider.SetValueWithoutNotify(1);
             ShowAmount();
@@ -38,7 +39,12 @@ namespace Member.CHJ.Scripts.UI.CommonElement
 
         public void Close() => gameObject.SetActive(false);
 
-        private void ShowAmount() => amount.text = $"{Count}개";
+        private void ShowAmount()
+        {
+            if (Count < 1) slider.SetValueWithoutNotify(1);
+            amount.text = $"{Count}개";
+            bar.Value = slider.normalizedValue;
+        }
 
         private void Confirm()
         {

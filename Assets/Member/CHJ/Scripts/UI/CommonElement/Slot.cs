@@ -10,16 +10,11 @@ namespace Member.CHJ.Scripts.UI.CommonElement
     public class Slot : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler,
         IBeginDragHandler, IDragHandler, IEndDragHandler
     {
-        [SerializeField] private Image frame;
+        [SerializeField] private SlotFrame frame;
         [SerializeField] private Image icon;
         [SerializeField, Tooltip("개수나 가격. 없으면 비워 둠")] private TMP_Text label;
         [SerializeField] private Button button;
-        [SerializeField, Tooltip("고른 칸의 테두리")] private GameObject outline;
         [SerializeField, Tooltip("없으면 비워 둠")] private GameObject highlight;
-        [SerializeField] private Sprite emptyFrame;
-        [SerializeField] private Sprite normalFrame;
-        [SerializeField, Tooltip("마우스를 올렸거나 고른 칸")] private Sprite brightFrame;
-        [SerializeField] private Sprite equippedFrame;
         [SerializeField, Range(0f, 1f), Tooltip("끄는 동안 칸에 남는 아이콘의 투명도")] private float draggedAlpha = 0.2f;
 
         private bool _isEmpty = true;
@@ -62,7 +57,6 @@ namespace Member.CHJ.Scripts.UI.CommonElement
         public void SetSelected(bool on)
         {
             _isSelected = on;
-            outline.SetActive(on);
             RefreshFrame();
         }
 
@@ -131,8 +125,6 @@ namespace Member.CHJ.Scripts.UI.CommonElement
         }
 
         private void RefreshFrame() =>
-            frame.sprite = _isEmpty ? emptyFrame
-                : _isEquipped ? equippedFrame
-                : _isSelected || _isHovered ? brightFrame : normalFrame;
+            frame.Show(!_isEmpty, _isSelected || _isHovered, _isEquipped, _isSelected);
     }
 }

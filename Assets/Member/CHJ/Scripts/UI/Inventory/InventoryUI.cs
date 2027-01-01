@@ -4,7 +4,6 @@ using GGMLib.EventSystem;
 using Member.KYM.Scripts.CombatSystem.ItemSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using UnityEngine;
-using UnityEngine.UI;
 using ArmorDataSO = Member.KDH._03.Scripts.Item.DataSO.ArmorDataSO;
 
 namespace Member.CHJ.Scripts.UI.Inventory
@@ -29,18 +28,18 @@ namespace Member.CHJ.Scripts.UI.Inventory
             View.Slots.DragStarted += StartDrag;
             View.Slots.Dragged += MoveDrag;
             View.Slots.DragEnded += EndDrag;
-            View.AllTab.onClick.AddListener(() => ChangeCategory(Category.All));
-            View.WeaponTab.onClick.AddListener(() => ChangeCategory(Category.Weapon));
-            View.ArmorTab.onClick.AddListener(() => ChangeCategory(Category.Armor));
-            View.EquipButton.onClick.AddListener(ToggleEquip);
-            View.UnequipButton.onClick.AddListener(ToggleEquip);
-            View.RemoveButton.onClick.AddListener(AskRemoveCount);
+            View.AllTab.Button.onClick.AddListener(() => ChangeCategory(Category.All));
+            View.WeaponTab.Button.onClick.AddListener(() => ChangeCategory(Category.Weapon));
+            View.ArmorTab.Button.onClick.AddListener(() => ChangeCategory(Category.Armor));
+            View.EquipButton.Button.onClick.AddListener(ToggleEquip);
+            View.UnequipButton.Button.onClick.AddListener(ToggleEquip);
+            View.RemoveButton.Button.onClick.AddListener(AskRemoveCount);
             View.Quantity.Confirmed += count => _model.Remove(_selected, count);
         }
 
         protected override void OnOpen()
         {
-            RequestClose(UIType.Main); // 배경에 HUD가 비친다
+            RequestClose(UIType.Main); // 여닫는 동안 HUD가 비친다
             playerChannel.RaiseEvent(InventoryEvents.Request.InitData());
             _model = InventoryEvents.Request.Model;
             if (_model != null) _model.Changed += Refresh;
@@ -147,7 +146,11 @@ namespace Member.CHJ.Scripts.UI.Inventory
         {
             StopDrag(); // 칸의 순서가 바뀌었을 수 있음
             _items.Clear();
-            if (_model != null) _items.AddRange(_model.Items.Where(IsInCategory));
+            if (_model != null)
+            {
+                _items.AddRange(_model.Items.Where(IsInCategory));
+                View.ShowCount(_model.Items.Count(), _model.Capacity);
+            }
             if (!_items.Contains(_selected)) _selected = _items.FirstOrDefault();
 
             RefreshTab();
@@ -158,7 +161,7 @@ namespace Member.CHJ.Scripts.UI.Inventory
 
         private void RefreshTab()
         {
-            (Button tab, string label) = _category switch
+            (InventoryTab tab, string label) = _category switch
             {
                 Category.Weapon => (View.WeaponTab, "무기"),
                 Category.Armor => (View.ArmorTab, "방어구"),
@@ -193,6 +196,7 @@ namespace Member.CHJ.Scripts.UI.Inventory
             View.ShowInfo(_selected?.ItemData);
             if (_selected == null) return;
 
+            View.ShowDifference(_model.GetStatDifference(_selected));
             View.ShowButtons(_selected.ItemData is WeaponDataSO or ArmorDataSO, _model.IsEquipped(_selected),
                 _model.CanEquip(_selected), _model.GetRemovableCount(_selected) > 0);
         }

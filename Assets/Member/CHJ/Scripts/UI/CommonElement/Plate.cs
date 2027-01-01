@@ -48,6 +48,14 @@ namespace Member.CHJ.Scripts.UI.CommonElement
             SetVerticesDirty();
         }
 
+        // 윗변만 남긴다.
+        public void SetTopLine(Color line)
+        {
+            topLine = line;
+            sideLine = Color.clear;
+            SetVerticesDirty();
+        }
+
         // 기울인 판은 네모 밖이나 옆 판의 자리를 눌러도 반응하지 않는다.
         public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
         {
@@ -107,29 +115,31 @@ namespace Member.CHJ.Scripts.UI.CommonElement
             foreach (WallGrain.Block block in WallGrain.Blocks)
             {
                 if (block.Area.y >= rect.height) break;
-                if (left + block.Area.x >= right) continue;
-
-                var area = new Rect(left + block.Area.x, rect.yMax - block.Area.yMax, block.Area.width, block.Area.height);
-                float strength = Mathf.Max(grainRest, 1f - Polygon.GetDistance(Outline, area.center) / grainDepth);
-                // 반투명으로 겹치면 밝기가 시안과 달라져서, 섞은 색을 만들어 덮는다.
-                Color mixed = Color.Lerp(color, block.Color, block.Color.a * strength);
-                mixed.a = color.a;
-                if (notches.Length > 0)
-                {
-                    area.xMax = Mathf.Min(area.xMax, rect.xMax);
-                    area.yMin = Mathf.Max(area.yMin, rect.yMin);
-                    FillAround(vh, rect, area, mixed);
-                    continue;
-                }
-
-                Points.Clear();
-                Points.AddRange(Outline);
-                Polygon.Cut(Points, new Vector2(area.xMin, 0f), Vector2.left);
-                Polygon.Cut(Points, new Vector2(area.xMax, 0f), Vector2.right);
-                Polygon.Cut(Points, new Vector2(0f, area.yMin), Vector2.down);
-                Polygon.Cut(Points, new Vector2(0f, area.yMax), Vector2.up);
-                Polygon.Fill(vh, Points, mixed, pixel);
+                for (float x = left + block.Area.x; x < right; x += WallGrain.Length)
+                    DrawBlock(vh, rect, block, x, pixel);
             }
+        }
+
+        private void DrawBlock(VertexHelper vh, Rect rect, WallGrain.Block block, float x, float pixel)
+        {
+            var area = new Rect(x, rect.yMax - block.Area.yMax, block.Area.width, block.Area.height);
+            float strength = Mathf.Max(grainRest, 1f - Polygon.GetDistance(Outline, area.center) / grainDepth);
+            Color overlay = block.GetOverlay(color, strength);
+            if (notches.Length > 0)
+            {
+                area.xMax = Mathf.Min(area.xMax, rect.xMax);
+                area.yMin = Mathf.Max(area.yMin, rect.yMin);
+                FillAround(vh, rect, area, overlay);
+                return;
+            }
+
+            Points.Clear();
+            Points.AddRange(Outline);
+            Polygon.Cut(Points, new Vector2(area.xMin, 0f), Vector2.left);
+            Polygon.Cut(Points, new Vector2(area.xMax, 0f), Vector2.right);
+            Polygon.Cut(Points, new Vector2(0f, area.yMin), Vector2.down);
+            Polygon.Cut(Points, new Vector2(0f, area.yMax), Vector2.up);
+            Polygon.Fill(vh, Points, overlay, pixel);
         }
 
         private void DrawNotchedLines(VertexHelper vh, Rect rect)

@@ -17,8 +17,21 @@ namespace Member.CHJ.Scripts.UI.CommonElement
                 Area = area;
                 Color = color;
             }
+
+            // 판 위에 옅게 덮을 색. 섞은 색을 진하게 덮으면 판이 흐려질 때 블록만 남는다.
+            public Color GetOverlay(Color plate, float strength)
+            {
+                Color under = plate.linear;
+                Color mixed = Color.Lerp(plate, Color, Color.a * strength).linear;
+                float alpha = mixed.g < under.g ? 1f - mixed.g / under.g : BrightAlpha;
+                Color overlay = (under + (mixed - under) / alpha).gamma;
+                overlay.a = plate.a * alpha;
+                return overlay;
+            }
         }
 
+        public const float Length = Width * Size; // 결이 되풀이되는 너비
+        private const float BrightAlpha = 0.1f; // 밝은 블록을 덮는 진하기
         private const int Width = 80;
         private const int Height = 45;
         private const float Size = 24f;

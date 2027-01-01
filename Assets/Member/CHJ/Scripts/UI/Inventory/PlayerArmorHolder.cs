@@ -36,8 +36,10 @@ namespace Member.CHJ.Scripts.UI.Inventory
             foreach (ArmorDataSO armor in GetWorn()) Equip(armor);
         }
 
-        public bool IsEquipped(ArmorDataSO armor) =>
-            _worn.TryGetValue(armor.armorType, out var worn) && worn.data == armor;
+        public bool IsEquipped(ArmorDataSO armor) => GetArmor(armor.armorType) == armor;
+
+        // 그 부위에 입은 방어구. 없으면 null
+        public ArmorDataSO GetArmor(ArmorType type) => _worn.TryGetValue(type, out var worn) ? worn.data : null;
 
         // 그 부위에 입은 모델
         public IReadOnlyList<GameObject> GetModels(ArmorType type) =>

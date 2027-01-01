@@ -11,19 +11,20 @@ namespace Member.CHJ.Scripts.UI.Settings
 
         protected override void OnInitialize()
         {
-            View.Master.onValueChanged.AddListener(settings.SetMasterVolume);
-            View.Sfx.onValueChanged.AddListener(settings.SetSfxVolume);
-            View.Bgm.onValueChanged.AddListener(settings.SetBgmVolume);
+            View.Master.Changed += settings.SetMasterVolume;
+            View.Sfx.Changed += settings.SetSfxVolume;
+            View.Bgm.Changed += settings.SetBgmVolume;
             View.Resolution.onValueChanged.AddListener(settings.SetResolution);
             View.CloseButton.onClick.AddListener(RequestClose);
         }
 
         protected override void OnOpen()
         {
-            View.Master.SetValueWithoutNotify(settings.MasterVolume);
-            View.Sfx.SetValueWithoutNotify(settings.SfxVolume);
-            View.Bgm.SetValueWithoutNotify(settings.BgmVolume);
+            View.Master.SetValue(settings.MasterVolume);
+            View.Sfx.SetValue(settings.SfxVolume);
+            View.Bgm.SetValue(settings.BgmVolume);
             View.SetResolutions(settings.Resolutions.Select(size => $"{size.x} × {size.y}"), settings.ResolutionIndex);
+            View.SelectFirst();
         }
     }
 }

@@ -16,18 +16,23 @@ namespace Member.CHJ.Scripts.UI.Inventory
     {
         [SerializeField, Tooltip("InventoryUI와 같은 채널")] private GameEventChannelSO playerChannel;
 
-        private AbstractInventory _inventory;
+        private PlayerInventoryModule _inventory;
         private PlayerWeaponHolder _weaponHolder;
         private PlayerArmorHolder _armorHolder;
+
+        // 같은 장비가 여럿일 때 장착한 칸
+        private readonly Dictionary<AbstractItemDataSO, InventoryItem> _equippedItems = new();
 
         public event Action Changed;
 
         public IEnumerable<InventoryItem> Items =>
             _inventory.ItemDict.OrderBy(pair => pair.Key).Select(pair => pair.Value);
 
+        public int Capacity => _inventory.MaxInventorySize;
+
         public void Initialize(ModuleOwner owner)
         {
-            _inventory = owner.GetModule<AbstractInventory>();
+            _inventory = owner.GetModule<PlayerInventoryModule>();
             _weaponHolder = owner.GetModule<PlayerWeaponHolder>();
             _armorHolder = owner.GetModule<PlayerArmorHolder>();
             _inventory.OnInventoryChanged += NotifyChanged;
@@ -44,25 +49,33 @@ namespace Member.CHJ.Scripts.UI.Inventory
             playerChannel.RemoveListener<InventoryRequestEvent>(HandleRequest);
         }
 
-        public bool IsEquipped(InventoryItem item) => item.ItemData is ArmorDataSO armor
-            ? _armorHolder.IsEquipped(armor)
-            : item.ItemData == _weaponHolder.CurrentWeaponData;
+        public bool IsEquipped(InventoryItem item) =>
+            IsWorn(item.ItemData) && GetEquippedItem(item.ItemData) == item;
 
         public bool CanEquip(InventoryItem item) =>
             item.ItemData is WeaponDataSO or ArmorDataSO && !_weaponHolder.IsCombatLocked;
 
         // 장착한 장비는 하나 남긴다.
-        public int GetRemovableCount(InventoryItem item)
+        public int GetRemovableCount(InventoryItem item) =>
+            IsEquipped(item) ? item.StackSize - 1 : item.StackSize;
+
+        // 무기가 없으면 맨손, 방어구가 없으면 0과 비교한다.
+        public float? GetStatDifference(InventoryItem item)
         {
-            if (!IsEquipped(item)) return item.StackSize;
-            int total = _inventory.GetItems(item.ItemData).Sum(other => other.StackSize);
-            return Mathf.Min(item.StackSize, total - 1);
+            if (IsEquipped(item)) return null;
+            return item.ItemData switch
+            {
+                WeaponDataSO weapon => weapon.BaseDamage - (_weaponHolder.CurrentWeaponData is { } held ? held.BaseDamage : 0f),
+                ArmorDataSO armor => armor.defense - (_armorHolder.GetArmor(armor.armorType) is { } worn ? worn.defense : 0),
+                _ => null
+            };
         }
 
         public void ToggleEquip(InventoryItem item)
         {
             if (!CanEquip(item)) return;
             bool isEquipped = IsEquipped(item);
+            if (!isEquipped) _equippedItems[item.ItemData] = item;
             if (item.ItemData is ArmorDataSO armor)
             {
                 if (isEquipped) _armorHolder.Unequip(armor);
@@ -76,6 +89,18 @@ namespace Member.CHJ.Scripts.UI.Inventory
         {
             count = Mathf.Min(count, GetRemovableCount(item));
             if (count > 0) _inventory.RemoveAt(item.SlotNumber, count);
+        }
+
+        private bool IsWorn(AbstractItemDataSO data) => data is ArmorDataSO armor
+            ? _armorHolder.IsEquipped(armor)
+            : data == _weaponHolder.CurrentWeaponData;
+
+        // 저장을 불러왔거나 밖에서 장착했으면 기억한 칸이 없어서 첫 칸으로 정한다.
+        private InventoryItem GetEquippedItem(AbstractItemDataSO data)
+        {
+            if (_equippedItems.TryGetValue(data, out InventoryItem item) && _inventory.GetItem(item.SlotNumber) == item)
+                return item;
+            return _equippedItems[data] = Items.First(other => other.ItemData == data);
         }
 
         private void HandleRequest(InventoryRequestEvent evt) => evt.Provide(this);

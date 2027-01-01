@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using GGMLib.EventSystem;
+using Member.KDH._03.Scripts.NpcTalk;
 using Member.KDH._03.Scripts.Shop;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
@@ -106,6 +107,7 @@ namespace Member.CHJ.Scripts.UI
         private void HandleMenuKey()
         {
             if (ShopUI.IsOpen) return; // 상점은 ESC를 직접 읽어서 닫힘
+            if (TalkManager.IsTalking) return; // 대화 중에는 설정을 열지 않음
 
             if (_currentWindow != null) Close(_currentWindow.Type);
             else if (_uis.ContainsKey(UIType.Settings)) Open(UIType.Settings);

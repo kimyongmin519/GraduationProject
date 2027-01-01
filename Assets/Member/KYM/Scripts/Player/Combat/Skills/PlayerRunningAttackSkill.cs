@@ -94,7 +94,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             {
                 while (!token.IsCancellationRequested)
                 {
-                    _validCaster.CastOverlap()
+                    _validCaster.CastOverlap(_validCaster.transform.position, _validCaster.transform.rotation, true);
 
                     // 다음 프레임까지 대기 (토큰이 취소되면 OperationCanceledException 발생)
                     await Awaitable.NextFrameAsync(token);

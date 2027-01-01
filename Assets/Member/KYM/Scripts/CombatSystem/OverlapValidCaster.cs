@@ -53,28 +53,6 @@ namespace Member.KYM.Scripts.CombatSystem
                 }
             };
             
-            // 이번 판정에서 검출한 결과만 처리
-            for (int i = 0; i < hitCount; i++)
-            {
-                // 피해 처리 중 공격이 취소되면 나머지 대상은 검사안함
-                if (isWindow && !_isDamageWindowActive) break;
-                IDamageable damageable = _hitResults[i].GetComponentInParent<IDamageable>();
-                if (damageable != null && hitTargets.Add(damageable))
-                {
-                    Collider hitCollider = _hitResults[i];
-                    Vector3 hitPoint = hitCollider.ClosestPoint(position);
-                    // HitNormal은 피해 대상에서 공격자를 바라보는 수평 방향으로 사용한다.
-                    Vector3 targetPosition = ((Component)damageable).transform.position;
-                    Vector3 attackerPosition = CasterOwner.transform.position;
-                    attackerPosition.y = targetPosition.y;
-                    Vector3 hitNormal = ActionHelper.CalculateHitNormal(
-                        attackerPosition, targetPosition, -CasterOwner.transform.forward);
-                    
-                    if (isHit)
-                        OnValid?.Invoke();
-                }
-            }
-            
             return hitCount > 0;
         }
 

@@ -40,6 +40,7 @@ namespace Member.CHJ.Scripts.UI.Inventory
 
         protected override void OnOpen()
         {
+            RequestClose(UIType.Main); // 배경에 HUD가 비친다
             playerChannel.RaiseEvent(InventoryEvents.Request.InitData());
             _model = InventoryEvents.Request.Model;
             if (_model != null) _model.Changed += Refresh;
@@ -52,6 +53,7 @@ namespace Member.CHJ.Scripts.UI.Inventory
 
         protected override void OnClose()
         {
+            if (gameObject.scene.isLoaded) RequestOpen(UIType.Main); // 씬이 사라지는 중에는 열지 않는다
             if (_model != null) _model.Changed -= Refresh;
             _model = null;
             _preview?.Hide();

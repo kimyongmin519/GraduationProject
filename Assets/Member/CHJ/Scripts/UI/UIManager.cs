@@ -3,6 +3,7 @@ using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.Shop;
 using Member.KYM.Scripts.Player;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace Member.CHJ.Scripts.UI
 {
@@ -12,6 +13,7 @@ namespace Member.CHJ.Scripts.UI
     {
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private PlayerInputSO playerInput;
+        [SerializeField, Tooltip("원소 교체를 여닫는 키")] private InputAction elementKey = new("Element", binding: "<Keyboard>/g");
 
         private readonly Dictionary<UIType, AbstractUI> _uis = new();
         // 현재 켜진 창. IWindowUI가 아니면 넣지 않음. 아닌 경우 -> 자막, 연출용 HUD
@@ -25,6 +27,8 @@ namespace Member.CHJ.Scripts.UI
             uiChannel.AddListener<UICloseEvent>(HandleClose);
             playerInput.OnMenuKeyPressed += HandleMenuKey;
             playerInput.OnInventoryKeyPressed += HandleInventoryKey;
+            elementKey.performed += HandleElementKey;
+            elementKey.Enable();
         }
 
         private void OnDestroy()
@@ -35,6 +39,8 @@ namespace Member.CHJ.Scripts.UI
             uiChannel.RemoveListener<UICloseEvent>(HandleClose);
             playerInput.OnMenuKeyPressed -= HandleMenuKey;
             playerInput.OnInventoryKeyPressed -= HandleInventoryKey;
+            elementKey.performed -= HandleElementKey;
+            elementKey.Disable();
             // SO라서 풀지 않으면 다음 씬까지 조작이 막힘
             foreach (AbstractUI ui in _uis.Values) playerInput.ClearInputRestriction(ui);
         }
@@ -109,6 +115,15 @@ namespace Member.CHJ.Scripts.UI
         private void HandleInventoryKey()
         {
             if (_uis.ContainsKey(UIType.Inventory)) Toggle(UIType.Inventory);
+        }
+
+        // G: 다른 창이 없을 때만 연다. 대화, 상점, 연출에서는 인벤토리처럼 열리지 않는다.
+        private void HandleElementKey(InputAction.CallbackContext context)
+        {
+            if (!_uis.ContainsKey(UIType.ElementSwapper)) return;
+
+            if (IsOpen(UIType.ElementSwapper)) Close(UIType.ElementSwapper);
+            else if (_currentWindow == null && playerInput.CanUseInventory) Open(UIType.ElementSwapper);
         }
 
         private AbstractUI Find(UIType type)

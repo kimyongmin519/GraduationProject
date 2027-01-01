@@ -83,7 +83,9 @@ namespace Member.CHJ.Scripts.UI
             if (events.currentSelectedGameObject.transform.IsChildOf(transform)) events.SetSelectedGameObject(null);
         }
 
-        protected void RequestClose() => uiChannel.RaiseEvent(UIEvents.Close.InitData(type));
+        protected void RequestClose() => RequestClose(type);
+        protected void RequestClose(UIType target) => uiChannel.RaiseEvent(UIEvents.Close.InitData(target));
+        protected void RequestOpen(UIType target) => uiChannel.RaiseEvent(UIEvents.Open.InitData(target));
 
         protected virtual void OnInitialize() { }
         protected virtual void OnOpen() { }

@@ -7,6 +7,7 @@ using Member.KYM.Scripts.CombatSystem.ItemSystem;
 using Member.KYM.Scripts.CombatSystem.WeaponSystem;
 using Member.KYM.Scripts.Player.Combat;
 using UnityEngine;
+using ArmorDataSO = Member.KDH._03.Scripts.Item.DataSO.ArmorDataSO;
 
 namespace Member.CHJ.Scripts.UI.Inventory
 {
@@ -17,6 +18,7 @@ namespace Member.CHJ.Scripts.UI.Inventory
 
         private AbstractInventory _inventory;
         private PlayerWeaponHolder _weaponHolder;
+        private PlayerArmorHolder _armorHolder;
 
         public event Action Changed;
 
@@ -27,8 +29,10 @@ namespace Member.CHJ.Scripts.UI.Inventory
         {
             _inventory = owner.GetModule<AbstractInventory>();
             _weaponHolder = owner.GetModule<PlayerWeaponHolder>();
+            _armorHolder = owner.GetModule<PlayerArmorHolder>();
             _inventory.OnInventoryChanged += NotifyChanged;
             _weaponHolder.OnWeaponChanged += HandleWeaponChanged;
+            _armorHolder.Changed += NotifyChanged;
             playerChannel.AddListener<InventoryRequestEvent>(HandleRequest);
         }
 
@@ -36,15 +40,18 @@ namespace Member.CHJ.Scripts.UI.Inventory
         {
             if (_inventory != null) _inventory.OnInventoryChanged -= NotifyChanged;
             if (_weaponHolder != null) _weaponHolder.OnWeaponChanged -= HandleWeaponChanged;
+            if (_armorHolder != null) _armorHolder.Changed -= NotifyChanged;
             playerChannel.RemoveListener<InventoryRequestEvent>(HandleRequest);
         }
 
-        public bool IsEquipped(InventoryItem item) => item.ItemData == _weaponHolder.CurrentWeaponData;
+        public bool IsEquipped(InventoryItem item) => item.ItemData is ArmorDataSO armor
+            ? _armorHolder.IsEquipped(armor)
+            : item.ItemData == _weaponHolder.CurrentWeaponData;
 
         public bool CanEquip(InventoryItem item) =>
-            item.ItemData is WeaponDataSO && !_weaponHolder.IsCombatLocked;
+            item.ItemData is WeaponDataSO or ArmorDataSO && !_weaponHolder.IsCombatLocked;
 
-        // 장착한 무기는 하나 남긴다.
+        // 장착한 장비는 하나 남긴다.
         public int GetRemovableCount(InventoryItem item)
         {
             if (!IsEquipped(item)) return item.StackSize;
@@ -55,7 +62,13 @@ namespace Member.CHJ.Scripts.UI.Inventory
         public void ToggleEquip(InventoryItem item)
         {
             if (!CanEquip(item)) return;
-            if (IsEquipped(item)) _weaponHolder.TryUnequipWeapon();
+            bool isEquipped = IsEquipped(item);
+            if (item.ItemData is ArmorDataSO armor)
+            {
+                if (isEquipped) _armorHolder.Unequip(armor);
+                else _armorHolder.Equip(armor);
+            }
+            else if (isEquipped) _weaponHolder.TryUnequipWeapon();
             else _weaponHolder.TryChangeWeapon((WeaponDataSO)item.ItemData);
         }
 

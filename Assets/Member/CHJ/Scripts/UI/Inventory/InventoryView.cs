@@ -41,6 +41,21 @@ namespace Member.CHJ.Scripts.UI.Inventory
         [SerializeField] private GameObject equippedText;
         [SerializeField] private TMP_Text equipLabel;
         [SerializeField] private TMP_Text unequipLabel;
+        [SerializeField, Tooltip("장착할 수 있을 때")] private GameObject equipHint;
+
+        [Header("끌어서 장착")]
+        [SerializeField] private DragIcon dragIcon;
+        [SerializeField, Tooltip("입혀 본 모습")] private GameObject tryOn;
+        [SerializeField, Tooltip("무기를 놓을 자리")] private RectTransform weaponArea;
+        [SerializeField, Tooltip("방어구를 놓을 자리")] private RectTransform armorArea;
+
+        private Slot _draggedSlot;
+
+        public override void Hide()
+        {
+            StopDrag();
+            base.Hide();
+        }
 
         public void ShowTab(Button selected, string label)
         {
@@ -81,7 +96,37 @@ namespace Member.CHJ.Scripts.UI.Inventory
             EquipButton.interactable = UnequipButton.interactable = canEquip;
             equipLabel.alpha = unequipLabel.alpha = canEquip ? 1f : 0.25f;
             equippedText.SetActive(isEquipped);
+            equipHint.SetActive(isGear && !isEquipped && canEquip);
         }
+
+        public void StartDrag(int index, Sprite icon, bool isTryingOn)
+        {
+            StopDrag();
+            _draggedSlot = Slots[index];
+            _draggedSlot.SetDragged(true);
+            dragIcon.Begin(icon, _draggedSlot.transform.position);
+            tryOn.SetActive(isTryingOn);
+        }
+
+        public void MoveDrag(Vector2 position, bool canDrop) => dragIcon.MoveTo(position, canDrop);
+
+        // 아이콘이 칸으로 돌아간 뒤에 끝난다.
+        public void ReturnDrag()
+        {
+            tryOn.SetActive(false);
+            dragIcon.Return(StopDrag);
+        }
+
+        public void StopDrag()
+        {
+            tryOn.SetActive(false);
+            dragIcon.Hide();
+            if (_draggedSlot != null) _draggedSlot.SetDragged(false);
+            _draggedSlot = null;
+        }
+
+        public bool IsOverPart(AbstractItemDataSO item, Vector2 position) =>
+            RectTransformUtility.RectangleContainsScreenPoint(item is WeaponDataSO ? weaponArea : armorArea, position);
 
         private void ShowStat(AbstractItemDataSO item)
         {

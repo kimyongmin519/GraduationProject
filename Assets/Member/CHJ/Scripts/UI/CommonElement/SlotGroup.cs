@@ -13,6 +13,10 @@ namespace Member.CHJ.Scripts.UI.CommonElement
         private readonly List<Slot> _slots = new();
 
         public event Action<int> Clicked;
+        public event Action<int> RightClicked;
+        public event Action<int> DragStarted;
+        public event Action<Vector2> Dragged; // 화면 위치
+        public event Action<Vector2> DragEnded;
 
         public Slot this[int index] => _slots[index];
 
@@ -32,6 +36,10 @@ namespace Member.CHJ.Scripts.UI.CommonElement
             int index = _slots.Count;
             Slot slot = Instantiate(prefab, transform);
             slot.Clicked += () => Clicked?.Invoke(index);
+            slot.RightClicked += () => RightClicked?.Invoke(index);
+            slot.DragStarted += () => DragStarted?.Invoke(index);
+            slot.Dragged += position => Dragged?.Invoke(position);
+            slot.DragEnded += position => DragEnded?.Invoke(position);
             _slots.Add(slot);
         }
     }

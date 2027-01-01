@@ -2,6 +2,7 @@ using System.Threading.Tasks;
 using GGMLib.EventSystem;
 using GGMLib.ObjectPool.Runtime;
 using GGMLib.SoundSystem;
+using Member.CHJ.Scripts.UI.Alert;
 using Member.KYM.Scripts.CoreSystem.AnimationSystem;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Events.CameraEvents;
@@ -78,6 +79,7 @@ namespace Member.KYM.Scripts.Player.Interaction
         {
             await Awaitable.WaitForSecondsAsync(litUIDelay);
             IndicatorEvents.BonfireLit();
+            AlertEvents.Show(AlertType.BonfireLit);
             OnBonfireLit.Invoke();
         }
 

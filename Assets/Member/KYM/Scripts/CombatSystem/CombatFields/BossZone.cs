@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GGMLib.Helpers;
 using GGMLib.EventSystem;
 using GGMLib.SoundSystem;
+using Member.CHJ.Scripts.UI.Alert;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem;
 using Member.KYM.Scripts.Enemies;
@@ -194,6 +195,7 @@ namespace Member.KYM.Scripts.CombatSystem.CombatFields
             
             await Awaitable.WaitForSecondsAsync(showIndicatorDelay);
             IndicatorEvents.GreatEnemyFelled();
+            AlertEvents.Show(AlertType.GreatEnemyFelled);
         }
 
         private void OnTriggerEnter(Collider other)

@@ -17,6 +17,12 @@ namespace Member.KDH._03.Scripts.UI
 
         private AbstractItemDataSO item;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnSlotClicked = null;
+        }
+
         private void Awake()
         {
             button.onClick.AddListener(Click);

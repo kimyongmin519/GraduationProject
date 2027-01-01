@@ -48,6 +48,12 @@ namespace Member.PJM.Scripts.UI
     {
         public static event Action<CanvasFadeRequest> Requested;
 
+        [UnityEngine.RuntimeInitializeOnLoadMethod(UnityEngine.RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            Requested = null;
+        }
+
         public static void Request(
             CanvasType type,
             CanvasFadeAction action,

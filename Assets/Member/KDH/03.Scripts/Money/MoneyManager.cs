@@ -15,6 +15,12 @@ namespace Member.KDH._03.Scripts.Money
 
         public int money = 0;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnMoneyChanged = null;
+        }
+
         private void OnEnable()
         {
             systemChannel.AddListener<CollectCoinsEvent>(HandleCollected);

@@ -33,6 +33,12 @@ namespace Member.KDH._03.Scripts.Shop
 
         public static bool IsOpen { get; private set; }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            IsOpen = false;
+        }
+
         private void Awake()
         {
             closeButton.onClick.AddListener(Close);

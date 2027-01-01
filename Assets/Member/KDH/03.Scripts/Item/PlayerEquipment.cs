@@ -27,6 +27,13 @@ namespace Member.KDH._03.Scripts.Item
         private List<GameObject> armorObjects = new List<GameObject>();
         private List<GameObject> bootsObjects = new List<GameObject>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            Instance = null;
+            OnEquipmentChanged = null;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

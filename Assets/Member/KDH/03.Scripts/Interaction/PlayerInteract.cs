@@ -17,6 +17,12 @@ namespace Member.KDH._03.Scripts.Interaction
         private PlayerInteractionModule _interactionModule;
         public PlayerController Player => _player;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnTargetChanged = null;
+        }
+
         private void Awake()
         {
             _player = GetComponent<PlayerController>();

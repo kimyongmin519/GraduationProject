@@ -12,6 +12,12 @@ namespace Member.KDH._03.Scripts.Shop
         public ShopStage stage;
         public TalkNpc talkNpc;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetPlayState()
+        {
+            OnShopOpened = null;
+        }
+
         private void OnEnable()
         {
             talkNpc.OnChoice += Choose;

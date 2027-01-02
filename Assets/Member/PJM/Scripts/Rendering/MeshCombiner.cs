@@ -86,6 +86,8 @@ namespace Member.PJM.Scripts.Rendering
             var boneWeights = new List<BoneWeight>();
             var trianglesBySubMesh = new List<List<int>>();
             var materials = new List<Material>();
+            var sourceMaterials = new List<Material>();
+            var sourceTriangles = new List<int>();
             var boneIndices = new Dictionary<(Transform bone, Matrix4x4 bindPose), int>();
             var bones = new List<Transform>();
             var bindPoses = new List<Matrix4x4>();
@@ -173,16 +175,26 @@ namespace Member.PJM.Scripts.Rendering
                     boneWeights.Add(RemapBoneWeight(sourceBoneWeights[i], remappedBoneIndices));
                 }
 
+                smr.GetSharedMaterials(sourceMaterials);
                 for (int subMeshIndex = 0; subMeshIndex < sourceMesh.subMeshCount; subMeshIndex++)
                 {
-                    int[] sourceTriangles = sourceMesh.GetTriangles(subMeshIndex);
-                    var triangles = new List<int>(sourceTriangles.Length);
+                    Material material = subMeshIndex < sourceMaterials.Count
+                        ? sourceMaterials[subMeshIndex]
+                        : smr.sharedMaterial;
+
+                    // 같은 머티리얼을 공유하는 부품은 처음 등장한 슬롯에 모은다.
+                    int slot = materials.IndexOf(material);
+                    if (slot < 0)
+                    {
+                        slot = materials.Count;
+                        materials.Add(material);
+                        trianglesBySubMesh.Add(new List<int>());
+                    }
+
+                    sourceMesh.GetTriangles(sourceTriangles, subMeshIndex);
+                    List<int> triangles = trianglesBySubMesh[slot];
                     foreach (int triangle in sourceTriangles)
                         triangles.Add(vertexOffset + triangle);
-
-                    trianglesBySubMesh.Add(triangles);
-                    Material[] sourceMaterials = smr.sharedMaterials;
-                    materials.Add(subMeshIndex < sourceMaterials.Length ? sourceMaterials[subMeshIndex] : smr.sharedMaterial);
                 }
 
                 rootBone ??= smr.rootBone;

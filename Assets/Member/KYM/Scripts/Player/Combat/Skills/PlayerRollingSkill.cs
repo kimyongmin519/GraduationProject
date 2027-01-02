@@ -74,7 +74,6 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
             _movement.CanManualMove = false;
             _movement.SetMovementVelocity(Vector3.zero);
             _renderer.PlayClip(rollingParam.ParamHash, crossFadeDuration: 0.02f, normalizedTime: 0f);
-            
         }
 
         private async void ShowRollingVfx()
@@ -131,6 +130,7 @@ namespace Member.KYM.Scripts.Player.Combat.Skills
         public override void StopSkill()
         {
             if (!IsUsing) return;
+ 
             if (_invincibilityRoutine != null)
             {
                 StopCoroutine(_invincibilityRoutine);

@@ -7,6 +7,7 @@ namespace Member.KYM.Scripts.Player.FSM
     {
         private readonly PlayerSkillModule _skills;
         private readonly PlayerRenderer _playerRenderer;
+        private readonly AgentLimbTrailModule _limbTrails;
         private bool _previousManualMove;
         private bool _previousRootMotion;
         private bool _previousAnimatorRotation;
@@ -15,6 +16,7 @@ namespace Member.KYM.Scripts.Player.FSM
         {
             _skills = agent.GetModule<PlayerSkillModule>();
             _playerRenderer = agent.GetModule<PlayerRenderer>();
+            _limbTrails = agent.GetModule<AgentLimbTrailModule>();
         }
 
         public override void Enter(float transitionDuration, int layerIndex = 0)
@@ -29,11 +31,13 @@ namespace Member.KYM.Scripts.Player.FSM
             _playerRenderer.UseRootMotion = false;
             _playerRenderer.UpdateRotationByAnimator = false;
             _player.PlayerInput.SetInputRestriction(this, PlayerInputMask.None);
+            _limbTrails.RequestLimbTrails(this);
             base.Enter(transitionDuration, layerIndex);
         }
 
         public override void Exit()
         {
+            _limbTrails.ReleaseLimbTrails(this);
             _controlMovement.CanManualMove = _previousManualMove;
             _playerRenderer.UseRootMotion = _previousRootMotion;
             _playerRenderer.UpdateRotationByAnimator = _previousAnimatorRotation;

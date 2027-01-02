@@ -16,6 +16,7 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
         [SerializeReference] public BlackboardVariable<float> RotateSpeed = new(10f);
         [SerializeReference] public BlackboardVariable<float> RotateDuration = new(0.4f);
 
+        private const float AngleTolerance = 5f;
         private float _startTime;
 
         protected override Status OnStart()
@@ -24,23 +25,31 @@ namespace Member.KYM.Scripts.Enemies.BT.Actions
                 return Status.Failure;
 
             _startTime = Time.time;
-            return Status.Running;
+            return IsFacingTarget(out _) ? Status.Success : Status.Running;
         }
 
         protected override Status OnUpdate()
         {
-            if(_startTime + RotateDuration.Value < Time.time)
+            if (Enemy.Value == null || TargetGameObject.Value == null)
+                return Status.Failure;
+
+            if (Time.time >= _startTime + RotateDuration.Value || IsFacingTarget(out Vector3 direction))
                 return Status.Success;
 
-            Vector3 direction = (TargetGameObject.Value.transform.position - Enemy.Value.transform.position);
-            direction.y = 0;
-            Quaternion targetRotation = Quaternion.LookRotation(direction.normalized);
+            Quaternion targetRotation = Quaternion.LookRotation(direction);
             Enemy.Value.transform.rotation = Quaternion.Lerp(
                 Enemy.Value.transform.rotation, targetRotation, RotateSpeed.Value * Time.deltaTime);
 
             return Status.Running;
         }
 
+        private bool IsFacingTarget(out Vector3 direction)
+        {
+            Transform enemy = Enemy.Value.transform;
+            direction = TargetGameObject.Value.transform.position - enemy.position;
+            direction.y = 0f;
+            return direction.sqrMagnitude < 0.0001f || Vector3.Angle(enemy.forward, direction) <= AngleTolerance;
+        }
     }
 }
 

@@ -12,6 +12,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         private AgentTrigger _trigger;
         private NavAgentRenderer _navRenderer;
+        private bool _previousRotation;
 
         public override void InitializeSkill(AbstractSkillModule skillModule)
         {
@@ -36,11 +37,13 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             base.UseSkill(target);
             _ownerEnemy.AddStatus(AgentStatus.Invincible);
 
-            if (_navRenderer != null)
-                _navRenderer.UpdateRotationByAnimator = true;
+            _previousRotation = _navRenderer.UpdateRotationByAnimator;
+            _navRenderer.UpdateRotationByAnimator = true;
 
-            Vector3 direction = (_ownerEnemy.transform.position - target!.transform.position).normalized;
-            _ownerEnemy.transform.forward = direction;
+            Vector3 direction = _ownerEnemy.transform.position - target.transform.position;
+            direction.y = 0f;
+            _ownerEnemy.transform.forward = direction.sqrMagnitude > 0.0001f
+                ? direction.normalized : -_ownerEnemy.transform.forward;
 
             _renderer.PlayClip(rollAnimParam.ParamHash, crossFadeDuration: crossFadeDuration, normalizedTime: 0);
             _trigger.OnAnimationEnd += StopSkill;
@@ -48,12 +51,14 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         public override void StopSkill()
         {
-            base.StopSkill();
+            if (!IsUsing) return;
             _trigger.OnAnimationEnd -= StopSkill;
 
             _ownerEnemy.RemoveStatus(AgentStatus.Invincible);
-            if (_navRenderer != null)
-                _navRenderer.UpdateRotationByAnimator = false;
+            _navRenderer.UpdateRotationByAnimator = _previousRotation;
+            base.StopSkill();
         }
+
+        private void OnDisable() => StopSkill();
     }
 }

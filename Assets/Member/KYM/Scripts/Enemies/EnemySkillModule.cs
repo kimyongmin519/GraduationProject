@@ -26,10 +26,18 @@ namespace Member.KYM.Scripts.Enemies
             && !Enemy.IsStaggered
             && _climbModule?.IsClimbing != true;
 
+        private GameObject _lastTarget;
+        private PlayerController _targetPlayer;
+
         protected override bool CanTarget(GameObject target)
         {
-            PlayerController player = target != null ? target.GetComponentInParent<PlayerController>() : null;
-            return player?.IsClimbing != true;
+            if (target == null) return true;
+            if (_lastTarget != target)
+            {
+                _lastTarget = target;
+                _targetPlayer = target.GetComponentInParent<PlayerController>();
+            }
+            return _targetPlayer == null || !_targetPlayer.IsClimbing;
         }
         
         private IActorStatModule _statModule;

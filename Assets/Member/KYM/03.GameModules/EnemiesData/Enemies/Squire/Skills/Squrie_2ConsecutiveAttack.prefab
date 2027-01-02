@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &9170714903285401326
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1150616220129976805}
+  - component: {fileID: 6329250435581647624}
+  m_Layer: 6
+  m_Name: Squrie_2ConsecutiveAttack
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1150616220129976805
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9170714903285401326}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6329250435581647624
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9170714903285401326}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b5abe35a4a3f2a61b7c489178c31c475, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.Enemies.EnemySkills.EnemyConsecutiveMeleeSkill
+  <SkillData>k__BackingField: {fileID: 11400000, guid: d9d1178b44bfe244394896be26fac495, type: 2}
+  attackAnimParams: []
+  crossFadeDuration: 0.15
+  isRotationAttack: 1
+  rotateSpeed: 12
+  attackSteps:
+  - animationParam: {fileID: 11400000, guid: 784897739af37ba45bd06b9d88f91c77, type: 2}
+    skillData: {fileID: 11400000, guid: eebbad66769f9e0488465f8e473c5807, type: 2}
+  - animationParam: {fileID: 11400000, guid: f7a3a169dbe5bc2479226f72476d7655, type: 2}
+    skillData: {fileID: 11400000, guid: dbd642bfabecb1748a53b5b61ba8e6de, type: 2}

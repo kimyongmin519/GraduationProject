@@ -15,7 +15,7 @@ Shader "KYM/Effects/VoxelFireflies"
             Blend SrcAlpha One
             ZWrite Off
             ZTest LEqual
-            Cull Off
+            Cull Back
             HLSLPROGRAM
             #pragma vertex Vert
             #pragma fragment Frag
@@ -28,6 +28,7 @@ Shader "KYM/Effects/VoxelFireflies"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                half3 normalOS : NORMAL;
                 float2 uv : TEXCOORD0;
                 half4 color : COLOR;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
@@ -47,6 +48,8 @@ Shader "KYM/Effects/VoxelFireflies"
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
                 output.color = input.color * _GlowColor;
+                half3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+                output.color.rgb *= 0.55h + 0.25h * abs(normalWS.x) + 0.4h * normalWS.y;
                 return output;
             }
             half4 Frag(Varyings input) : SV_Target

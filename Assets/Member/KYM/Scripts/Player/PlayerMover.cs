@@ -1,5 +1,6 @@
 using EasyTextEffects.Editor.MyBoxCopy.Extensions;
 using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Agents;
 using Member.KYM.Scripts.CoreSystem.EffectSystem;
 using UnityEngine;
 using Member.KYM.Scripts.CombatSystem;
@@ -32,6 +33,7 @@ namespace Member.KYM.Scripts.Player
         private Vector3 _originalColliderCenter;
         private ModuleOwner _owner;
         private VfxModule _vfxModule;
+        private AgentLimbTrailModule _limbTrails;
         private IActorStatModule _statModule; //스탯 모듈
         private Vector3 _autoVelocity;
         private float _moveSpeed; //변수 이름
@@ -167,6 +169,7 @@ namespace Member.KYM.Scripts.Player
             _originalColliderHeight = _characterController.height;
             _originalColliderCenter = _characterController.center;
             _vfxModule = owner.GetModule<VfxModule>();
+            _limbTrails = owner.GetModule<AgentLimbTrailModule>();
             _statModule = owner.GetModule<IActorStatModule>();
             _climbModule = owner.GetModule<PlayerClimbModule>();
             Debug.Assert(_statModule != null, "플레이어 무버는 스탯모듈이 필요합니다");
@@ -288,6 +291,7 @@ namespace Member.KYM.Scripts.Player
             _velocity = Vector3.zero;
             _autoVelocity = Vector3.zero;
             _verticalVelocity = 0f;
+            _limbTrails.ClearTrails();
             OnTeleported?.Invoke();
         }
 

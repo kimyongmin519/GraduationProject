@@ -10,6 +10,7 @@ namespace Member.CHJ.Scripts.UI
         Guide = 4,
         ElementSwapper = 30,
         Inventory = 40,
+        Lesson = 45,
         Settings = 50,
         Fader = 70,
         Subtitle = 80

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using GGMLib.EventSystem;
 using Member.KDH._03.Scripts.Money;
 using Member.KDH._03.Scripts.NpcTalk;
 using Member.KYM.Scripts.Player;
@@ -15,6 +16,7 @@ namespace Member.KDH._03.Scripts.Shop
         public PlayerInputSO playerInput;
         public ShopSlot slotPrefab;
 
+        [SerializeField] private GameEventChannelSO playerChannel;
         [SerializeField] private GameObject panel;
         [SerializeField] private TMP_Text shopNameText;
         [SerializeField] private TMP_Text shopDescriptionText;
@@ -26,7 +28,7 @@ namespace Member.KDH._03.Scripts.Shop
 
         private Merchant merchant;
         private MoneyManager moneyManager;
-        private ShopBuyer buyer = new ShopBuyer();
+        private ShopBuyer buyer;
         private ShopSlot selected;
         private List<ShopSlot> slots = new List<ShopSlot>();
         private bool isFading;
@@ -41,6 +43,7 @@ namespace Member.KDH._03.Scripts.Shop
 
         private void Awake()
         {
+            buyer = new ShopBuyer(playerChannel);
             closeButton.onClick.AddListener(Close);
             panel.SetActive(false);
             detail.OnBuy += Buy;
@@ -163,10 +166,18 @@ namespace Member.KDH._03.Scripts.Shop
             if (selected == null)
                 return;
 
-            if (buyer.TryBuy(selected.Entry))
-                detail.ShowMessage(selected.Entry.item.itemName + " 구매 완료");
-            else
-                detail.ShowMessage("돈이 부족합니다");
+            switch (buyer.TryBuy(selected.Entry))
+            {
+                case BuyResult.Success:
+                    detail.ShowMessage(selected.Entry.item.itemName + " 구매 완료");
+                    break;
+                case BuyResult.NotEnoughMoney:
+                    detail.ShowMessage("돈이 부족합니다");
+                    break;
+                case BuyResult.InventoryFull:
+                    detail.ShowMessage("인벤토리가 가득 찼습니다");
+                    break;
+            }
         }
     }
 }

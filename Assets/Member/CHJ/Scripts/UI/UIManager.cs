@@ -16,6 +16,7 @@ namespace Member.CHJ.Scripts.UI
         [SerializeField] private GameEventChannelSO uiChannel;
         [SerializeField] private PlayerInputSO playerInput;
         [SerializeField, Tooltip("원소 교체를 여닫는 키")] private InputAction elementKey = new("Element", binding: "<Keyboard>/g");
+        [SerializeField, Tooltip("창의 확인 버튼 대신 누르는 키")] private InputAction confirmKey = new("Confirm", binding: "<Keyboard>/f");
 
         private readonly Dictionary<UIType, AbstractUI> _uis = new();
         // 현재 켜진 창. IWindowUI가 아니면 넣지 않음. 아닌 경우 -> 자막, 연출용 HUD
@@ -36,6 +37,8 @@ namespace Member.CHJ.Scripts.UI
             playerInput.OnInventoryKeyPressed += HandleInventoryKey;
             elementKey.performed += HandleElementKey;
             elementKey.Enable();
+            confirmKey.performed += HandleConfirmKey;
+            confirmKey.Enable();
         }
 
         private void OnDestroy()
@@ -50,6 +53,8 @@ namespace Member.CHJ.Scripts.UI
             playerInput.OnInventoryKeyPressed -= HandleInventoryKey;
             elementKey.performed -= HandleElementKey;
             elementKey.Disable();
+            confirmKey.performed -= HandleConfirmKey;
+            confirmKey.Disable();
             // SO라서 풀지 않으면 다음 씬까지 조작이 막힘
             foreach (AbstractUI ui in _uis.Values) playerInput.ClearInputRestriction(ui);
         }
@@ -163,6 +168,12 @@ namespace Member.CHJ.Scripts.UI
 
             if (IsOpen(UIType.ElementSwapper)) Close(UIType.ElementSwapper);
             else if (_currentWindow == null && playerInput.CanUseInventory) Open(UIType.ElementSwapper);
+        }
+
+        // F
+        private void HandleConfirmKey(InputAction.CallbackContext context)
+        {
+            if (_currentWindow is IConfirmWindow window) window.Confirm();
         }
 
         private AbstractUI Find(UIType type)

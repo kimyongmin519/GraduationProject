@@ -13,7 +13,7 @@ namespace Member.KYM.Scripts.Agents
         public event Action<AnimationEvent> OnDamageCastStart;
         public event Action<AnimationEvent> OnDamageCastEnd;
         public event Action OnFacingLocked;
-        public event Action OnFacingOn;
+        public event Action OnFacingOn; //이 둘은 돌진 감지에도 가끔 쓰인다.
         public event Action<Foots> OnFootstep;
         
         public void Initialize(ModuleOwner owner) { }

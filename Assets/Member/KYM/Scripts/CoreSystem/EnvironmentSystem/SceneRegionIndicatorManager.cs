@@ -1,5 +1,6 @@
 using System.Collections;
 using GGMLib.EventSystem;
+using Member.CHJ.Scripts.UI.Alert;
 using Member.KYM.Scripts.CoreSystem.Events;
 using Member.KYM.Scripts.CoreSystem.Managers;
 using Member.KYM.Scripts.CoreSystem.TimelineSystem;
@@ -37,6 +38,7 @@ namespace Member.KYM.Scripts.CoreSystem.EnvironmentSystem
                 yield return null;
             }
             IndicatorEvents.RegionFound(areaName);
+            AlertEvents.Show(AlertType.RegionFound, areaName);
         }
 
         protected void OnDisable()

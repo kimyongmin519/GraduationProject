@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Member.KYM.Scripts.Enemies.EnemySkills
 {
-    public class CommonEnemyMeleeSkill : AbstractEnemySkill
+    public class CommonEnemyMeleeSkill : AbstractEnemyWeaponSkill
     {
         [Tooltip("재생할 공격 애니메이션 파라미터 목록입니다.")]
         [SerializeField] private AnimParamSO[] attackAnimParams;
@@ -19,29 +19,18 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         private AgentTrigger _trigger;
         private ISmoothRotateMover _smoothRotate;
         private Transform _facingTarget;
-        private OverlapDamageCaster _damageCaster;
-        private DamageCalculateModule _damageCalculate;
-        private AttackSoundModule _attackSoundModule;
-        protected virtual SkillDataSO CurrentAttackData => SkillData;
 
         public override void InitializeSkill(AbstractSkillModule skillModule)
         {
             base.InitializeSkill(skillModule);
             _trigger = _ownerEnemy.GetModule<AgentTrigger>();
             Debug.Assert(_trigger != null, $"애니메이션 트리거가 있어야 근접 공격 스킬이 정상적으로 작동합니다. {gameObject}");
-            _damageCaster = GetComponentInChildren<OverlapDamageCaster>();
-            Debug.Assert(_damageCaster != null, "CommonEnemyMeleeSkill은 데미지 캐스터를 필요로 합니다!");
-            _damageCalculate = _ownerEnemy.GetModule<DamageCalculateModule>();
-            Debug.Assert(_damageCalculate != null, "근접 공격은 데미지 계산 모듈이 필요합니다.");
-            _attackSoundModule = _ownerEnemy.GetModule<AttackSoundModule>();
                 
             if (isRotationAttack)
             {
                 _smoothRotate = _ownerEnemy.GetModule<ISmoothRotateMover>();
                 Debug.Assert(_trigger != null, $"쓰무스로에티트무버가 있어야 근접 공격 스킬이 정상적으로 작동합니다. {gameObject}");
             }
-            
-            _damageCaster.InitCaster(_ownerEnemy);
         }
 
         public override bool CanUseSkill(GameObject target = null)
@@ -72,7 +61,6 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
             _trigger.OnFacingOn += ResumeFacing;
             _trigger.OnDamageCastStart += HandleDamageCastStart;
             _trigger.OnDamageCastEnd += HandleDamageCastEnd;
-            _damageCaster.OnHit += HandleHit;
             
             ResumeFacing();
             
@@ -84,7 +72,7 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
 
         protected void PlayAttackAnimation(int hash, bool restart = false)
         {
-            _damageCaster.EndDamageCast();
+            CancelDamageCast();
             _renderer.PlayClip(hash, crossFadeDuration: restart ? 0f : crossFadeDuration, normalizedTime: 0f);
         }
 
@@ -92,21 +80,12 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         {
             if (!IsUsing || !IsCurrentAttackEvent(animationEvent)) return;
 
-            DamageDataContext damageDataContext = _damageCalculate.CreateDamage(CurrentAttackData, _ownerEnemy.transform.forward);
-            
-            Debug.Log(damageDataContext.DamageAmount);
-            _damageCaster.BeginDamageCast(damageDataContext);
+            BeginDamageCast();
         }
         
-        private void HandleHit(DamageDataContext damage)
-        {
-            if (_attackSoundModule != null)
-                _attackSoundModule.PlayHitSound(CurrentAttackData.hitSound, damage.HitPoint);
-        }
-
         private void HandleDamageCastEnd(AnimationEvent animationEvent)
         {
-            if (IsUsing && IsCurrentAttackEvent(animationEvent)) _damageCaster.EndDamageCast();
+            if (IsUsing && IsCurrentAttackEvent(animationEvent)) EndDamageCast();
         }
 
         private void HandleAnimationEnd(AnimationEvent animationEvent)
@@ -133,13 +112,11 @@ namespace Member.KYM.Scripts.Enemies.EnemySkills
         public override void StopSkill()
         {
             if (!IsUsing) return;
-            _damageCaster.EndDamageCast();
             _trigger.OnAnimationEndDetailed -= HandleAnimationEnd;
             _trigger.OnFacingLocked -= LockFacing;
             _trigger.OnFacingOn -= ResumeFacing;
             _trigger.OnDamageCastStart -= HandleDamageCastStart;
             _trigger.OnDamageCastEnd -= HandleDamageCastEnd;
-            _damageCaster.OnHit -= HandleHit;
             
             if (isRotationAttack) _smoothRotate.CancelSmoothRotate();
             _facingTarget = null;

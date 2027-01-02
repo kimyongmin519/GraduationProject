@@ -1,0 +1,76 @@
+﻿using System;
+using System.Collections.Generic;
+using GGMLib.ModuleSystems;
+using Member.KYM.Scripts.Utill;
+using UnityEngine;
+
+namespace Member.KYM.Scripts.CombatSystem
+{
+    public class OverlapValidCaster : BoundaryCaster
+    {
+        public event Action<DamageDataContext> OnValid;
+
+        [SerializeField] private float radius;
+        [SerializeField, Min(0f)] private float castingRange = 1f;
+        [SerializeField] private Vector3 boxSize;
+        [SerializeField] private CastType castType;
+        
+        [SerializeField] private bool isDebug;
+        
+        [Header("오버랩 캐스터 전용")]
+        [SerializeField, Min(1)] protected int maxHitCount = 16;
+        private Collider[] _hitResults;
+        private readonly HashSet<IDamageable> _hitTargets = new();
+        private readonly HashSet<IDamageable> _instantHitTargets = new();
+        private bool _isDamageWindowActive;
+        private DamageDataContext _windowDamage;
+        
+        public void SetRadius(float r) => radius = r;
+        public void SetBoxSize(Vector2 size) => boxSize = size;
+
+        private void Awake()
+        {
+            _hitResults = new Collider[maxHitCount];
+        }
+        
+        public bool CastOverlap(Vector3 position, Quaternion rotation, bool isWindow)
+        {
+            HashSet<IDamageable> hitTargets = isWindow ? _hitTargets : _instantHitTargets;
+            int hitCount = 0;
+
+            switch (castType)
+            {
+                case CastType.Sphere:
+                {
+                    hitCount = Physics.OverlapSphereNonAlloc(position, radius, _hitResults, whatIsTarget);
+                    break;
+                }
+                case CastType.Box:
+                {
+                    hitCount = Physics.OverlapBoxNonAlloc(position, boxSize * 0.5f, _hitResults
+                        , rotation, whatIsTarget);
+                    break;
+                }
+            };
+            
+            return hitCount > 0;
+        }
+
+        private void OnDrawGizmosSelected()
+        {
+            if (!isDebug) return;
+
+            Matrix4x4 matrix = Gizmos.matrix;
+            Gizmos.matrix = Matrix4x4.identity;
+            Gizmos.color = Color.skyBlue;
+            if (castType == CastType.Sphere)
+                Gizmos.DrawWireSphere(transform.position, radius);
+            else if (castType == CastType.Box)
+            {
+                Gizmos.matrix = Matrix4x4.TRS(transform.position, transform.rotation, Vector3.one);
+                Gizmos.DrawWireCube(Vector3.zero, boxSize);
+            }
+            Gizmos.matrix = matrix;
+        }
+    }
+}

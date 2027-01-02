@@ -19,6 +19,7 @@ namespace Member.PJM.Scripts.Combat
         [SerializeField, Min(0.001f)] private float bladeRadius = 0.05f;
         [SerializeField] private LayerMask hitLayers = ~0;
         [SerializeField] private QueryTriggerInteraction triggerInteraction = QueryTriggerInteraction.Collide;
+        [Tooltip("비워 두면 레이어만으로 판정 대상을 선택합니다.")]
         [SerializeField] private string hitTag = "Collidable";
         [SerializeField] private bool drawTrajectory = true;
 
@@ -178,6 +179,15 @@ namespace Member.PJM.Scripts.Combat
             for (int i = 0; i < _sources.Count; i++) EndHitSource(i);
         }
 
+        public void CancelAttack()
+        {
+            foreach (HitSource source in _sources)
+            {
+                source.Attacking = false;
+                SetSourceColliderEnabled(source, false);
+            }
+        }
+
         public void BeginHitSource(int index)
         {
             if (!enabled || index < 0 || index >= _sources.Count) return;
@@ -192,8 +202,9 @@ namespace Member.PJM.Scripts.Combat
         {
             if (index < 0 || index >= _sources.Count) return;
             HitSource source = _sources[index];
-            if (source.Attacking && source.IsValid) CaptureFrame(source);
+            bool capture = source.Attacking && source.IsValid;
             source.Attacking = false;
+            if (capture) CaptureFrame(source);
             SetSourceColliderEnabled(source, false);
         }
 
@@ -358,7 +369,7 @@ namespace Member.PJM.Scripts.Combat
         private bool CanHit(HitSource source, Collider other)
         {
             if (other == null || other.transform.IsChildOf(Owner != null ? Owner.transform : transform.root)
-                || !other.CompareTag(hitTag)) return false;
+                || (!string.IsNullOrEmpty(hitTag) && !other.CompareTag(hitTag))) return false;
             foreach (HitSource candidate in _sources)
                 if (candidate.Collider == other) return false;
             return !source.Cooldowns.TryGetValue(other, out float nextTime) || Time.time >= nextTime;

@@ -2122,6 +2122,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1089240071}
+  - component: {fileID: 1089240072}
+  - component: {fileID: 1089240073}
   m_Layer: 0
   m_Name: Level
   m_TagString: Untagged
@@ -2144,6 +2146,37 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1089240072
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089240070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98f73b40ef9243f1a4ce58bb89ae2cb2, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.CoreSystem.DataSystem.SaveSystem.LastGameplayScene
+  <SaveId>k__BackingField: {fileID: 11400000, guid: 2cb286a052074d109dab09e21c20c2ff, type: 2}
+  recordCurrentScene: 0
+--- !u!114 &1089240073
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1089240070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 73a1175c64b24f59b34962764e4b9707, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::Member.KYM.Scripts.UI.TitleSceneViewController
+  dataChannel: {fileID: 11400000, guid: 53e9725ee0a80ea408e21a2dbec453e2, type: 2}
+  lastGameplayScene: {fileID: 1089240072}
+  views:
+  - scenePath: Assets/Member/KYM/00.Scenes/Tutorial.unity
+    viewPrefab: {fileID: 8200010, guid: 57c3969afe96442694685ba016ba58c4, type: 3}
 --- !u!1001 &1190342195
 PrefabInstance:
   m_ObjectHideFlags: 0

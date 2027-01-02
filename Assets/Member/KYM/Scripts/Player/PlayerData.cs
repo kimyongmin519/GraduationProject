@@ -22,6 +22,7 @@ namespace Member.KYM.Scripts.Player
             Inventory = owner.GetModule<PlayerInventoryModule>();
             Debug.Assert(Inventory != null, "PlayerData에는 PlayerInventoryModule이 필요합니다.", this);
             playerChannel.AddListener<PickUpItemEvent>(HandlePickUpItemEvent);
+            playerChannel.AddListener<AddItemEvent>(HandleAddItemEvent);
         }
 
         private void HandlePickUpItemEvent(PickUpItemEvent evt)
@@ -31,19 +32,36 @@ namespace Member.KYM.Scripts.Player
 
             AbstractItemDataSO item = target.item;
             int amount = target.count;
-            bool success = Inventory.CanAddItem(item, amount);
-            if (success)
-                Inventory.AddItem(item, amount);
+            bool success = TryAdd(item, amount);
 
             target.PickUpComplete(success);
             if (success)
                 playerChannel.RaiseEvent(PlayerEvents.ItemAcquired.InitData(item, amount));
         }
 
+        private void HandleAddItemEvent(AddItemEvent evt)
+        {
+            AbstractItemDataSO item = evt.ItemData;
+            int amount = evt.Amount;
+            bool success = TryAdd(item, amount);
+
+            evt.SetResult(success);
+            if (success)
+                playerChannel.RaiseEvent(PlayerEvents.ItemAcquired.InitData(item, amount));
+        }
+
+        private bool TryAdd(AbstractItemDataSO item, int amount)
+        {
+            if (!Inventory.CanAddItem(item, amount)) return false;
+            Inventory.AddItem(item, amount);
+            return true;
+        }
+
         private void OnDestroy()
         {
-            if (playerChannel != null)
-                playerChannel.RemoveListener<PickUpItemEvent>(HandlePickUpItemEvent);
+            if (playerChannel == null) return;
+            playerChannel.RemoveListener<PickUpItemEvent>(HandlePickUpItemEvent);
+            playerChannel.RemoveListener<AddItemEvent>(HandleAddItemEvent);
         }
     }
 }
